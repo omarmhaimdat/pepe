@@ -9,6 +9,7 @@
 //! tests' recorded runs under `.pepe/runs/` as `--record` keeps them.
 
 mod api;
+pub mod banner;
 mod http;
 pub mod logs;
 mod merge;
