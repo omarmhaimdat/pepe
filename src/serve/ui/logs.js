@@ -252,7 +252,9 @@ function drawFindings() {
 
 /* ----- the charts: canvas, drawn whole, no DOM per bar -------------------- */
 function sizeCanvas(cv) {
-  const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = +cv.getAttribute('height');
+  // The height the page gives it, kept aside: setting cv.height rewrites the
+  // attribute, and read back it would grow by the pixel ratio every tick
+  const dpr = devicePixelRatio || 1, w = cv.clientWidth, h = +(cv.dataset.h ||= cv.getAttribute('height'));
   if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) { cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr); cv.style.height = h + 'px'; }
   const g = cv.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, w, h);
   return [g, w, h];
