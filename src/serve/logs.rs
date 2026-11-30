@@ -108,6 +108,11 @@ struct Board {
 }
 
 impl Hub {
+    /// Pages open now
+    pub fn viewers(&self) -> usize {
+        self.viewers.load(Ordering::Relaxed)
+    }
+
     pub fn new(
         shared: Arc<Shared>,
         parser: Parser,
@@ -731,17 +736,9 @@ fn held(stats: &Stats, clock: Clock, window: i64, path: &str) -> Value {
     })
 }
 
-/// Bind, and say where
+/// Bind; the banner says where
 pub async fn listen(spec: &str) -> Result<TcpListener, String> {
     let addr = crate::exporter::parse(spec)?;
-    if !addr.ip().is_loopback() {
-        // Off loopback the token is all that keeps the log's addresses and
-        // paths to those who have it: said, not refused
-        eprintln!(
-            "note: --serve {addr} is reachable from other machines; the token in the link \
-             is what keeps the logs to those who have it"
-        );
-    }
     TcpListener::bind(addr)
         .await
         .map_err(|e| format!("--serve {addr}: {e}"))
