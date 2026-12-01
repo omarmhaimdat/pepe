@@ -6,6 +6,38 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.61.1](https://github.com/omarmhaimdat/pepe/compare/v0.61.0...v0.61.1) - 2026-12-01
+
+### Fixed
+
+- *(deps)* bump the cargo-minor-patch group with 3 updates ([#261](https://github.com/omarmhaimdat/pepe/pull/261))
+
+
+### Other
+
+- *(nix)* update flake.lock ([#258](https://github.com/omarmhaimdat/pepe/pull/258))
+
+  Automated changes by the
+  [update-flake-lock](https://github.com/DeterminateSystems/update-flake-lock)
+  GitHub Action.
+
+  ```
+  Flake lock file updates:
+
+  • Updated input 'nixpkgs':
+      'github:NixOS/nixpkgs/2786a2a72088ecf32aea5b3ec52099e6a7cff78f?narHash=sha256-f/VVvxf5RsQgWVhUtefoca5ktVg0DA2bnkMOcmSnozo%3D' (2026-11-21)
+    → 'github:NixOS/nixpkgs/e713fda5ec9fad59317d86214b1ee646a11896ea?narHash=sha256-OKvZpNQnLc24N/vuklyiHDYmFT4ZQRb5b3Rovh1/Hkg%3D' (2026-11-29)
+  ```
+
+  ### Running GitHub Actions on this PR
+
+  GitHub Actions will not run workflows on pull requests which are opened
+  by a GitHub Action.
+
+  **To run GitHub Actions workflows on this PR, close and re-open this
+  pull request.**
+
+
 ## [0.61.0](https://github.com/omarmhaimdat/pepe/compare/v0.60.0...v0.61.0) - 2026-11-30
 
 ### Added
