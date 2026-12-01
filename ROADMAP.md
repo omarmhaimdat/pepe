@@ -44,11 +44,12 @@ Runs that are longer, bigger, or part of a pipeline.
       in v0.15.0
 - [x] **Warm-up** (S): `--warmup 10s`, sent and left out of the numbers,
       so the first connections don't skew the verdict — v0.11.0
-- [ ] **Distributed runs** (L). Several pepe workers, one dashboard:
-      `pepe worker --join host:port`. For when one machine's network is
-      the limit. First a merge of snapshot reports, later a live
-      coordinator. The share-nothing engine already thinks in shards;
-      this makes a shard a machine.
+- [x] **Distributed runs** (L): `pepe serve` takes runs over HTTP, and
+      `pepe worker --join URL` machines each take a share of one, their
+      reports merged; with schedules, and the page in a browser — v0.56.0
+      to v0.58.0
+- [x] **nginx's logs in a browser** (M): `pepe logs --serve`, the logs
+      screen as a live web page — v0.59.0 to v0.61.0
 
 ## 3. Analysis and insights
 
@@ -87,6 +88,9 @@ same engine at one request a second is the reason to have pepe open.
       certificate's expiry; SLO limits that mark pings and set the exit
       code; TCP pings, commands, cloud regions and address ranges as
       targets; JSON, JSON Lines or CSV when there's no terminal — v0.25.0
+- [x] **ICMP for a host** (S): `pepe ping example.com` sends an echo,
+      as `ping` does, with no privilege on macOS, Windows and most
+      Linux; a URL keeps the five HTTP phases — next release
 - [ ] **A ping in the background** (S). `pepe ping --daemon` keeps the
       JSON Lines going to a file, so the screen can be opened on a run
       that started yesterday.
@@ -132,7 +136,7 @@ Load that looks like production.
       proportions — v0.14.0
 - [x] **Data-driven requests** (M). `--vars users.csv` and `{{email}}` in
       the URL, headers and body, so every request is different; in a
-      flow, each chain starts with the next row — next release
+      flow, each chain starts with the next row — v0.44.0
 
 ## 5. Output and integration
 
@@ -158,19 +162,17 @@ Get the results where they're needed.
       so a soak run shows up in Grafana next to the server's own — v0.27.0
 - [x] **Webhook summary** (S). Post the verdict when a run ends: Slack,
       Discord, Teams, Google Chat or JSON, on start, progress, anomaly,
-      end or fail, from flags, `pepe.toml` and F3 on any screen — next
-      release
+      end or fail, from flags, `pepe.toml` and F3 on any screen — v0.45.0
 - [x] **Slack, live** (M). One message edited in place as the run
       goes, anomalies in its thread, `pepe slack connect` from the
-      terminal and `S` on the webhook page — next release
+      terminal and `S` on the webhook page — v0.46.0
 - [x] **Slack, interactive** (M). Stop, Run again, Edit and run and
       History on the messages, and `/pepe`, answered by `pepe slack
-      serve` over Socket Mode, saved tests only, allowed users — next
-      release
+      serve` over Socket Mode, saved tests only, allowed users — v0.47.0
 - [x] **HTML report** (M). One self-contained file with the charts, for
       people who weren't at the terminal; with it a Markdown summary,
       text and CSV: `--export FILE`, F4 on a run screen, and `pepe export
-      REPORT.json` for a report already written — next release
+      REPORT.json` for a report already written — v0.50.0
 
 ## 6. Speed on Linux
 
@@ -209,7 +211,7 @@ in [bench/README.md](bench/README.md)).
       as it is sent, with its values filled in, over the worker's
       connection to its origin, kept from step to step and chain to
       chain. A two-step flow costs half the CPU it did and runs 2.2×
-      faster, in 6 MB rather than 15 — next release
+      faster, in 6 MB rather than 15 — v0.55.2
 - [ ] **TLS without the copies** (M). With 16 KB bodies over TLS pepe is
       level with wrk rather than ahead: rustls decrypts into a buffer of
       its own and copies out. Its unbuffered API takes a record from the
@@ -282,7 +284,7 @@ Before the tag:
       with v0.42.0 (2026-10-13, the settings page); 2026-11-13 at the
       earliest
 - [x] **The data-driven requests** (`--vars`, section 4), the one flag
-      still likely to shape the config file's keys — next release
+      still likely to shape the config file's keys — v0.44.0
 - [ ] **A release note that says it**, with the frozen list above
 
 ## Not now
