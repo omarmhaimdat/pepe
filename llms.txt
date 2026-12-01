@@ -18,7 +18,7 @@ As an MCP server: `pepe mcp` serves the modes as tools over stdio (`run`, `ping`
 - [Load testing](https://pepe.mhaimdat.com/docs/load-test.html): every option of `pepe URL`, warm-up, arrival rate, threads, the config file, a curl command, and `--otlp`: where the server's time went, from its OpenTelemetry spans
 - [Ping](https://pepe.mhaimdat.com/docs/ping.html): `pepe ping`, each phase of a request, the findings, `--once`, `--slo`
 - [Ramp](https://pepe.mhaimdat.com/docs/ramp.html): `pepe ramp`, the level that held and the capacity estimate
-- [OpenAPI](https://pepe.mhaimdat.com/docs/api.html): `pepe api`, endpoints by tag, parameters, credentials
+- [OpenAPI](https://pepe.mhaimdat.com/docs/api.html): `pepe api`, endpoints by tag, parameters, credentials; the spec found under an app's base URL; `pepe init`, a saved test per endpoint
 - [Flows](https://pepe.mhaimdat.com/docs/flow.html): `pepe flow`, the flow file, captures and holes
 - [Replay](https://pepe.mhaimdat.com/docs/replay.html): `pepe replay`, an access log's URLs in their proportions
 - [nginx logs](https://pepe.mhaimdat.com/docs/logs.html): `pepe logs`, the rate now against each minute, hour and day, what is out of the usual, and `--fail-if` limits for cron

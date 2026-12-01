@@ -179,13 +179,72 @@ include-writes = false</code></pre></figure>
 <p>The service needs W3C trace context propagation, which OpenTelemetry SDKs have on by default, and its exporter pointed at pepe: <code>OTEL_EXPORTER_OTLP_ENDPOINT=http://localhost:4318</code>, with <code>OTEL_EXPORTER_OTLP_PROTOCOL=http/protobuf</code> (or <code>http/json</code>; gRPC isn't taken) and <code>OTEL_EXPORTER_OTLP_COMPRESSION=none</code>. When no spans come, or spans come for other traces, or compressed, the verdict says which and what to set. Metrics and logs sent to the same address are answered and set aside. <code>--otlp</code> is for a plain run for now, and doesn't change how requests are sent otherwise: the trace id is written into the request as it goes out.</p>
 <h2 id="what-pepe-measures"><a href="#what-pepe-measures">What pepe measures</a></h2>
 <p>Min, max, mean, median, p90, p95, p99 and standard deviation of latency, and where that time goes: opening connections (TCP and TLS, once per connection), waiting for the first byte, and downloading the body, each with its own percentiles; requests per second and bytes per second; total data transferred; the error rate, with failures counted separately as non-2xx responses, connection errors and timeouts, and grouped by cause with the first response body of each, so the verdict says what a 503 actually said; status codes; cache hit rate from <code>X-Cache</code>, <code>CF-Cache-Status</code>, <code>X-Vercel-Cache</code> and similar headers; DNS lookup time, sampled once a second; <code>Server-Timing</code> segments, added up and held against the latency measured here; and the request ids the backend gave the slowest responses, from <code>X-Request-Id</code>, <code>traceparent</code>, <code>CF-Ray</code>, <code>X-Amzn-Trace-Id</code> and other common headers, or the one named with <code>--trace-header</code>.</p>
+<h3 id="server-timing"><a href="#server-timing">Server-Timing</a></h3>
+<p>A <code>Server-Timing</code> header on each response lets the verdict say how much of the latency was the server's own, against the network and the queue in front of it. pepe adds the segments up, so they mustn't overlap: one <code>app</code> around the whole request is the simplest, or <code>db</code> and <code>app</code> with <code>app</code> leaving the database out. A few lines per framework, each added first so it times the rest:</p>
+<p>FastAPI:</p>
+<figure class="code"><div class="bar"><span>python</span><button type="button" class="copy" aria-label="Copy">copy</button></div><pre><code>import time
+
+@app.middleware(&quot;http&quot;)
+async def server_timing(request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)
+    response.headers[&quot;Server-Timing&quot;] = f&quot;app;dur={(time.perf_counter() - start) * 1000:.1f}&quot;
+    return response</code></pre></figure>
+<p>Django, first in <code>MIDDLEWARE</code>:</p>
+<figure class="code"><div class="bar"><span>python</span><button type="button" class="copy" aria-label="Copy">copy</button></div><pre><code>import time
+
+def server_timing(get_response):
+    def middleware(request):
+        start = time.perf_counter()
+        response = get_response(request)
+        response[&quot;Server-Timing&quot;] = f&quot;app;dur={(time.perf_counter() - start) * 1000:.1f}&quot;
+        return response
+    return middleware</code></pre></figure>
+<p>Express or NestJS, before the routes (<code>app.use</code> in <code>main.ts</code>); the header goes on as the response starts:</p>
+<figure class="code"><div class="bar"><span>js</span><button type="button" class="copy" aria-label="Copy">copy</button></div><pre><code>app.use((req, res, next) =&gt; {
+  const start = process.hrtime.bigint();
+  const writeHead = res.writeHead;
+  res.writeHead = function (...args) {
+    const ms = Number(process.hrtime.bigint() - start) / 1e6;
+    res.setHeader(&#x27;Server-Timing&#x27;, `app;dur=${ms.toFixed(1)}`);
+    return writeHead.apply(this, args);
+  };
+  next();
+});</code></pre></figure>
+<p>Spring Boot; the wrapper holds the body back so the header can still be set:</p>
+<figure class="code"><div class="bar"><span>java</span><button type="button" class="copy" aria-label="Copy">copy</button></div><pre><code>@Component
+@Order(Ordered.HIGHEST_PRECEDENCE)
+public class ServerTiming extends OncePerRequestFilter {
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+            FilterChain chain) throws ServletException, IOException {
+        long start = System.nanoTime();
+        var wrapped = new ContentCachingResponseWrapper(response);
+        chain.doFilter(request, wrapped);
+        wrapped.setHeader(&quot;Server-Timing&quot;, String.format(Locale.ROOT, &quot;app;dur=%.1f&quot;,
+                (System.nanoTime() - start) / 1e6));
+        wrapped.copyBodyToResponse();
+    }
+}</code></pre></figure>
+<p>ASP.NET Core, first in <code>Program.cs</code>:</p>
+<figure class="code"><div class="bar"><span>csharp</span><button type="button" class="copy" aria-label="Copy">copy</button></div><pre><code>app.Use(async (context, next) =&gt;
+{
+    var start = Stopwatch.GetTimestamp();
+    context.Response.OnStarting(() =&gt;
+    {
+        var ms = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        context.Response.Headers[&quot;Server-Timing&quot;] = $&quot;app;dur={ms.ToString(&quot;F1&quot;, CultureInfo.InvariantCulture)}&quot;;
+        return Task.CompletedTask;
+    });
+    await next();
+});</code></pre></figure>
 <h2 id="when-the-run-ends"><a href="#when-the-run-ends">When the run ends</a></h2>
 <p>The header turns into a verdict: <strong>Healthy</strong>, <strong>Degraded</strong> or <strong>Failing</strong>, with findings such as failed requests (and what the first one said), two separate latency groups, a long tail, throughput or latency drifting over the run, pepe itself being the limit, or a rate it couldn't carry. The same summary is printed to your shell when you quit, so it stays in the scrollback. Piped or redirected, the run goes to its end and prints it without a screen; <code>--json</code> prints the report instead; <code>--fail-if</code> turns a limit into an exit code. All of that is on <a href="output.html">Output and exit codes</a>.</p>
     </article>
     <nav class="turn"><a class="prev" href="install.html"><small>Previous</small>Install</a><a class="next" href="dashboard.html"><small>Next</small>The dashboard</a></nav>
     <p class="edit"><a href="https://github.com/omarmhaimdat/pepe/edit/master/docs/load-test.md">Edit this page on GitHub</a></p>
   </main>
-  <aside class="toc"><div class="label">On this page</div><a href="#quick-start" class="h2">Quick start</a><a href="#options" class="h2">Options</a><a href="#headers-bodies-and-methods" class="h2">Headers, bodies and methods</a><a href="#values-from-a-file" class="h2">Values from a file</a><a href="#timed-runs" class="h2">Timed runs</a><a href="#warm-up" class="h2">Warm-up</a><a href="#arrival-rate" class="h2">Arrival rate</a><a href="#threads" class="h2">Threads</a><a href="#connections" class="h2">Connections</a><a href="#proxies" class="h2">Proxies</a><a href="#soak-runs" class="h2">Soak runs</a><a href="#a-curl-command" class="h2">A curl command</a><a href="#the-setup-screen" class="h2">The setup screen</a><a href="#config-file" class="h2">Config file</a><a href="#saved-tests" class="h3">Saved tests</a><a href="#recorded-runs" class="h3">Recorded runs</a><a href="#environment" class="h2">Environment</a><a href="#inside-the-service" class="h2">Inside the service</a><a href="#what-pepe-measures" class="h2">What pepe measures</a><a href="#when-the-run-ends" class="h2">When the run ends</a></aside>
+  <aside class="toc"><div class="label">On this page</div><a href="#quick-start" class="h2">Quick start</a><a href="#options" class="h2">Options</a><a href="#headers-bodies-and-methods" class="h2">Headers, bodies and methods</a><a href="#values-from-a-file" class="h2">Values from a file</a><a href="#timed-runs" class="h2">Timed runs</a><a href="#warm-up" class="h2">Warm-up</a><a href="#arrival-rate" class="h2">Arrival rate</a><a href="#threads" class="h2">Threads</a><a href="#connections" class="h2">Connections</a><a href="#proxies" class="h2">Proxies</a><a href="#soak-runs" class="h2">Soak runs</a><a href="#a-curl-command" class="h2">A curl command</a><a href="#the-setup-screen" class="h2">The setup screen</a><a href="#config-file" class="h2">Config file</a><a href="#saved-tests" class="h3">Saved tests</a><a href="#recorded-runs" class="h3">Recorded runs</a><a href="#environment" class="h2">Environment</a><a href="#inside-the-service" class="h2">Inside the service</a><a href="#what-pepe-measures" class="h2">What pepe measures</a><a href="#server-timing" class="h3">Server-Timing</a><a href="#when-the-run-ends" class="h2">When the run ends</a></aside>
 </div>
 <script src="docs.js" defer></script>
 </body>

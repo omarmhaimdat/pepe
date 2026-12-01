@@ -7,6 +7,7 @@ pub mod api;
 pub mod compare;
 pub mod flow;
 pub mod history;
+pub mod init;
 pub mod logs;
 pub mod ping;
 pub mod ramp;

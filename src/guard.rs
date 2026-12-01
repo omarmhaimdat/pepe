@@ -71,6 +71,17 @@ impl Guard {
         self.check_host(&host)
     }
 
+    /// Where a spec is read from: a URL, or a base URL it is looked for
+    /// under, is sent to like any target; a file or the document isn't
+    pub fn check_spec(&self, source: &str) -> Result<(), String> {
+        match crate::openapi::origin(source.trim()) {
+            Some(url) if !crate::openapi::is_document(source) => self
+                .check_url(url)
+                .map_err(|e| format!("the spec's URL: {e}")),
+            _ => Ok(()),
+        }
+    }
+
     pub fn check_host(&self, host: &str) -> Result<(), String> {
         refuse_host(&self.hosts, host)
     }
@@ -538,6 +549,25 @@ mod tests {
         assert!(Guard::of(&cli(&["https://x"]))
             .check_url("https://anything/")
             .is_ok());
+    }
+
+    #[test]
+    fn a_specs_url_is_held_to_the_allowed_hosts() {
+        let guard = Guard::of(&cli(&["--allow-host", "localhost", "https://x"]));
+        assert!(guard.check_spec("http://localhost:8000").is_ok());
+        assert!(guard
+            .check_spec("http://localhost:8000/openapi.json")
+            .is_ok());
+        let err = guard
+            .check_spec("https://evil.net/openapi.json")
+            .unwrap_err();
+        assert!(
+            err.contains("the spec's URL") && err.contains("evil.net"),
+            "{err}"
+        );
+        // A file, or the document itself, is sent nowhere
+        assert!(guard.check_spec("openapi.yaml").is_ok());
+        assert!(guard.check_spec("{\"openapi\": \"3.0.0\"}").is_ok());
     }
 
     #[test]
