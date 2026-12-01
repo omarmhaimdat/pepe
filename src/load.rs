@@ -195,6 +195,8 @@ impl From<Sender> for Senders {
 pub struct LoadHandle {
     rx: mpsc::UnboundedReceiver<Report>,
     control: Arc<Control>,
+    /// `--requests-csv`: every result taken is written here too
+    log: Option<Box<crate::request_log::RequestLog>>,
 }
 
 impl LoadHandle {
@@ -208,6 +210,9 @@ impl LoadHandle {
     /// waits on the same thread (a stop, a snapshot, the screen) gets its
     /// turn even if results come faster than they're recorded.
     pub fn drain(&mut self, mut each: impl FnMut(ResponseStats)) -> bool {
+        if self.log.is_some() {
+            return self.drain_logged(each);
+        }
         for _ in 0..DRAIN_AT_ONCE {
             match self.rx.try_recv() {
                 Ok(report) => each(report.into()),
@@ -218,15 +223,71 @@ impl LoadHandle {
         true
     }
 
+    /// `drain`, each result written to the `--requests-csv` log as well
+    fn drain_logged(&mut self, mut each: impl FnMut(ResponseStats)) -> bool {
+        let at = self.control.clock.elapsed();
+        for _ in 0..DRAIN_AT_ONCE {
+            let taken = self.rx.try_recv();
+            match self.logged(taken, at) {
+                Ok(stats) => each(stats),
+                Err(mpsc::error::TryRecvError::Empty) => return true,
+                Err(mpsc::error::TryRecvError::Disconnected) => return false,
+            }
+        }
+        true
+    }
+
+    /// A result taken, written to the log when there is one, `at` on the
+    /// load's clock; the log is flushed once the last was taken
+    fn logged<E>(&mut self, taken: Result<Report, E>, at: Duration) -> Result<ResponseStats, E> {
+        let Some(log) = &mut self.log else {
+            return taken.map(ResponseStats::from);
+        };
+        match taken {
+            Ok(report) => {
+                let started = report.started();
+                let stats = ResponseStats::from(report);
+                log.write(
+                    &stats,
+                    started.unwrap_or_else(|| at.saturating_sub(stats.duration)),
+                );
+                Ok(stats)
+            }
+            Err(e) => {
+                log.flush();
+                Err(e)
+            }
+        }
+    }
+
     /// The next result, when it comes; None once the run is over and the
     /// last result was taken
     pub async fn recv(&mut self) -> Option<ResponseStats> {
-        self.rx.recv().await.map(ResponseStats::from)
+        let taken = self.rx.recv().await.ok_or(());
+        let at = self.control.clock.elapsed();
+        self.logged(taken, at).ok()
     }
 
     /// The next result if one is waiting
     pub fn try_recv(&mut self) -> Result<ResponseStats, mpsc::error::TryRecvError> {
-        self.rx.try_recv().map(ResponseStats::from)
+        let taken = self.rx.try_recv();
+        let at = self.control.clock.elapsed();
+        self.logged(taken, at)
+    }
+
+    /// `--requests-csv`: write every request from now on to `path`, a
+    /// line each, `names` naming the endpoints or steps by their number.
+    /// Workers then say when each request went out.
+    pub fn log_requests(
+        &mut self,
+        path: &std::path::Path,
+        names: Vec<String>,
+    ) -> std::io::Result<()> {
+        let log =
+            crate::request_log::RequestLog::create(path, self.control.clock.elapsed(), names)?;
+        self.log = Some(Box::new(log));
+        self.control.stamp.store(true, Ordering::Relaxed);
+        Ok(())
     }
 
     /// Stop sending and cancel in-flight requests
@@ -448,6 +509,30 @@ enum Report {
         waited_us: u32,
     },
     Full(Box<ResponseStats>),
+    /// `--requests-csv`: the whole record, and when its request went out
+    /// on the load's clock
+    Timed(Box<ResponseStats>, Duration),
+}
+
+impl Report {
+    /// A result of a run that keeps every request (`--requests-csv`), and
+    /// when its request went out; the plain record otherwise
+    fn of(stats: ResponseStats, control: &Control) -> Self {
+        // A load of a flag no one set, and nothing more, on the hot path
+        if !control.stamp.load(Ordering::Relaxed) {
+            return stats.into();
+        }
+        let started = control.clock.elapsed().saturating_sub(stats.duration);
+        Self::Timed(Box::new(stats), started)
+    }
+
+    /// When its request went out, if it says
+    fn started(&self) -> Option<Duration> {
+        match self {
+            Self::Timed(_, started) => Some(*started),
+            _ => None,
+        }
+    }
 }
 
 impl From<ResponseStats> for Report {
@@ -481,7 +566,7 @@ impl From<ResponseStats> for Report {
 impl From<Report> for ResponseStats {
     fn from(report: Report) -> Self {
         match report {
-            Report::Full(stats) => *stats,
+            Report::Full(stats) | Report::Timed(stats, _) => *stats,
             Report::Plain {
                 duration,
                 ttfb,
@@ -552,6 +637,8 @@ struct Control {
     next_slot_ns: AtomicU64,
     /// Scheduled starts skipped because the run fell too far behind
     missed: AtomicU64,
+    /// `--requests-csv`: each result says when its request went out
+    stamp: AtomicBool,
 }
 
 impl Control {
@@ -589,6 +676,7 @@ impl Control {
             interval_ns: AtomicU64::new(0),
             next_slot_ns: AtomicU64::new(0),
             missed: AtomicU64::new(0),
+            stamp: AtomicBool::new(false),
         }
     }
 
@@ -1161,7 +1249,11 @@ fn start_shared(
     }
     // Only the shards hold senders now, so the channel closes when they end
     drop(tx);
-    LoadHandle { rx, control }
+    LoadHandle {
+        rx,
+        control,
+        log: None,
+    }
 }
 
 /// One load thread: its client and its share of the workers
@@ -1364,7 +1456,7 @@ async fn worker(shard: Arc<Shard>, slot: usize) {
         let mut stats = send_one(&shard, &mut lines, &mut failure_bodies).await;
         stats.warmup = warmup;
         stats.waited = slot.map(|s| s.late);
-        if shard.tx.send(stats.into()).is_err() {
+        if shard.tx.send(Report::of(stats, &shard.control)).is_err() {
             break;
         }
     }
@@ -1434,7 +1526,7 @@ async fn flow_worker(shard: Arc<Shard>, slot: usize) {
             // A chain begun in the warm-up is the warm-up's, every step of it
             stats.warmup = warmup;
             stats.waited = slot.map(|s| s.late);
-            if shard.tx.send(stats.into()).is_err() {
+            if shard.tx.send(Report::of(stats, &shard.control)).is_err() {
                 break 'chains;
             }
             if !ok {
@@ -1983,6 +2075,44 @@ mod tests {
         // DNS is sampled, not probed for every request
         let probes = results.iter().filter(|r| r.dns_times.is_some()).count();
         assert!((1..5).contains(&probes), "probes={probes}");
+    }
+
+    #[tokio::test]
+    async fn every_request_can_be_kept_a_line_each() {
+        let srv = server(Duration::ZERO).await;
+        let req = request(&srv.url, "GET", None);
+        let mut load = start(
+            req.build_clients(1).unwrap().0,
+            req,
+            2,
+            Plan::Count(30),
+            false,
+        );
+        let path = std::env::temp_dir().join(format!("pepe-requests-{}.csv", std::process::id()));
+        load.log_requests(&path, Vec::new()).unwrap();
+        let mut taken = 0;
+        while load.drain(|_| taken += 1) {
+            tokio::time::sleep(Duration::from_millis(5)).await;
+        }
+        assert_eq!(taken, 30);
+        let text = std::fs::read_to_string(&path).unwrap();
+        let _ = std::fs::remove_file(&path);
+        let lines: Vec<&str> = text.lines().collect();
+        assert_eq!(
+            lines.len(),
+            31,
+            "the header and a line a request, on disk once the run ended: {text}"
+        );
+        assert_eq!(lines[0], crate::request_log::HEADER);
+        assert!(
+            lines[1..].iter().all(|l| l.contains(",,200,true,")),
+            "{text}"
+        );
+        let at: Vec<f64> = lines[1..]
+            .iter()
+            .map(|l| l.split(',').nth(1).unwrap().parse().unwrap())
+            .collect();
+        assert!(at.iter().all(|&s| (0.0..5.0).contains(&s)), "{at:?}");
     }
 
     /// A two-route server: /login hands out a token in JSON and a header,

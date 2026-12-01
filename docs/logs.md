@@ -105,6 +105,8 @@ pepe logs /var/log/nginx/access.log /var/log/nginx/error.log --since 15m \
 
 Read once (piped, `--json`, from cron) a limit is held against everything read, so `--since` says over what. While a log is followed it is held against the last `--window`, every second; a limit crossed even once makes the exit code 4 when the screen is left, and the report says when it was crossed. The dashboard shows each limit under the findings.
 
+`--export nginx.xml` writes the limits as a JUnit suite, a test each, for a CI system to show; `--export report.json` the JSON report ([JUnit XML](output.md#junit-xml)).
+
 `--webhook`, `--webhook-on` and `--slack` work as they do for a load test (see [webhooks](webhooks.md)). Read once, the hooks get the verdict at the end, and `fail` when a limit was crossed. While a log is followed, a finding turning bad, a limit crossed or held again, and a finding going away are `anomaly` events, and `--slack` keeps one message up to date with the rate, the 5xx and the findings; the verdict goes out when the screen is left. A plain URL is sent the end only, unless `--webhook-on anomaly,end` says more.
 
 ## In a browser
@@ -151,6 +153,7 @@ pepe logs access.log --format '$remote_addr [$time_local] "$request" $status $bo
 | `--rows <N>` | 10 | Rows in each table of the report |
 | `--fail-if <CONDITION>` | | Exit code 4 when crossed: `'5xx > 2%'`, `'4xx > 20%'`, `'p99 > 1s'`, `'rate < 5/s'`; repeat for more |
 | `--webhook <URL>` | | Send the verdict there; `--webhook-on` says when |
+| `--export <FILE>` | | Write the report there too: `.json`, or `.xml` for the limits as JUnit tests |
 | `--slack[=#channel]` | | Keep a Slack message up to date while the log is followed |
 | `--path <PATH>` | | Only requests to these paths: `/api/*` |
 | `--status <CODES>` | | Only requests that answered these: `5xx`, `404`, `4xx,503` |

@@ -150,9 +150,13 @@ Get the results where they're needed.
       what moved, in the verdict's language, and only when it moved more
       than runs of that size wobble; `--gate` exits 1 on a regression; ping reports
       compare phase by phase — v0.22.0
-- [ ] **Per-request CSV** (S). A row a second is in `--export .csv`; one line per request for
-      spreadsheets and notebooks.
-- [ ] **JUnit XML** (S). So CI systems show thresholds as test results.
+- [x] **Per-request CSV** (S). A row a second is in `--export .csv`; one line per request for
+      spreadsheets and notebooks: `--requests-csv FILE`, written as the
+      run goes — next release
+- [x] **JUnit XML** (S). So CI systems show thresholds as test results:
+      `--export report.xml`, a test for the run and one for each
+      `--fail-if`, ping `--slo`, ramp `--until` and `pepe logs` limit —
+      next release
 - [x] **Prometheus metrics** (M): `--metrics :9100` serves the live
       numbers at `/metrics`, for runs, API mode, flows, replays and pings,
       so a soak run shows up in Grafana next to the server's own — v0.27.0

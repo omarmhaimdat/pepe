@@ -80,7 +80,8 @@ pub(crate) fn start_requests(
     let Some((vars, fill)) = args.rows()? else {
         let request = args.request()?;
         let (clients, connects) = clients_for(&request, args, peak)?;
-        let load = load::start(clients, request, concurrency, plan, previews);
+        let mut load = load::start(clients, request, concurrency, plan, previews);
+        log_requests(args, &mut load, Vec::new())?;
         return Ok((load, connects));
     };
     // The clients' shared headers are the first row's; each row keeps
@@ -106,8 +107,27 @@ pub(crate) fn start_requests(
         });
     }
     drop(vars);
-    let load = load::start_targets(clients, targets, concurrency, plan, previews);
+    let mut load = load::start_targets(clients, targets, concurrency, plan, previews);
+    log_requests(args, &mut load, Vec::new())?;
     Ok((load, connects))
+}
+
+/// `--requests-csv FILE`: every request of the load from now on, a line
+/// each; `names` are its endpoints' or steps' names, by their number
+pub(crate) fn log_requests(
+    args: &Cli,
+    load: &mut LoadHandle,
+    names: Vec<String>,
+) -> Result<(), PepeError> {
+    let Some(path) = &args.requests_csv else {
+        return Ok(());
+    };
+    load.log_requests(path, names).map_err(|e| {
+        PepeError::IoError(std::io::Error::new(
+            e.kind(),
+            format!("--requests-csv {}: {e}", path.display()),
+        ))
+    })
 }
 
 /// How often the `--json` modes collect results (see `LoadHandle::drain`)
@@ -596,13 +616,17 @@ pub(crate) fn export_report(what: &cli::ExportArgs) -> Result<(), String> {
     if report.get("summary").is_none()
         && report.get("steps").is_none()
         && report.get("targets").is_none()
+        && !crate::export::is_logs(&report)
     {
         return Err(format!(
-            "{} is no run's, ramp's or ping's report",
+            "{} is no run's, ramp's, ping's or logs' report",
             what.report.display()
         ));
     }
+    // nginx's logs have their tests, and nothing else to export
+    let logs = crate::export::is_logs(&report);
     let formats: Vec<Format> = match (what.to.as_deref(), &what.out) {
+        (Some("all") | None, None) if logs => vec![Format::Junit],
         (Some("all"), _) => Format::ALL
             .into_iter()
             .filter(|f| *f != Format::Json && !(*f == Format::Html && report["mode"] == "ping"))

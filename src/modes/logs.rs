@@ -177,6 +177,7 @@ pub(crate) async fn run_logs(
             }
             (report, checks)
         };
+        export(args, &report);
         if !hooks.is_empty() {
             crate::webhook::begin(run("the log as it was read".into()), &hooks);
             crate::webhook::end(
@@ -274,8 +275,9 @@ pub(crate) async fn run_logs(
             &findings,
             &checks,
         ));
-        if !hooks.is_empty() {
+        if !hooks.is_empty() || !args.export.is_empty() {
             let report = full_report(&stats, &job, wall, window, what.rows, &findings, &checks);
+            export(args, &report);
             crate::webhook::end(
                 &report,
                 &crate::webhook::Ending {
@@ -340,6 +342,22 @@ async fn stopped() {
         }
     }
     let _ = tokio::signal::ctrl_c().await;
+}
+
+/// `--export`: the report as .json, or its limits as tests in .xml
+fn export(args: &Cli, report: &serde_json::Value) {
+    let snap = crate::export::Snapshot {
+        report: report.clone(),
+        ..Default::default()
+    };
+    for path in &args.export {
+        let saved = crate::export::Format::of_path(path)
+            .and_then(|format| crate::export::save(format, &snap, path));
+        match saved {
+            Ok(path) => eprintln!("exported {}", path.display()),
+            Err(e) => eprintln!("couldn't export: {e}"),
+        }
+    }
 }
 
 /// The JSON report, with the verdict and each limit

@@ -71,7 +71,7 @@ or a saved test by name.
 | `GET /api/runs` | Recent runs, and how many are going; each ended one with its `glance`: verdict, requests, req/s, p50, p99, failed % |
 | `GET /api/runs/ID` | How it stands, and its report once it has one |
 | `GET /api/runs/ID/events` | The run live, as Server-Sent Events: `start`, `progress` a second (the run so far, and a load test's last second on its own as `second`), `anomaly`, `steered`, `report`, `end`. `Last-Event-ID` (or `?after=`) goes on from there |
-| `GET /api/runs/ID/report` | The report: `?format=json` (the default), `html`, `md`, `txt` or `csv` |
+| `GET /api/runs/ID/report` | The report: `?format=json` (the default), `html`, `md`, `txt`, `csv` or `xml` (JUnit) |
 | `POST /api/runs/ID/ticket` | A ticket that opens the run's report as a plain link (`?ticket=…`), and nothing else, for ten minutes |
 | `POST /api/runs/ID/pause` · `/resume` · `/stop` | Steers it; a ping can be stopped |
 | `POST /api/runs/ID/concurrency` `{"n": 40}` | Held to `--max-concurrency` |

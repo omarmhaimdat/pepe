@@ -37,6 +37,7 @@ mod ping;
 mod ramp;
 mod replay;
 mod request;
+mod request_log;
 mod response;
 mod schema;
 mod serve;
