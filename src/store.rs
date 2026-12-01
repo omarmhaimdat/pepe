@@ -279,6 +279,30 @@ impl Store {
         Ok(path)
     }
 
+    /// Write a test's file under `name` only when there is none: `None`
+    /// when one is there already, which is left as it is
+    pub fn create(&self, name: &str, text: &str) -> Result<Option<PathBuf>, String> {
+        use std::io::Write;
+        validate_name(name)?;
+        let dir = self.tests_dir();
+        std::fs::create_dir_all(&dir)
+            .map_err(|e| format!("couldn't create {}: {e}", dir.display()))?;
+        let path = self.path(name);
+        let file = std::fs::OpenOptions::new()
+            .write(true)
+            .create_new(true)
+            .open(&path);
+        match file {
+            Err(e) if e.kind() == std::io::ErrorKind::AlreadyExists => Ok(None),
+            Err(e) => Err(format!("couldn't write {}: {e}", path.display())),
+            Ok(mut file) => {
+                file.write_all(text.as_bytes())
+                    .map_err(|e| format!("couldn't write {}: {e}", path.display()))?;
+                Ok(Some(path))
+            }
+        }
+    }
+
     /// Read the test saved under `name`
     pub fn load(&self, name: &str) -> Result<(PathBuf, Config), String> {
         validate_name(name)?;
@@ -395,6 +419,20 @@ mod tests {
         assert!(validate_name("a b").unwrap_err().contains("space"));
         assert!(validate_name("a/b").unwrap_err().contains("`/`"));
         assert!(validate_name(&"x".repeat(65)).unwrap_err().contains("64"));
+    }
+
+    #[test]
+    fn create_never_overwrites() {
+        let store = temp_store("create");
+        let path = store.create("get-pets", "url = \"https://a\"\n").unwrap();
+        assert_eq!(path, Some(store.path("get-pets")));
+        assert_eq!(
+            store.create("get-pets", "url = \"https://b\"\n").unwrap(),
+            None
+        );
+        let text = std::fs::read_to_string(store.path("get-pets")).unwrap();
+        assert!(text.contains("https://a"), "{text}");
+        assert!(store.create("../x", "").is_err());
     }
 
     #[test]

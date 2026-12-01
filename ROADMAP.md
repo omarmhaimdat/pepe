@@ -112,13 +112,14 @@ in `.pepe/` next to the code, meant for git; no database.
 - [x] **This machine's defaults** (M): `F2` on every screen opens the
       settings, kept in `~/.config/pepe/settings.toml`: the theme, the
       defaults a run starts from, the guardrails — v0.42.0
-- [ ] **Find the spec** (M). `pepe api http://localhost:8000` looks where
+- [x] **Find the spec** (M). `pepe api http://localhost:8000` looks where
       FastAPI, Nest, Spring, .NET and Django serve their OpenAPI spec,
-      so a local server needs no file.
-- [ ] **`pepe init URL`** (S). A saved test per endpoint of a spec, to
-      start a project's `.pepe/` from.
-- [ ] **Server-Timing recipes** (S). A few lines per framework, in the
-      docs, so the phases the verdict reads are there to read.
+      so a local server needs no file — next release
+- [x] **`pepe init URL`** (S). A saved test per endpoint of a spec, to
+      start a project's `.pepe/` from — next release
+- [x] **Server-Timing recipes** (S). A few lines per framework, in the
+      docs, so the phases the verdict reads are there to read — next
+      release
 
 ## 4. Scenarios and realism
 

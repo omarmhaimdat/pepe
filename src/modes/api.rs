@@ -2,6 +2,28 @@
 
 use super::*;
 
+/// A dry run of a spec still to be looked for: the places it would be
+/// looked for, none of them asked
+pub(crate) fn probe_plan(guard: &guard::Guard, base: &str, mode: &'static str) -> guard::Plan {
+    let probes = crate::openapi::probes(base);
+    guard::Plan {
+        mode,
+        method: Some("GET".into()),
+        load: format!(
+            "up to {} GETs, one at a time, to find the spec; the first that is one ends it",
+            probes.len()
+        ),
+        targets: probes,
+        settings: vec!["timeout 5s each".into(), "redirects followed".into()],
+        guard: guard.describe(),
+        notes: vec![
+            "the spec is looked for under this base URL; what it plans is said once it's found"
+                .into(),
+        ],
+        ..Default::default()
+    }
+}
+
 /// The endpoints an API run is to send to, or an error saying how to pick
 /// some, since there is no plan screen to do it on
 pub(crate) fn endpoints_or_exit(run: &crate::api::ApiRun) -> Vec<usize> {
@@ -165,6 +187,12 @@ pub(crate) async fn run_api_json(
         })
         .collect();
     report["endpoints"] = serde_json::Value::Array(endpoints);
+    if let Some(found) = &run.found {
+        report["spec_found"] = serde_json::json!({
+            "url": found.url,
+            "framework": found.framework,
+        });
+    }
     println!("{}", serde_json::to_string_pretty(&report)?);
     hooks_end(args, &report, Some(&total), Vec::new(), None);
     exit_if_failed(args, &total).await;
@@ -225,14 +253,25 @@ pub(crate) async fn run_api(
     args: &Cli,
     api: &cli::ApiArgs,
 ) -> Result<(), Box<dyn std::error::Error>> {
-    let mut run = match crate::api::ApiRun::load(api).await {
+    let guard = guard::Guard::of(args);
+    // Fetching the spec, or looking for it, is traffic too
+    if let Err(e) = guard.check_spec(&api.spec) {
+        eprintln!("error: {e}");
+        std::process::exit(2);
+    }
+    if args.dry_run && crate::openapi::is_base_url(&api.spec) {
+        return print_plan(args, &probe_plan(&guard, &api.spec, "api"));
+    }
+    let mut run = match crate::api::ApiRun::load(api, &guard.hosts).await {
         Ok(run) => run,
         Err(e) => {
             eprintln!("error: {e}");
             std::process::exit(1);
         }
     };
-    let guard = guard::Guard::of(args);
+    if let Some(found) = &run.found {
+        eprintln!("found the spec at {}", found.describe());
+    }
     // Every URL an endpoint can be sent to, not only the server's: a path
     // or a value can take a request somewhere the base URL doesn't say
     let every_url = || {

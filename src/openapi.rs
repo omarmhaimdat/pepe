@@ -124,10 +124,15 @@ pub fn origin(source: &str) -> Option<&str> {
 /// Read a spec from a file, an http(s) URL, or the document itself; JSON
 /// or YAML
 pub async fn load(source: &str) -> Result<Value, String> {
+    load_under(source, &[]).await
+}
+
+/// `load`, with every redirect hop held to the `--allow-host` lists
+pub async fn load_under(source: &str, hosts: &[Vec<String>]) -> Result<Value, String> {
     let text = if is_document(source) {
         source.to_string()
     } else if origin(source).is_some() {
-        let response = reqwest::Client::new()
+        let response = fetcher(hosts)?
             .get(source)
             .timeout(std::time::Duration::from_secs(20))
             .send()
@@ -151,6 +156,156 @@ fn parse_document(text: &str) -> Result<Value, String> {
         return Ok(doc);
     }
     serde_norway::from_str::<Value>(text).map_err(|e| format!("not valid JSON or YAML: {e}"))
+}
+
+// ─── Finding the spec ────────────────────────────────────────────────────────
+
+/// Where frameworks serve their spec, under the app's base URL, in the
+/// order they're tried, with who serves it there
+pub const SPEC_PATHS: &[(&str, &str)] = &[
+    ("/openapi.json", "FastAPI"),
+    ("/api-json", "NestJS"),
+    ("/docs-json", "NestJS"),
+    ("/swagger-json", "NestJS"),
+    ("/v3/api-docs", "Spring springdoc"),
+    ("/v3/api-docs.yaml", "Spring springdoc"),
+    ("/v2/api-docs", "Spring springfox"),
+    ("/swagger/v1/swagger.json", "ASP.NET Core Swashbuckle"),
+    ("/openapi/v1.json", "ASP.NET Core"),
+    ("/api/schema/", "Django drf-spectacular"),
+    ("/swagger.json", "drf-yasg, or another"),
+    ("/swagger/?format=openapi", "Django drf-yasg"),
+    ("/openapi.yaml", "a usual place"),
+];
+
+/// How long each place is given to answer
+const PROBE_TIMEOUT: std::time::Duration = std::time::Duration::from_secs(5);
+
+/// The URL is where an app is, not where its spec is: an http(s) URL with
+/// no query, whose path ends neither in a file with an extension nor in a
+/// place a framework serves its spec. `pepe api http://localhost:8000`
+/// looks for the spec under it.
+pub fn is_base_url(source: &str) -> bool {
+    if is_document(source) || origin(source).is_none() {
+        return false;
+    }
+    let Ok(url) = reqwest::Url::parse(source.trim()) else {
+        return false;
+    };
+    if url.query().is_some() {
+        return false;
+    }
+    let path = url.path().trim_end_matches('/');
+    let last = path.rsplit('/').next().unwrap_or("");
+    if last.contains('.') {
+        return false;
+    }
+    !SPEC_PATHS.iter().any(|(place, _)| {
+        let place = place.split('?').next().unwrap_or(place);
+        path.ends_with(place.trim_end_matches('/'))
+    })
+}
+
+/// The URLs looked at for a base URL's spec, in order: the URL itself,
+/// then each of `SPEC_PATHS` under it
+pub fn probes(base: &str) -> Vec<String> {
+    let base = base.trim();
+    let root = base.trim_end_matches('/');
+    std::iter::once(base.to_string())
+        .chain(SPEC_PATHS.iter().map(|(path, _)| format!("{root}{path}")))
+        .collect()
+}
+
+/// A spec found under a base URL
+#[derive(Debug, Clone, PartialEq)]
+pub struct Found {
+    /// Where it was
+    pub url: String,
+    /// Who serves a spec there, when it was one of `SPEC_PATHS`
+    pub framework: Option<&'static str>,
+}
+
+impl Found {
+    /// "http://localhost:8000/openapi.json (FastAPI)"
+    pub fn describe(&self) -> String {
+        match self.framework {
+            Some(framework) => format!("{} ({framework})", self.url),
+            None => self.url.clone(),
+        }
+    }
+}
+
+/// An OpenAPI 3 or Swagger 2 document: it says which, and has paths
+fn is_spec(doc: &Value) -> bool {
+    (doc.get("openapi").is_some() || doc.get("swagger").is_some())
+        && doc.get("paths").is_some_and(Value::is_object)
+}
+
+/// A client for fetching a spec: redirects are followed, each hop held to
+/// the `--allow-host` lists
+fn fetcher(hosts: &[Vec<String>]) -> Result<reqwest::Client, String> {
+    let mut builder = reqwest::Client::builder();
+    if !hosts.is_empty() {
+        let hosts = hosts.to_vec();
+        builder = builder.redirect(reqwest::redirect::Policy::custom(move |attempt| {
+            let host = attempt.url().host_str().unwrap_or_default().to_string();
+            if attempt.previous().len() >= 10 {
+                attempt.error("too many redirects")
+            } else if let Err(why) = crate::guard::refuse_host(&hosts, &host) {
+                attempt.error(format!("redirect refused: {why}"))
+            } else {
+                attempt.follow()
+            }
+        }));
+    }
+    builder
+        .build()
+        .map_err(|e| format!("can't make a client: {e}"))
+}
+
+/// Look for the spec under a base URL where frameworks serve it, and take
+/// the first answer that is one. Nothing answering at all ends the search
+/// at once; else the error names every place tried and what it said.
+pub async fn find(base: &str, hosts: &[Vec<String>]) -> Result<(Found, Value), String> {
+    let client = fetcher(hosts)?;
+    let root = base.trim().trim_end_matches('/');
+    let mut tried = Vec::new();
+    for (i, url) in probes(base).into_iter().enumerate() {
+        let framework = i.checked_sub(1).map(|i| SPEC_PATHS[i].1);
+        let shown = match url.strip_prefix(root) {
+            Some(path) if !path.is_empty() && i > 0 => path.to_string(),
+            _ => url.clone(),
+        };
+        let response = client
+            .get(&url)
+            .header(
+                reqwest::header::ACCEPT,
+                "application/json, application/yaml;q=0.9, */*;q=0.5",
+            )
+            .timeout(PROBE_TIMEOUT)
+            .send()
+            .await;
+        let said = match response {
+            Err(e) if e.is_connect() => return Err(format!("can't reach {base}: {e}")),
+            Err(e) if e.is_timeout() => "no answer in 5s".to_string(),
+            Err(e) => e.to_string(),
+            Ok(response) if !response.status().is_success() => {
+                format!("HTTP {}", response.status().as_u16())
+            }
+            Ok(response) => match response.text().await {
+                Err(e) => format!("unreadable: {e}"),
+                Ok(text) => match parse_document(&text) {
+                    Ok(doc) if is_spec(&doc) => return Ok((Found { url, framework }, doc)),
+                    _ => "not an OpenAPI spec".to_string(),
+                },
+            },
+        };
+        tried.push(format!("  {shown:<26} {said}"));
+    }
+    Err(format!(
+        "no OpenAPI spec found under {base}; tried:\n{}\npass the spec's own URL or file instead",
+        tried.join("\n")
+    ))
 }
 
 /// Follow a `$ref` within the document (`#/components/...`)
@@ -1537,5 +1692,99 @@ paths:
         assert!(matches("delete *", "DELETE /x", "/x"));
         assert!(!matches("/pets", "GET /pets/{id}", "/pets/{id}"));
         assert!(matches("*orders*", "GET /v1/orders/1", "/v1/orders/1"));
+    }
+
+    #[test]
+    fn a_base_url_is_where_an_app_is_not_its_spec() {
+        assert!(is_base_url("http://localhost:8000"));
+        assert!(is_base_url("http://localhost:8000/"));
+        assert!(is_base_url("https://api.example.com/v1"));
+        assert!(!is_base_url("http://localhost:8000/openapi.json"));
+        assert!(!is_base_url("http://localhost:8000/v3/api-docs"));
+        assert!(!is_base_url("http://localhost:8000/api/schema/"));
+        assert!(!is_base_url(
+            "http://localhost:8000/swagger/?format=openapi"
+        ));
+        assert!(!is_base_url("http://localhost:8000/spec?v=2"));
+        assert!(!is_base_url("openapi.yaml"));
+        assert!(!is_base_url("{\"openapi\": \"3.0.0\"}"));
+    }
+
+    #[test]
+    fn probes_start_with_the_url_itself() {
+        let probes = probes("http://localhost:8000/");
+        assert_eq!(probes[0], "http://localhost:8000/");
+        assert_eq!(probes[1], "http://localhost:8000/openapi.json");
+        assert_eq!(probes.len(), SPEC_PATHS.len() + 1);
+        assert!(probes.contains(&"http://localhost:8000/v3/api-docs".to_string()));
+    }
+
+    /// A server answering every request: the spec at `at`, a page at `/`,
+    /// a 404 elsewhere
+    async fn serve_spec(at: &'static str) -> String {
+        use tokio::io::{AsyncReadExt, AsyncWriteExt};
+        let listener = tokio::net::TcpListener::bind("127.0.0.1:0").await.unwrap();
+        let addr = listener.local_addr().unwrap();
+        tokio::spawn(async move {
+            loop {
+                let Ok((mut socket, _)) = listener.accept().await else {
+                    return;
+                };
+                tokio::spawn(async move {
+                    let mut buf = vec![0; 4096];
+                    let n = socket.read(&mut buf).await.unwrap_or(0);
+                    let head = String::from_utf8_lossy(&buf[..n]);
+                    let path = head.split_whitespace().nth(1).unwrap_or("").to_string();
+                    let (status, body) = if path == at {
+                        (
+                            "200 OK",
+                            r#"{"openapi":"3.0.0","info":{"title":"t","version":"1"},"paths":{"/a":{"get":{}}}}"#,
+                        )
+                    } else if path == "/" {
+                        ("200 OK", "<html>hello</html>")
+                    } else {
+                        ("404 Not Found", "")
+                    };
+                    let reply = format!(
+                        "HTTP/1.1 {status}\r\ncontent-length: {}\r\nconnection: close\r\n\r\n{body}",
+                        body.len()
+                    );
+                    let _ = socket.write_all(reply.as_bytes()).await;
+                });
+            }
+        });
+        format!("http://{addr}")
+    }
+
+    #[tokio::test]
+    async fn the_spec_is_found_where_its_framework_serves_it() {
+        let base = serve_spec("/v3/api-docs").await;
+        let (found, doc) = super::find(&base, &[]).await.unwrap();
+        assert_eq!(found.url, format!("{base}/v3/api-docs"));
+        assert_eq!(found.framework, Some("Spring springdoc"));
+        assert!(doc.get("paths").is_some());
+    }
+
+    #[tokio::test]
+    async fn not_finding_it_says_where_it_looked() {
+        let base = serve_spec("/nowhere").await;
+        let err = super::find(&base, &[]).await.unwrap_err();
+        assert!(err.contains("no OpenAPI spec found"), "{err}");
+        assert!(
+            err.contains("/openapi.json") && err.contains("HTTP 404"),
+            "{err}"
+        );
+        assert!(err.contains("not an OpenAPI spec"), "{err}");
+    }
+
+    #[tokio::test]
+    async fn nothing_answering_ends_the_search_at_once() {
+        let listener = std::net::TcpListener::bind("127.0.0.1:0").unwrap();
+        let addr = listener.local_addr().unwrap();
+        drop(listener);
+        let err = super::find(&format!("http://{addr}"), &[])
+            .await
+            .unwrap_err();
+        assert!(err.contains("can't reach"), "{err}");
     }
 }

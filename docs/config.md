@@ -213,7 +213,7 @@ pepe --load api-health --keep api-health-20                           # or keep 
 pepe rerun api-health --gate                                          # run, record, compare with the last
 ```
 
-`ctrl-s` on the setup screen or a dashboard does the same as `--keep`. With saved tests in the project, `pepe` alone opens on the list of them.
+`ctrl-s` on the setup screen or a dashboard does the same as `--keep`. `pepe init` writes one per endpoint of an OpenAPI spec ([Tests from a spec](api.md#tests-from-a-spec)). With saved tests in the project, `pepe` alone opens on the list of them.
 
 - **A name** is letters, digits, `.`, `-` and `_`, up to 64, not starting with a dot.
 - **The file picks the mode.** `--load` runs a test with a `[ramp]` table as a ramp, one with `[api]` as an API test, one with `[ping]` as a ping, anything else as a plain run.

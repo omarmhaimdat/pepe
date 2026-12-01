@@ -651,7 +651,7 @@ pub fn tools() -> Vec<Value> {
             "name": "api",
             "description": "Load-test the endpoints of an OpenAPI 3 or Swagger 2 spec, picked by tag or pattern; the report has an entry per endpoint.",
             "inputSchema": schema(&["spec"], &|p| {
-                p.insert("spec".into(), string("The spec: a file path or a URL"));
+                p.insert("spec".into(), string("The spec: a file path, a URL, or the app's base URL to look for it under"));
                 p.insert("server".into(), string("Send here instead of the spec's server"));
                 p.insert("auth".into(), strings("Credentials: 'bearer:TOKEN', 'basic:USER:PASSWORD', 'apikey:VALUE', 'header:NAME=VALUE', 'query:NAME=VALUE'"));
                 p.insert("all".into(), boolean("Run every endpoint that has the values it needs"));
