@@ -6,6 +6,67 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.61.0](https://github.com/omarmhaimdat/pepe/compare/v0.60.0...v0.61.0) - 2026-11-30
+
+### Added
+
+- *(logs)* --serve is the page alone, with a banner and a live line ([#259](https://github.com/omarmhaimdat/pepe/pull/259))
+
+  ## What
+
+  `pepe logs --serve` no longer runs the terminal screen: the web page is
+  the screen. The terminal keeps a banner and one live line:
+
+  ```
+    [Pepe]   pepe logs · stdin
+             live in the browser
+             open a link below; ctrl-c stops
+
+    ➜ http://127.0.0.1:7880/#token=…      this machine
+      http://178.170.49.56:7880/#token=…  eno1
+      http://100.100.86.116:7880/#token=… tailscale0
+      + 8 bridges (docker0, br-c166…, …), same port and token
+
+    ▲ other machines can reach it: the token in the link is what keeps the logs to those who have it
+
+    ● live · 13.9M lines · 13.9M requests · 2 pages open · ctrl-c stops
+  ```
+
+  - A container's bridges (`docker0`, `br-…`, `veth…` and the like) are
+  named in one line instead of a link each.
+  - The links are clickable in terminals that take OSC 8. Colour follows
+  `NO_COLOR` and whether stderr is a terminal.
+  - The countdown, the enter/q prompt and the screen's `w` overlay are
+  gone. Ctrl-C or SIGTERM clears the live line and prints the report, as
+  before.
+
+  It also fixes the page's charts growing on every tick on high-DPI
+  screens. `sizeCanvas` read the chart's height back from its `height`
+  attribute, which setting `cv.height` rewrites. At a pixel ratio of 2 a
+  chart doubled every refresh, at 1.25 it grew by a quarter, and at 1 it
+  held, which is why only some users saw it. The height is now kept in
+  `data-h` the first time.
+
+  ## Why
+
+  With `--serve` the links were buried under eleven lines of interfaces,
+  each repeating the token. Output from a piped process (docker's WARN)
+  broke into the countdown line, and the terminal screen duplicated what
+  the page already shows. Users on Retina and scaled Windows displays
+  reported the page growing without end.
+
+  ## Checked
+
+  - `cargo test` (466 passed), `cargo clippy --all-targets -- -D
+  warnings`, `cargo fmt --check`
+  - `UPDATE_CONTRIB=1 cargo test contrib` and `python3
+  site/build-docs.py`; the regenerated files are in the PR
+  - The banner and live line run under a pseudo-terminal against a local
+  access log; Ctrl-C clears the line and prints the report
+  - The page at a device pixel ratio of 2: the requests-a-second chart
+  held at 260px and the page height at 1624px over 15 seconds of ticks
+
+
 ## [0.60.0](https://github.com/omarmhaimdat/pepe/compare/v0.59.0...v0.60.0) - 2026-11-27
 
 ### Added
