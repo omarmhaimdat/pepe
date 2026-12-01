@@ -28,7 +28,7 @@ Commands:
   self-update  Update pepe to the latest release, or say what's new in it
   completions  Tab completion for your shell: print the script, or --install it
   slack        Connect pepe to Slack from here, so --slack keeps a message there up to date as a run goes
-  export       Turn a JSON report into a page, a Markdown summary, text or CSV
+  export       Turn a JSON report into a page, a Markdown summary, text, CSV or JUnit XML
   help         Print this message or the help of the given subcommand(s)
 
 Arguments:
@@ -124,13 +124,16 @@ Options:
           Keep a Slack message up to date as the run goes: posted at the start, edited with the numbers, anomalies in its thread, the verdict at the end. --slack alone posts in the channel `pepe slack connect` kept; --slack=#channel elsewhere
 
       --export <FILE>
-          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second; repeat for more
+          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second, .xml each threshold a test (JUnit, for CI); repeat for more
 
       --snapshot <FILE>
           Write the JSON report so far to this file every minute while the run goes, and once more when it ends, so a long run's numbers survive a crash or a lost terminal; it has a minute-by-minute timeline of the whole run
 
       --events <FILE>
           Write the run as it goes to FILE (- for stdout), a JSON line at a time: start, progress a second, anomalies, steering, and the report last
+
+      --requests-csv <FILE>
+          Write every request to FILE as the run goes, a CSV line each: when it went out, the endpoint or step, the status, the latency and its phases, the bytes, why it failed. For a spreadsheet or a notebook; --export .csv is a row a second
 
       --allow-host <HOST>
           Refuse to send anywhere but these hosts: api.example.com exactly, or .example.com for it and its subdomains; repeat for more. Every target is checked before anything is sent
@@ -358,13 +361,16 @@ Options:
           Keep a Slack message up to date as the run goes: posted at the start, edited with the numbers, anomalies in its thread, the verdict at the end. --slack alone posts in the channel `pepe slack connect` kept; --slack=#channel elsewhere
 
       --export <FILE>
-          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second; repeat for more
+          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second, .xml each threshold a test (JUnit, for CI); repeat for more
 
       --snapshot <FILE>
           Write the JSON report so far to this file every minute while the run goes, and once more when it ends, so a long run's numbers survive a crash or a lost terminal; it has a minute-by-minute timeline of the whole run
 
       --events <FILE>
           Write the run as it goes to FILE (- for stdout), a JSON line at a time: start, progress a second, anomalies, steering, and the report last
+
+      --requests-csv <FILE>
+          Write every request to FILE as the run goes, a CSV line each: when it went out, the endpoint or step, the status, the latency and its phases, the bytes, why it failed. For a spreadsheet or a notebook; --export .csv is a row a second
 
       --allow-host <HOST>
           Refuse to send anywhere but these hosts: api.example.com exactly, or .example.com for it and its subdomains; repeat for more. Every target is checked before anything is sent
@@ -519,13 +525,16 @@ Options:
           Keep a Slack message up to date as the run goes: posted at the start, edited with the numbers, anomalies in its thread, the verdict at the end. --slack alone posts in the channel `pepe slack connect` kept; --slack=#channel elsewhere
 
       --export <FILE>
-          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second; repeat for more
+          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second, .xml each threshold a test (JUnit, for CI); repeat for more
 
       --snapshot <FILE>
           Write the JSON report so far to this file every minute while the run goes, and once more when it ends, so a long run's numbers survive a crash or a lost terminal; it has a minute-by-minute timeline of the whole run
 
       --events <FILE>
           Write the run as it goes to FILE (- for stdout), a JSON line at a time: start, progress a second, anomalies, steering, and the report last
+
+      --requests-csv <FILE>
+          Write every request to FILE as the run goes, a CSV line each: when it went out, the endpoint or step, the status, the latency and its phases, the bytes, why it failed. For a spreadsheet or a notebook; --export .csv is a row a second
 
       --allow-host <HOST>
           Refuse to send anywhere but these hosts: api.example.com exactly, or .example.com for it and its subdomains; repeat for more. Every target is checked before anything is sent
@@ -666,13 +675,16 @@ Options:
           Keep a Slack message up to date as the run goes: posted at the start, edited with the numbers, anomalies in its thread, the verdict at the end. --slack alone posts in the channel `pepe slack connect` kept; --slack=#channel elsewhere
 
       --export <FILE>
-          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second; repeat for more
+          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second, .xml each threshold a test (JUnit, for CI); repeat for more
 
       --snapshot <FILE>
           Write the JSON report so far to this file every minute while the run goes, and once more when it ends, so a long run's numbers survive a crash or a lost terminal; it has a minute-by-minute timeline of the whole run
 
       --events <FILE>
           Write the run as it goes to FILE (- for stdout), a JSON line at a time: start, progress a second, anomalies, steering, and the report last
+
+      --requests-csv <FILE>
+          Write every request to FILE as the run goes, a CSV line each: when it went out, the endpoint or step, the status, the latency and its phases, the bytes, why it failed. For a spreadsheet or a notebook; --export .csv is a row a second
 
       --allow-host <HOST>
           Refuse to send anywhere but these hosts: api.example.com exactly, or .example.com for it and its subdomains; repeat for more. Every target is checked before anything is sent
@@ -828,13 +840,16 @@ Options:
           Keep a Slack message up to date as the run goes: posted at the start, edited with the numbers, anomalies in its thread, the verdict at the end. --slack alone posts in the channel `pepe slack connect` kept; --slack=#channel elsewhere
 
       --export <FILE>
-          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second; repeat for more
+          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second, .xml each threshold a test (JUnit, for CI); repeat for more
 
       --snapshot <FILE>
           Write the JSON report so far to this file every minute while the run goes, and once more when it ends, so a long run's numbers survive a crash or a lost terminal; it has a minute-by-minute timeline of the whole run
 
       --events <FILE>
           Write the run as it goes to FILE (- for stdout), a JSON line at a time: start, progress a second, anomalies, steering, and the report last
+
+      --requests-csv <FILE>
+          Write every request to FILE as the run goes, a CSV line each: when it went out, the endpoint or step, the status, the latency and its phases, the bytes, why it failed. For a spreadsheet or a notebook; --export .csv is a row a second
 
       --allow-host <HOST>
           Refuse to send anywhere but these hosts: api.example.com exactly, or .example.com for it and its subdomains; repeat for more. Every target is checked before anything is sent
@@ -966,13 +981,16 @@ Options:
           Keep a Slack message up to date as the run goes: posted at the start, edited with the numbers, anomalies in its thread, the verdict at the end. --slack alone posts in the channel `pepe slack connect` kept; --slack=#channel elsewhere
 
       --export <FILE>
-          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second; repeat for more
+          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second, .xml each threshold a test (JUnit, for CI); repeat for more
 
       --snapshot <FILE>
           Write the JSON report so far to this file every minute while the run goes, and once more when it ends, so a long run's numbers survive a crash or a lost terminal; it has a minute-by-minute timeline of the whole run
 
       --events <FILE>
           Write the run as it goes to FILE (- for stdout), a JSON line at a time: start, progress a second, anomalies, steering, and the report last
+
+      --requests-csv <FILE>
+          Write every request to FILE as the run goes, a CSV line each: when it went out, the endpoint or step, the status, the latency and its phases, the bytes, why it failed. For a spreadsheet or a notebook; --export .csv is a row a second
 
       --allow-host <HOST>
           Refuse to send anywhere but these hosts: api.example.com exactly, or .example.com for it and its subdomains; repeat for more. Every target is checked before anything is sent
@@ -1115,13 +1133,16 @@ Options:
           Keep a Slack message up to date as the run goes: posted at the start, edited with the numbers, anomalies in its thread, the verdict at the end. --slack alone posts in the channel `pepe slack connect` kept; --slack=#channel elsewhere
 
       --export <FILE>
-          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second; repeat for more
+          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second, .xml each threshold a test (JUnit, for CI); repeat for more
 
       --snapshot <FILE>
           Write the JSON report so far to this file every minute while the run goes, and once more when it ends, so a long run's numbers survive a crash or a lost terminal; it has a minute-by-minute timeline of the whole run
 
       --events <FILE>
           Write the run as it goes to FILE (- for stdout), a JSON line at a time: start, progress a second, anomalies, steering, and the report last
+
+      --requests-csv <FILE>
+          Write every request to FILE as the run goes, a CSV line each: when it went out, the endpoint or step, the status, the latency and its phases, the bytes, why it failed. For a spreadsheet or a notebook; --export .csv is a row a second
 
       --allow-host <HOST>
           Refuse to send anywhere but these hosts: api.example.com exactly, or .example.com for it and its subdomains; repeat for more. Every target is checked before anything is sent
@@ -1290,13 +1311,16 @@ Options:
           Keep a Slack message up to date as the run goes: posted at the start, edited with the numbers, anomalies in its thread, the verdict at the end. --slack alone posts in the channel `pepe slack connect` kept; --slack=#channel elsewhere
 
       --export <FILE>
-          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second; repeat for more
+          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second, .xml each threshold a test (JUnit, for CI); repeat for more
 
       --snapshot <FILE>
           Write the JSON report so far to this file every minute while the run goes, and once more when it ends, so a long run's numbers survive a crash or a lost terminal; it has a minute-by-minute timeline of the whole run
 
       --events <FILE>
           Write the run as it goes to FILE (- for stdout), a JSON line at a time: start, progress a second, anomalies, steering, and the report last
+
+      --requests-csv <FILE>
+          Write every request to FILE as the run goes, a CSV line each: when it went out, the endpoint or step, the status, the latency and its phases, the bytes, why it failed. For a spreadsheet or a notebook; --export .csv is a row a second
 
       --allow-host <HOST>
           Refuse to send anywhere but these hosts: api.example.com exactly, or .example.com for it and its subdomains; repeat for more. Every target is checked before anything is sent
@@ -1431,13 +1455,16 @@ Options:
           Keep a Slack message up to date as the run goes: posted at the start, edited with the numbers, anomalies in its thread, the verdict at the end. --slack alone posts in the channel `pepe slack connect` kept; --slack=#channel elsewhere
 
       --export <FILE>
-          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second; repeat for more
+          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second, .xml each threshold a test (JUnit, for CI); repeat for more
 
       --snapshot <FILE>
           Write the JSON report so far to this file every minute while the run goes, and once more when it ends, so a long run's numbers survive a crash or a lost terminal; it has a minute-by-minute timeline of the whole run
 
       --events <FILE>
           Write the run as it goes to FILE (- for stdout), a JSON line at a time: start, progress a second, anomalies, steering, and the report last
+
+      --requests-csv <FILE>
+          Write every request to FILE as the run goes, a CSV line each: when it went out, the endpoint or step, the status, the latency and its phases, the bytes, why it failed. For a spreadsheet or a notebook; --export .csv is a row a second
 
       --allow-host <HOST>
           Refuse to send anywhere but these hosts: api.example.com exactly, or .example.com for it and its subdomains; repeat for more. Every target is checked before anything is sent
@@ -1569,13 +1596,16 @@ Options:
           Keep a Slack message up to date as the run goes: posted at the start, edited with the numbers, anomalies in its thread, the verdict at the end. --slack alone posts in the channel `pepe slack connect` kept; --slack=#channel elsewhere
 
       --export <FILE>
-          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second; repeat for more
+          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second, .xml each threshold a test (JUnit, for CI); repeat for more
 
       --snapshot <FILE>
           Write the JSON report so far to this file every minute while the run goes, and once more when it ends, so a long run's numbers survive a crash or a lost terminal; it has a minute-by-minute timeline of the whole run
 
       --events <FILE>
           Write the run as it goes to FILE (- for stdout), a JSON line at a time: start, progress a second, anomalies, steering, and the report last
+
+      --requests-csv <FILE>
+          Write every request to FILE as the run goes, a CSV line each: when it went out, the endpoint or step, the status, the latency and its phases, the bytes, why it failed. For a spreadsheet or a notebook; --export .csv is a row a second
 
       --allow-host <HOST>
           Refuse to send anywhere but these hosts: api.example.com exactly, or .example.com for it and its subdomains; repeat for more. Every target is checked before anything is sent
@@ -1709,13 +1739,16 @@ Options:
           Keep a Slack message up to date as the run goes: posted at the start, edited with the numbers, anomalies in its thread, the verdict at the end. --slack alone posts in the channel `pepe slack connect` kept; --slack=#channel elsewhere
 
       --export <FILE>
-          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second; repeat for more
+          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second, .xml each threshold a test (JUnit, for CI); repeat for more
 
       --snapshot <FILE>
           Write the JSON report so far to this file every minute while the run goes, and once more when it ends, so a long run's numbers survive a crash or a lost terminal; it has a minute-by-minute timeline of the whole run
 
       --events <FILE>
           Write the run as it goes to FILE (- for stdout), a JSON line at a time: start, progress a second, anomalies, steering, and the report last
+
+      --requests-csv <FILE>
+          Write every request to FILE as the run goes, a CSV line each: when it went out, the endpoint or step, the status, the latency and its phases, the bytes, why it failed. For a spreadsheet or a notebook; --export .csv is a row a second
 
       --allow-host <HOST>
           Refuse to send anywhere but these hosts: api.example.com exactly, or .example.com for it and its subdomains; repeat for more. Every target is checked before anything is sent
@@ -1843,13 +1876,16 @@ Options:
           Keep a Slack message up to date as the run goes: posted at the start, edited with the numbers, anomalies in its thread, the verdict at the end. --slack alone posts in the channel `pepe slack connect` kept; --slack=#channel elsewhere
 
       --export <FILE>
-          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second; repeat for more
+          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second, .xml each threshold a test (JUnit, for CI); repeat for more
 
       --snapshot <FILE>
           Write the JSON report so far to this file every minute while the run goes, and once more when it ends, so a long run's numbers survive a crash or a lost terminal; it has a minute-by-minute timeline of the whole run
 
       --events <FILE>
           Write the run as it goes to FILE (- for stdout), a JSON line at a time: start, progress a second, anomalies, steering, and the report last
+
+      --requests-csv <FILE>
+          Write every request to FILE as the run goes, a CSV line each: when it went out, the endpoint or step, the status, the latency and its phases, the bytes, why it failed. For a spreadsheet or a notebook; --export .csv is a row a second
 
       --allow-host <HOST>
           Refuse to send anywhere but these hosts: api.example.com exactly, or .example.com for it and its subdomains; repeat for more. Every target is checked before anything is sent
@@ -1988,13 +2024,16 @@ Options:
           Keep a Slack message up to date as the run goes: posted at the start, edited with the numbers, anomalies in its thread, the verdict at the end. --slack alone posts in the channel `pepe slack connect` kept; --slack=#channel elsewhere
 
       --export <FILE>
-          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second; repeat for more
+          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second, .xml each threshold a test (JUnit, for CI); repeat for more
 
       --snapshot <FILE>
           Write the JSON report so far to this file every minute while the run goes, and once more when it ends, so a long run's numbers survive a crash or a lost terminal; it has a minute-by-minute timeline of the whole run
 
       --events <FILE>
           Write the run as it goes to FILE (- for stdout), a JSON line at a time: start, progress a second, anomalies, steering, and the report last
+
+      --requests-csv <FILE>
+          Write every request to FILE as the run goes, a CSV line each: when it went out, the endpoint or step, the status, the latency and its phases, the bytes, why it failed. For a spreadsheet or a notebook; --export .csv is a row a second
 
       --allow-host <HOST>
           Refuse to send anywhere but these hosts: api.example.com exactly, or .example.com for it and its subdomains; repeat for more. Every target is checked before anything is sent
@@ -2131,13 +2170,16 @@ Options:
           Keep a Slack message up to date as the run goes: posted at the start, edited with the numbers, anomalies in its thread, the verdict at the end. --slack alone posts in the channel `pepe slack connect` kept; --slack=#channel elsewhere
 
       --export <FILE>
-          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second; repeat for more
+          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second, .xml each threshold a test (JUnit, for CI); repeat for more
 
       --snapshot <FILE>
           Write the JSON report so far to this file every minute while the run goes, and once more when it ends, so a long run's numbers survive a crash or a lost terminal; it has a minute-by-minute timeline of the whole run
 
       --events <FILE>
           Write the run as it goes to FILE (- for stdout), a JSON line at a time: start, progress a second, anomalies, steering, and the report last
+
+      --requests-csv <FILE>
+          Write every request to FILE as the run goes, a CSV line each: when it went out, the endpoint or step, the status, the latency and its phases, the bytes, why it failed. For a spreadsheet or a notebook; --export .csv is a row a second
 
       --allow-host <HOST>
           Refuse to send anywhere but these hosts: api.example.com exactly, or .example.com for it and its subdomains; repeat for more. Every target is checked before anything is sent
@@ -2271,13 +2313,16 @@ Options:
           Keep a Slack message up to date as the run goes: posted at the start, edited with the numbers, anomalies in its thread, the verdict at the end. --slack alone posts in the channel `pepe slack connect` kept; --slack=#channel elsewhere
 
       --export <FILE>
-          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second; repeat for more
+          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second, .xml each threshold a test (JUnit, for CI); repeat for more
 
       --snapshot <FILE>
           Write the JSON report so far to this file every minute while the run goes, and once more when it ends, so a long run's numbers survive a crash or a lost terminal; it has a minute-by-minute timeline of the whole run
 
       --events <FILE>
           Write the run as it goes to FILE (- for stdout), a JSON line at a time: start, progress a second, anomalies, steering, and the report last
+
+      --requests-csv <FILE>
+          Write every request to FILE as the run goes, a CSV line each: when it went out, the endpoint or step, the status, the latency and its phases, the bytes, why it failed. For a spreadsheet or a notebook; --export .csv is a row a second
 
       --allow-host <HOST>
           Refuse to send anywhere but these hosts: api.example.com exactly, or .example.com for it and its subdomains; repeat for more. Every target is checked before anything is sent
@@ -2417,13 +2462,16 @@ Options:
           Keep a Slack message up to date as the run goes: posted at the start, edited with the numbers, anomalies in its thread, the verdict at the end. --slack alone posts in the channel `pepe slack connect` kept; --slack=#channel elsewhere
 
       --export <FILE>
-          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second; repeat for more
+          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second, .xml each threshold a test (JUnit, for CI); repeat for more
 
       --snapshot <FILE>
           Write the JSON report so far to this file every minute while the run goes, and once more when it ends, so a long run's numbers survive a crash or a lost terminal; it has a minute-by-minute timeline of the whole run
 
       --events <FILE>
           Write the run as it goes to FILE (- for stdout), a JSON line at a time: start, progress a second, anomalies, steering, and the report last
+
+      --requests-csv <FILE>
+          Write every request to FILE as the run goes, a CSV line each: when it went out, the endpoint or step, the status, the latency and its phases, the bytes, why it failed. For a spreadsheet or a notebook; --export .csv is a row a second
 
       --allow-host <HOST>
           Refuse to send anywhere but these hosts: api.example.com exactly, or .example.com for it and its subdomains; repeat for more. Every target is checked before anything is sent
@@ -2558,13 +2606,16 @@ Options:
           Keep a Slack message up to date as the run goes: posted at the start, edited with the numbers, anomalies in its thread, the verdict at the end. --slack alone posts in the channel `pepe slack connect` kept; --slack=#channel elsewhere
 
       --export <FILE>
-          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second; repeat for more
+          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second, .xml each threshold a test (JUnit, for CI); repeat for more
 
       --snapshot <FILE>
           Write the JSON report so far to this file every minute while the run goes, and once more when it ends, so a long run's numbers survive a crash or a lost terminal; it has a minute-by-minute timeline of the whole run
 
       --events <FILE>
           Write the run as it goes to FILE (- for stdout), a JSON line at a time: start, progress a second, anomalies, steering, and the report last
+
+      --requests-csv <FILE>
+          Write every request to FILE as the run goes, a CSV line each: when it went out, the endpoint or step, the status, the latency and its phases, the bytes, why it failed. For a spreadsheet or a notebook; --export .csv is a row a second
 
       --allow-host <HOST>
           Refuse to send anywhere but these hosts: api.example.com exactly, or .example.com for it and its subdomains; repeat for more. Every target is checked before anything is sent
@@ -2609,20 +2660,20 @@ Options:
 ## pepe export
 
 ```text
-Turn a JSON report into a page, a Markdown summary, text or CSV
+Turn a JSON report into a page, a Markdown summary, text, CSV or JUnit XML
 
 Usage: pepe export [OPTIONS] <REPORT>
 
 Arguments:
   <REPORT>
-          The JSON report: a run's (--json, --snapshot, a recorded run), a ramp's or a ping's
+          The JSON report: a run's (--json, --snapshot, a recorded run), a ramp's, a ping's, or pepe logs' (as .xml)
 
 Options:
   -o, --out <FILE>
           Where it goes, its format from its extension; beside the report by default
 
       --to <FORMAT>
-          The format when -o doesn't say: html (the default), json, md, txt, csv, or all
+          The format when -o doesn't say: html (the default), json, md, txt, csv, xml (JUnit), or all
 
       --open
           Open it once written
@@ -2705,13 +2756,16 @@ Options:
           Keep a Slack message up to date as the run goes: posted at the start, edited with the numbers, anomalies in its thread, the verdict at the end. --slack alone posts in the channel `pepe slack connect` kept; --slack=#channel elsewhere
 
       --export <FILE>
-          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second; repeat for more
+          Write the report to FILE as well, in the format its extension says: .html a self-contained page (curves, thresholds, the last run), .json the report, .md a summary for a PR, .txt what pepe prints, .csv the run's numbers a row a second, .xml each threshold a test (JUnit, for CI); repeat for more
 
       --snapshot <FILE>
           Write the JSON report so far to this file every minute while the run goes, and once more when it ends, so a long run's numbers survive a crash or a lost terminal; it has a minute-by-minute timeline of the whole run
 
       --events <FILE>
           Write the run as it goes to FILE (- for stdout), a JSON line at a time: start, progress a second, anomalies, steering, and the report last
+
+      --requests-csv <FILE>
+          Write every request to FILE as the run goes, a CSV line each: when it went out, the endpoint or step, the status, the latency and its phases, the bytes, why it failed. For a spreadsheet or a notebook; --export .csv is a row a second
 
       --allow-host <HOST>
           Refuse to send anywhere but these hosts: api.example.com exactly, or .example.com for it and its subdomains; repeat for more. Every target is checked before anything is sent

@@ -89,13 +89,14 @@ pub(crate) async fn run_flow(
     }
     if headless(args) {
         let (clients, connects) = flow_clients(&shown, &flow, shown.concurrency as usize)?;
-        let load = load::start_flow(
+        let mut load = load::start_flow(
             clients,
             flow.clone(),
             shown.concurrency as usize,
             plan(&shown),
             false,
         );
+        log_requests(&shown, &mut load, step_names(&flow))?;
         load.set_rate(shown.rate);
         if let Some(warmup) = shown.warmup() {
             load.set_warmup(warmup);
@@ -151,6 +152,7 @@ pub(crate) async fn flow_session(
             plan(shown),
             true,
         );
+        log_requests(shown, &mut load, step_names(&flow))?;
         load.set_rate(shown.rate);
         if let Some(warmup) = shown.warmup() {
             load.set_warmup(warmup);
@@ -180,6 +182,7 @@ pub(crate) async fn run_flow_json(
     let timeline = timeline::Timeline::default();
     let (clients, connects) = flow_clients(args, &flow, args.concurrency as usize)?;
     let mut load = load::start_flow(clients, flow, args.concurrency as usize, plan(args), false);
+    log_requests(args, &mut load, row_labels.clone())?;
     load.set_rate(args.rate);
     if let Some(warmup) = args.warmup() {
         load.set_warmup(warmup);
@@ -290,4 +293,9 @@ pub(crate) async fn run_flow_json(
     hooks_end(args, &report, Some(&total), Vec::new(), None);
     exit_if_failed(args, &total).await;
     Ok(())
+}
+
+/// The steps' names, for `--requests-csv`
+fn step_names(flow: &crate::flow::Flow) -> Vec<String> {
+    flow.steps.iter().map(|step| step.name.clone()).collect()
 }

@@ -80,6 +80,8 @@ pepe --json -n 2000 -c 20 --fail-if 'p99 > 300ms' --fail-if 'errors > 1%' "$URL"
 pepe compare baseline.json report.json --gate --svg card.svg
 ```
 
+`--export pepe.xml` writes the thresholds as a JUnit suite, a test for the run and one for each `--fail-if`, for a CI system that shows test results ([JUnit XML](output.md#junit-xml)).
+
 `PEPE_NO_UPDATE_CHECK` is set by the action and worth setting elsewhere in CI, so no run ends with an update notice.
 
 ## Docker

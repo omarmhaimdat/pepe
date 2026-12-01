@@ -503,17 +503,18 @@ fn report(server: &Server, id: &str, format: &str) -> Reply {
         "md" | "markdown" => (Format::Markdown, "text/plain; charset=utf-8"),
         "txt" | "text" => (Format::Text, "text/plain; charset=utf-8"),
         "csv" => (Format::Csv, "text/csv; charset=utf-8"),
+        "xml" | "junit" => (Format::Junit, "application/xml; charset=utf-8"),
         _ => {
             return http::error(
                 StatusCode::BAD_REQUEST,
-                "format is json, html, md, txt or csv",
+                "format is json, html, md, txt, csv or xml",
             )
         }
     };
     if format == Format::Html && report["mode"] == "ping" {
         return http::error(
             StatusCode::NOT_FOUND,
-            "a ping has no page yet: json, md, txt or csv",
+            "a ping has no page yet: json, md, txt, csv or xml",
         );
     }
     let snap = Snapshot {

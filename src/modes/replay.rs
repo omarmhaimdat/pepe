@@ -63,13 +63,14 @@ pub(crate) async fn run_replay(
     }
     if headless(args) {
         let (clients, connects) = replay_clients(&shown, &replay, shown.concurrency as usize)?;
-        let load = load::start_targets(
+        let mut load = load::start_targets(
             clients,
             replay.targets(&shown, what.rows)?,
             shown.concurrency as usize,
             plan(&shown),
             false,
         );
+        log_requests(&shown, &mut load, url_names(&replay, what.rows))?;
         load.set_rate(shown.rate);
         if let Some(warmup) = shown.warmup() {
             load.set_warmup(warmup);
@@ -126,6 +127,7 @@ pub(crate) async fn replay_session(
             plan(shown),
             true,
         );
+        log_requests(shown, &mut load, url_names(replay, what.rows))?;
         load.set_rate(shown.rate);
         if let Some(warmup) = shown.warmup() {
             load.set_warmup(warmup);
@@ -161,6 +163,7 @@ pub(crate) async fn run_replay_json(
         plan(args),
         false,
     );
+    log_requests(args, &mut load, url_names(replay, what.rows))?;
     load.set_rate(args.rate);
     if let Some(warmup) = args.warmup() {
         load.set_warmup(warmup);
@@ -290,4 +293,16 @@ pub(crate) async fn run_replay_json(
     hooks_end(args, &report, Some(&total), Vec::new(), None);
     exit_if_failed(args, &total).await;
     Ok(())
+}
+
+/// The URLs' names by their rank, the rest as one, for `--requests-csv`
+fn url_names(replay: &crate::replay::Replay, rows: usize) -> Vec<String> {
+    replay
+        .views(rows)
+        .into_iter()
+        .map(|view| match view.method.as_str() {
+            "…" => "other URLs".to_string(),
+            method => format!("{method} {}", view.url),
+        })
+        .collect()
 }

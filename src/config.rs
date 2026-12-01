@@ -84,6 +84,9 @@ pub struct Config {
     pub redirects: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub snapshot: Option<PathBuf>,
+    /// `--requests-csv`: every request, a line each
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub requests_csv: Option<PathBuf>,
     /// `--allow-host`: the hosts a run may be pointed at
     #[serde(skip_serializing_if = "Option::is_none")]
     pub allow_host: Option<Vec<String>>,
@@ -269,6 +272,7 @@ impl Config {
             keep_alive,
             redirects,
             snapshot,
+            requests_csv,
             allow_host,
             ping
         );
@@ -390,6 +394,9 @@ impl Config {
         }
         if cli.snapshot.is_none() {
             cli.snapshot = self.snapshot.clone();
+        }
+        if cli.requests_csv.is_none() {
+            cli.requests_csv = self.requests_csv.clone();
         }
         // The guardrails: the file's hold, and the command line can only
         // tighten them (see `hold`)
@@ -536,6 +543,7 @@ impl Config {
             keep_alive: cli.disable_keepalive.then_some(false),
             redirects: cli.disable_redirects.then_some(false),
             snapshot: cli.snapshot.clone(),
+            requests_csv: cli.requests_csv.clone(),
             allow_host: (!cli.allow_host.is_empty()).then(|| cli.allow_host.clone()),
             max_requests: cli.max_requests,
             max_rate: cli.max_rate,

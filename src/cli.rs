@@ -136,7 +136,8 @@ pub struct Cli {
     /// Write the report to FILE as well, in the format its extension says:
     /// .html a self-contained page (curves, thresholds, the last run),
     /// .json the report, .md a summary for a PR, .txt what pepe prints,
-    /// .csv the run's numbers a row a second; repeat for more
+    /// .csv the run's numbers a row a second, .xml each threshold a test
+    /// (JUnit, for CI); repeat for more
     #[arg(long, global = true, value_name = "FILE")]
     pub export: Vec<std::path::PathBuf>,
 
@@ -157,6 +158,13 @@ pub struct Cli {
     /// report last
     #[arg(long, global = true, value_name = "FILE")]
     pub events: Option<std::path::PathBuf>,
+
+    /// Write every request to FILE as the run goes, a CSV line each: when
+    /// it went out, the endpoint or step, the status, the latency and its
+    /// phases, the bytes, why it failed. For a spreadsheet or a notebook;
+    /// --export .csv is a row a second
+    #[arg(long, global = true, value_name = "FILE")]
+    pub requests_csv: Option<std::path::PathBuf>,
 
     /// The report keeps the latency's histogram whole
     /// (`summary.latency.histogram_us`), for a server to add workers'
@@ -330,19 +338,19 @@ pub enum Command {
     Completions(CompletionsArgs),
     /// Connect pepe to Slack from here, so --slack keeps a message there up to date as a run goes
     Slack(SlackArgs),
-    /// Turn a JSON report into a page, a Markdown summary, text or CSV
+    /// Turn a JSON report into a page, a Markdown summary, text, CSV or JUnit XML
     Export(ExportArgs),
 }
 
 #[derive(clap::Args, Debug, Clone, PartialEq, Default)]
 pub struct ExportArgs {
-    /// The JSON report: a run's (--json, --snapshot, a recorded run), a ramp's or a ping's
+    /// The JSON report: a run's (--json, --snapshot, a recorded run), a ramp's, a ping's, or pepe logs' (as .xml)
     #[arg(value_name = "REPORT")]
     pub report: std::path::PathBuf,
     /// Where it goes, its format from its extension; beside the report by default
     #[arg(short, long, value_name = "FILE")]
     pub out: Option<std::path::PathBuf>,
-    /// The format when -o doesn't say: html (the default), json, md, txt, csv, or all
+    /// The format when -o doesn't say: html (the default), json, md, txt, csv, xml (JUnit), or all
     #[arg(long, value_name = "FORMAT")]
     pub to: Option<String>,
     /// Open it once written
@@ -1243,6 +1251,9 @@ impl Cli {
         }
         if let Some(path) = &self.snapshot {
             flag("--snapshot", &path.display().to_string());
+        }
+        if let Some(path) = &self.requests_csv {
+            flag("--requests-csv", &path.display().to_string());
         }
         if self.method != defaults.method {
             flag("-m", &self.method);

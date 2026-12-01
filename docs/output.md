@@ -1,6 +1,6 @@
 # Output and exit codes
 
-What a run leaves behind, and what a script can rely on: the report in the shell, the JSON report and its schema, thresholds that set the exit code, live metrics for Prometheus, and the exit codes themselves.
+What a run leaves behind, and what a script can rely on: the report in the shell, its exports, every request as CSV, the JSON report and its schema, thresholds that set the exit code, live metrics for Prometheus, and the exit codes themselves.
 
 ## The report in the shell
 
@@ -22,7 +22,7 @@ pepe -z 5m -c 50 --fail-if 'p99 > 300ms' --export checkout.html --export checkou
 pepe export report.json --to all             # any run's, ramp's or ping's JSON report, recorded runs too
 ```
 
-A run's report comes in five shapes, the extension saying which:
+A run's report comes in six shapes, the extension saying which:
 
 | File | What it is |
 | --- | --- |
@@ -31,10 +31,52 @@ A run's report comes in five shapes, the extension saying which:
 | `.md` | A summary for a pull request or an issue: the verdict, a table of the numbers, the thresholds, the comparison, what pepe found, the command |
 | `.txt` | What pepe prints when you quit |
 | `.csv` | The run's numbers a row at a time: a second for a run, a step for a ramp, a target for a ping |
+| `.xml` | JUnit XML, so a CI system shows the thresholds as test results ([JUnit](#junit-xml)) |
 
 - **During or after a run on screen**, F4 opens the export page: each shape, or all of them, saved to `exports/` (the place can be changed there), the page opened in the browser if you like; the summary copied, ready to paste; the verdict sent to the run's webhooks now. It takes the run as it stands, so an export mid-run has what the run has so far.
 - **On the command line**, `--export FILE` writes the report there as the run ends, in the format its extension says; repeat it for more, or say `export = ["checkout.html", "checkout.md"]` in a `pepe.toml`.
-- **Afterwards**, `pepe export REPORT.json` makes any of them from a report already written (`--json`, `--snapshot`, a recorded run in `.pepe/runs/`): `-o FILE` says where and, by its extension, what; `--to html|json|md|txt|csv|all` says what when `-o` doesn't; `--open` opens it. A report keeps its minutes rather than its seconds, so a page made from one has a point a minute, and no thresholds or comparison.
+- **Afterwards**, `pepe export REPORT.json` makes any of them from a report already written (`--json`, `--snapshot`, a recorded run in `.pepe/runs/`): `-o FILE` says where and, by its extension, what; `--to html|json|md|txt|csv|xml|all` says what when `-o` doesn't; `--open` opens it. A report keeps its minutes rather than its seconds, so a page made from one has a point a minute, and no thresholds or comparison.
+
+### JUnit XML
+
+```bash
+pepe -n 2000 -c 20 --fail-if 'p99 > 300ms' --fail-if 'errors > 1%' --export pepe.xml "$URL"
+pepe ping "$URL" -n 20 --slo total=500,ttfb=200 --json > ping.json; pepe export ping.json --to xml
+pepe logs /var/log/nginx/access.log --since 15m --fail-if '5xx > 2%' --export nginx.xml
+```
+
+`.xml` is a JUnit suite, which GitLab, Jenkins, Azure Pipelines, CircleCI and the test-report actions of GitHub show as tests. Each test is one thing the run was held to:
+
+- **`answered`**: the run itself, failed when nothing answered (no response of any status), with the numbers in its output when it passed.
+- **`fail if p99 > 300ms`**: a `--fail-if`, failed when crossed, with what was measured as its message: `p99 was 412ms`.
+- **`TARGET slo total under 500ms`**: a ping's `--slo`, target by target, failed with the worst it saw; and `TARGET answered` for each target.
+- **`until p99 > 500ms`**: the condition that stopped a ramp, passed, saying at what concurrency.
+- A report of `pepe logs` has its `--fail-if` limits, and `read` with the verdict.
+
+The same report gives the same file, byte for byte: no clock, no host. The `--fail-if` limits of a run are held as it ends, so they are in its `--export` and the F4 page; a run's JSON report doesn't keep them, so `pepe export` of one has its `answered` test only. A ping's limits and the logs' are in their reports, and come back from them.
+
+## Every request
+
+```bash
+pepe -z 1m -c 50 --requests-csv requests.csv https://example.com
+```
+
+`--requests-csv FILE` writes every request of a run, a ramp, an API run, a flow or a replay to a CSV file as it goes, a line each, for a spreadsheet or a notebook; `--export .csv` stays a row a second. The lines are written through a buffer as results are collected, so a run of millions of requests holds none of them, and the file is whole once the run ends.
+
+| Column | What |
+| --- | --- |
+| `time` | When the request went out, UTC, to the millisecond |
+| `at_s` | When it went out, in seconds from the start of the run |
+| `endpoint` | The endpoint of `pepe api`, the step of `pepe flow`, the URL of `pepe replay`; empty for a plain run |
+| `status` | The status; empty when nothing answered |
+| `ok` | `true` for a 2xx |
+| `latency_ms`, `ttfb_ms`, `download_ms` | The whole request, until the response's head, and its body |
+| `dns_ms` | The DNS lookup, on the requests that measured one (about one a second) |
+| `waited_ms` | Under `--rate`, how late it went out, every connection being busy |
+| `bytes` | The body's bytes |
+| `error` | Why it failed: `HTTP 503`, or the error's words |
+
+The warm-up's requests are left out, as they are of everything else. `requests-csv = "requests.csv"` in a `pepe.toml` does the same. A ping has `--csv` for its lines.
 
 ## JSON output
 
