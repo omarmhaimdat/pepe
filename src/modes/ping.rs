@@ -116,7 +116,9 @@ pub(crate) async fn run_ping(
     for target in &targets {
         let checked = match &target.kind {
             crate::ping::Kind::Http { url, .. } => guard.check_url(url.as_str()),
-            crate::ping::Kind::Tcp { host, .. } => guard.check_host(host),
+            crate::ping::Kind::Tcp { host, .. } | crate::ping::Kind::Icmp { host, .. } => {
+                guard.check_host(host)
+            }
             crate::ping::Kind::Cmd(_) if !guard.is_empty() => {
                 Err("--cmd runs programs, which the guardrails can't check; not under --allow-host or a cap".into())
             }

@@ -1048,12 +1048,14 @@ dependencies = [
  "serde",
  "serde_json",
  "serde_norway",
+ "socket2",
  "tokio",
  "tokio-rustls",
  "toml",
  "tower-layer",
  "tower-service",
  "webpki-roots",
+ "windows-sys 0.59.0",
 ]
 
 [[package]]

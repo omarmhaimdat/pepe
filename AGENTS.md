@@ -68,6 +68,9 @@ exit 1 on a regression); `pepe history NAME --json` lists the runs;
 pepe ping https://api.example.com/health -n 5 --json
 ```
 
+A host alone (`pepe ping example.com`) is an ICMP echo, as `ping` sends,
+with only `dns` and the round trip; give a URL for the phases below.
+
 Read `targets[0]`: `latency_ms` (`min`, `avg`, `max`, `jitter`, `p50`,
 `p95`, `p99`); `phases_ms` (`dns`, `connect`, `tls_full`, `tls_resumed`,
 `ttfb`, `download`, each `median_ms`, `p99_ms`, `max_ms`; the largest
