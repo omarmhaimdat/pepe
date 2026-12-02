@@ -164,7 +164,7 @@ fail\:"A failure"))' \
 '-i[Open the setup screen to review or change the settings before starting (it opens by itself when no URL is given)]' \
 '--setup[Open the setup screen to review or change the settings before starting (it opens by itself when no URL is given)]' \
 '--record[Keep the run'\''s report under its saved test when it ends, as ./.pepe/runs/NAME/<moment>.json; the run has to be a saved test (--load NAME, or --keep NAME)]' \
-'*::targets -- What to ping\: URLs or hosts (https unless a port is given), host\:port, aws\:REGION, a range like 10.0.0.0/29, or commands with --cmd; several are graphed together:_default' \
+'*::targets -- What to ping\: a host (an ICMP echo, as ping does), a URL (HTTP), host\:port (http), aws\:REGION, a range like 10.0.0.0/29 (ICMP) or 10.0.0.0/29\:8080, or commands with --cmd; several are graphed together:_default' \
 && ret=0
 ;;
 (ramp)
@@ -1710,7 +1710,7 @@ esac
 (( $+functions[_pepe_commands] )) ||
 _pepe_commands() {
     local commands; commands=(
-'ping:Ping a URL\: a request a second, each split into DNS, connect, TLS, first byte and download, on a graph' \
+'ping:Ping a host (ICMP) or a URL (a request a second, split into DNS, connect, TLS, first byte and download), on a graph' \
 'ramp:Raise the load step by step to find where the target stops keeping up' \
 'compare:Hold a run'\''s JSON report against an earlier one and say what moved' \
 'rerun:Run a saved test again, record the run, and say what moved since the run before' \
@@ -1759,7 +1759,7 @@ _pepe__subcmd__flow_commands() {
 (( $+functions[_pepe__subcmd__help_commands] )) ||
 _pepe__subcmd__help_commands() {
     local commands; commands=(
-'ping:Ping a URL\: a request a second, each split into DNS, connect, TLS, first byte and download, on a graph' \
+'ping:Ping a host (ICMP) or a URL (a request a second, split into DNS, connect, TLS, first byte and download), on a graph' \
 'ramp:Raise the load step by step to find where the target stops keeping up' \
 'compare:Hold a run'\''s JSON report against an earlier one and say what moved' \
 'rerun:Run a saved test again, record the run, and say what moved since the run before' \

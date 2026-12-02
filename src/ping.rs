@@ -1,7 +1,9 @@
 //! `pepe ping`: one request at a time, at a steady interval, to one or
 //! more targets, with each request's time split into where it went: the
 //! DNS lookup, the TCP connect, the TLS handshake, the wait for the first
-//! byte and the download. Ping, with HTTP instead of ICMP, and the graph.
+//! byte and the download. A host on its own is pinged as ping(8) does,
+//! with an ICMP echo (src/icmp.rs); a URL with HTTP, and `--tcp` with a
+//! connect. Ping, and the graph.
 //!
 //! Each target has a task that starts a ping every `every` and records
 //! what came back in `Shared`, which the screen draws from and the headless
@@ -217,6 +219,11 @@ pub enum Kind {
         /// (`--all-ips`); the Host header and the SNI stay the URL's
         connect_to: Option<IpAddr>,
     },
+    /// A host with no scheme or port: an ICMP echo, as ping(8) sends
+    Icmp {
+        host: String,
+        connect_to: Option<IpAddr>,
+    },
     /// `--tcp`: connect, and that's the ping
     Tcp {
         host: String,
@@ -240,7 +247,7 @@ impl Target {
     fn host(&self) -> Option<&str> {
         match &self.kind {
             Kind::Http { url, .. } => url.host_str(),
-            Kind::Tcp { host, .. } => Some(host),
+            Kind::Icmp { host, .. } | Kind::Tcp { host, .. } => Some(host),
             Kind::Cmd(_) => None,
         }
     }
@@ -249,6 +256,10 @@ impl Target {
         let kind = match &self.kind {
             Kind::Http { url, .. } => Kind::Http {
                 url: url.clone(),
+                connect_to: Some(ip),
+            },
+            Kind::Icmp { host, .. } => Kind::Icmp {
+                host: host.clone(),
                 connect_to: Some(ip),
             },
             Kind::Tcp { host, port, .. } => Kind::Tcp {
@@ -336,7 +347,8 @@ pub async fn targets(words: Words<'_>) -> Result<Vec<Target>, String> {
 }
 
 /// One word as targets: a URL, a host, `host:port`, `aws:REGION`, or a
-/// CIDR range, which is many
+/// CIDR range, which is many. A host alone, or a range without a port, is
+/// an ICMP echo; with a port or a scheme it is HTTP.
 fn parse_target(word: &str, tcp: bool, port: u16) -> Result<Vec<Target>, String> {
     let word = word.trim();
     if word.is_empty() {
@@ -353,6 +365,13 @@ fn parse_target(word: &str, tcp: bool, port: u16) -> Result<Vec<Target>, String>
     }
     if let Some(hosts) = cidr(word) {
         let (hosts, port_in_word) = hosts?;
+        if !tcp && port_in_word.is_none() {
+            return hosts
+                .into_iter()
+                .map(|ip| parse_target(&ip.to_string(), tcp, port))
+                .collect::<Result<Vec<_>, _>>()
+                .map(|t| t.into_iter().flatten().collect());
+        }
         let port = port_in_word.unwrap_or(if tcp { port } else { 80 });
         return hosts
             .into_iter()
@@ -363,17 +382,27 @@ fn parse_target(word: &str, tcp: bool, port: u16) -> Result<Vec<Target>, String>
     let text = if word.contains("://") {
         word.to_string()
     } else {
-        // A host without a scheme: https, unless it has a port or is this
-        // machine, where TLS is rare
-        let (host, _) = split_port(word);
-        let local = matches!(host, "localhost" | "127.0.0.1" | "[::1]" | "::1")
-            || host.ends_with(".localhost");
-        let has_port = split_port(word).1.is_some();
-        let scheme = if tcp || has_port || local {
-            "http"
-        } else {
-            "https"
-        };
+        let (host, word_port) = split_port(word);
+        let has_port = word_port.is_some();
+        // A host and nothing else: what ping(8) would ping
+        if !tcp && !has_port {
+            let host = host.trim_start_matches('[').trim_end_matches(']');
+            let fits =
+                |c: char| c.is_ascii_alphanumeric() || matches!(c, '.' | '-' | '_' | ':' | '%');
+            if host.is_empty() || !host.chars().all(fits) {
+                return Err(format!("{word:?} isn't a host"));
+            }
+            return Ok(vec![Target {
+                name: host.to_string(),
+                shown: host.to_string(),
+                kind: Kind::Icmp {
+                    host: host.to_string(),
+                    connect_to: None,
+                },
+            }]);
+        }
+        // A host and a port: http, as a port is rarely TLS's own
+        let scheme = "http";
         // An IPv6 address needs its brackets in a URL
         let authority = if word.contains(':') && !word.starts_with('[') && !has_port {
             format!("[{word}]")
@@ -555,8 +584,11 @@ pub struct Sample {
     /// Sent on a connection kept from the last ping
     pub reused: bool,
     pub bytes: u64,
+    /// Where the ping went; an ICMP echo's has no port (0)
     pub remote: Option<SocketAddr>,
     pub local: Option<SocketAddr>,
+    /// An ICMP reply's time to live (hop limit on IPv6)
+    pub ttl: Option<u8>,
     pub version: Option<String>,
     pub tls: Option<Tls>,
     /// Each redirect followed, in order, before the final response
@@ -588,6 +620,7 @@ impl Sample {
             bytes: 0,
             remote: None,
             local: None,
+            ttl: None,
             version: None,
             tls: None,
             hops: Vec::new(),
@@ -609,7 +642,11 @@ impl Sample {
             (_, _, Some(e)) if self.timeout => format!("timeout: {e}"),
             (_, _, Some(e)) => e.clone(),
             (true, Some(s), None) => s.to_string(),
-            (true, None, None) => "connected".into(),
+            (true, None, None) => match self.ttl {
+                Some(ttl) => format!("reply ttl={ttl}"),
+                None if self.remote.is_some_and(|r| r.port() == 0) => "reply".into(),
+                None => "connected".into(),
+            },
             (false, _, None) => "no answer".into(),
         }
     }
@@ -1094,6 +1131,19 @@ impl Pinger {
         let mut settings = self.shared.settings.clone();
         match self.target.kind.clone() {
             Kind::Cmd(command) => run_command(&command, sample).await,
+            Kind::Icmp { host, connect_to } => {
+                let addresses = resolve(&host, 0, connect_to, &settings, sample).await?;
+                let to = addresses[0].ip();
+                sample.remote = Some(SocketAddr::new(to, 0));
+                let reply =
+                    crate::icmp::echo(to, settings.bind, sample.seq as u16, settings.timeout)
+                        .await?;
+                sample.answered = true;
+                sample.phases.connect = Some(reply.rtt);
+                sample.ttl = reply.ttl;
+                sample.bytes = reply.bytes as u64;
+                Ok(())
+            }
             Kind::Tcp {
                 host,
                 port,
@@ -1887,6 +1937,15 @@ fn iso(secs: i64) -> String {
     )
 }
 
+/// An address as it is shown: an ICMP echo's has no port to show
+pub fn address(a: SocketAddr) -> String {
+    if a.port() == 0 {
+        a.ip().to_string()
+    } else {
+        a.to_string()
+    }
+}
+
 fn ms(d: Duration) -> f64 {
     (d.as_secs_f64() * 1_000_000.0).round() / 1000.0
 }
@@ -1940,7 +1999,8 @@ pub fn sample_json(sample: &Sample, target: &Target) -> serde_json::Value {
         },
         "reused_connection": sample.reused,
         "bytes": sample.bytes,
-        "remote": sample.remote.map(|a| a.to_string()),
+        "remote": sample.remote.map(address),
+        "ttl": sample.ttl,
         "local": sample.local.map(|a| a.to_string()),
         "http_version": sample.version,
         "tls": sample.tls.as_ref().map(|t| tls_json(t, sample.wall)),
@@ -1982,7 +2042,7 @@ pub fn sample_csv(sample: &Sample, target: &Target) -> String {
         num(sample.phases.download),
         ms(sample.total).to_string(),
         sample.bytes.to_string(),
-        sample.remote.map(|a| a.to_string()).unwrap_or_default(),
+        sample.remote.map(address).unwrap_or_default(),
         field(sample.error.as_deref().unwrap_or("")),
     ]
     .join(",")
@@ -2005,10 +2065,17 @@ pub fn sample_line(sample: &Sample, target: &Target) -> String {
     match (sample.status, &sample.error) {
         (Some(status), Some(error)) => out.push_str(&format!(" {status} {error}")),
         (Some(status), None) => out.push_str(&format!(" {status}")),
-        (None, _) => out.push_str(" connected"),
+        (None, _) => out.push_str(&format!(" {}", sample.outcome())),
     }
+    let icmp = matches!(target.kind, Kind::Icmp { .. });
     for (name, took) in sample.phases.each() {
         if let Some(took) = took {
+            // An echo's round trip is its one phase past the lookup
+            let name = if icmp && name == "connect" {
+                "echo"
+            } else {
+                name
+            };
             out.push_str(&format!("  {name} {}", format::latency(took)));
         }
     }
@@ -2017,7 +2084,7 @@ pub fn sample_line(sample: &Sample, target: &Target) -> String {
         out.push_str(&format!("  {}", format::bytes(sample.bytes as f64)));
     }
     if let Some(remote) = sample.remote {
-        out.push_str(&format!("  from {remote}"));
+        out.push_str(&format!("  from {}", address(remote)));
     }
     if let Some(tls) = &sample.tls {
         if tls.resumed {
@@ -2079,7 +2146,7 @@ pub fn json_report(state: &State, settings: &Settings, interrupted: bool) -> ser
                 "bytes": t.bytes,
                 "status_codes": t.statuses.iter().map(|(k, v)| (k.to_string(), *v)).collect::<BTreeMap<_, _>>(),
                 "failures": t.causes,
-                "remote": t.last_remote.map(|a| a.to_string()),
+                "remote": t.last_remote.map(address),
                 "local": t.last_local.map(|a| a.to_string()),
                 "http_version": t.last_version,
                 "tls": t.last_tls.as_ref().map(|tls| tls_json(tls, now)),
@@ -2175,7 +2242,14 @@ pub fn report(state: &State, settings: &Settings) -> String {
             phases.push(format!("dns {d}"));
         }
         if let Some(d) = median(&t.connect) {
-            phases.push(format!("connect {d}"));
+            phases.push(format!(
+                "{} {d}",
+                if matches!(t.target.kind, Kind::Icmp { .. }) {
+                    "echo"
+                } else {
+                    "connect"
+                }
+            ));
         }
         match (median(&t.tls_full), median(&t.tls_resumed)) {
             (Some(full), Some(resumed)) => phases.push(format!("tls {full} ({resumed} resumed)")),
@@ -2194,8 +2268,13 @@ pub fn report(state: &State, settings: &Settings) -> String {
             if t.bytes > 0 && t.answered > 0 {
                 let _ = write!(
                     line,
-                    " · {} a response",
-                    format::bytes(t.bytes as f64 / t.answered as f64)
+                    " · {} a {}",
+                    format::bytes(t.bytes as f64 / t.answered as f64),
+                    if matches!(t.target.kind, Kind::Icmp { .. }) {
+                        "reply"
+                    } else {
+                        "response"
+                    }
                 );
             }
             if t.reused > 0 {
@@ -2219,7 +2298,7 @@ pub fn report(state: &State, settings: &Settings) -> String {
             }
         }
         if let Some(remote) = t.last_remote {
-            about.push(remote.to_string());
+            about.push(address(remote));
         }
         if let Some(cert) = t.last_tls.as_ref().and_then(|t| t.cert.as_ref()) {
             let mut said = format!("certificate for {}", cert.subject);
@@ -2306,16 +2385,22 @@ mod tests {
     #[test]
     fn words_become_targets() {
         let one = |word: &str| parse_target(word, false, 80).unwrap().remove(0);
-        assert_eq!(one("example.com").shown, "https://example.com/");
+        // A host alone is an ICMP echo, as ping(8) sends
+        assert!(matches!(one("example.com").kind, Kind::Icmp { .. }));
+        assert_eq!(one("example.com").shown, "example.com");
+        assert!(matches!(one("localhost").kind, Kind::Icmp { .. }));
+        assert!(matches!(one("::1").kind, Kind::Icmp { .. }));
+        assert_eq!(one("[::1]").shown, "::1");
+        assert!(parse_target("a b", false, 80).is_err());
+        // A port or a scheme says it's HTTP
         assert_eq!(one("example.com:8080").shown, "http://example.com:8080/");
-        assert_eq!(one("localhost").shown, "http://localhost/");
+        assert_eq!(one("https://example.com").shown, "https://example.com/");
         assert_eq!(one("http://a.test/x?y=1").name, "a.test");
         assert_eq!(one("aws:eu-west-1").name, "aws:eu-west-1");
         assert_eq!(
             one("aws:eu-west-1").shown,
             "https://ec2.eu-west-1.amazonaws.com/ping"
         );
-        assert_eq!(one("::1").shown, "http://[::1]/");
         assert!(parse_target("ftp://x", false, 80).is_err());
         assert!(parse_target("", false, 80).is_err());
     }
@@ -2336,7 +2421,10 @@ mod tests {
     fn a_range_is_its_hosts() {
         let targets = parse_target("10.0.0.0/30", false, 80).unwrap();
         let shown: Vec<&str> = targets.iter().map(|t| t.shown.as_str()).collect();
-        assert_eq!(shown, ["http://10.0.0.1/", "http://10.0.0.2/"]);
+        assert_eq!(shown, ["10.0.0.1", "10.0.0.2"]);
+        assert!(targets.iter().all(|t| matches!(t.kind, Kind::Icmp { .. })));
+        let targets = parse_target("10.0.0.0/30:8080", false, 80).unwrap();
+        assert_eq!(targets[0].shown, "http://10.0.0.1:8080/");
         let targets = parse_target("10.0.0.0/31:8080", true, 80).unwrap();
         assert_eq!(targets.len(), 2);
         assert_eq!(targets[0].shown, "10.0.0.0:8080");
@@ -2373,7 +2461,9 @@ mod tests {
 
     #[test]
     fn stats_over_the_run_and_a_window() {
-        let target = parse_target("example.com", false, 80).unwrap().remove(0);
+        let target = parse_target("https://example.com", false, 80)
+            .unwrap()
+            .remove(0);
         let mut t = TargetStats::new(target);
         for (seq, us) in [(1, 100), (2, 300), (3, 200), (4, 1_000)] {
             t.sent += 1;
@@ -2443,7 +2533,9 @@ mod tests {
 
     #[test]
     fn a_sample_is_a_line_in_each_format() {
-        let target = parse_target("example.com", false, 80).unwrap().remove(0);
+        let target = parse_target("https://example.com", false, 80)
+            .unwrap()
+            .remove(0);
         let mut s = sample(7, 44_000, true);
         s.phases.dns = Some(Duration::from_millis(2));
         s.phases.connect = Some(Duration::from_millis(10));

@@ -1003,9 +1003,22 @@ impl PingScreen {
             return;
         };
         let mut lines: Vec<Line<'static>> = Vec::new();
+        let icmp = matches!(t.target.kind, Kind::Icmp { .. });
         let legend: Vec<Span> = PHASE_NAMES
             .iter()
             .zip(PHASE_COLORS)
+            // An echo has the lookup and its round trip, nothing else
+            .filter(|(name, _)| !icmp || matches!(**name, "DNS" | "connect"))
+            .map(|(name, color)| {
+                (
+                    if *name == "connect" && icmp {
+                        "echo"
+                    } else {
+                        name
+                    },
+                    color,
+                )
+            })
             .flat_map(|(name, color)| {
                 [
                     Span::styled("■ ", Style::new().fg(color)),
@@ -1208,13 +1221,24 @@ impl PingScreen {
                     true => value(format!("{:<8}", format!("exit {status}")), GOOD),
                     false => value(format!("{:<8}", status), status_color(status)),
                 },
+                (true, None, None) if sample.target_kind_is_icmp(state) => {
+                    value(format!("{:<8}", "reply"), GOOD)
+                }
                 (true, None, None) => value(format!("{:<8}", "open"), GOOD),
                 (false, _, None) => value(format!("{:<8}", "lost"), BAD),
             });
             let slow = |key: &str| sample.violations.iter().any(|v| v.key == key);
             for (name, key, took) in [
                 ("dns", "dns", sample.phases.dns),
-                ("tcp", "connect", sample.phases.connect),
+                (
+                    if sample.target_kind_is_icmp(state) {
+                        "echo"
+                    } else {
+                        "tcp"
+                    },
+                    "connect",
+                    sample.phases.connect,
+                ),
                 ("tls", "tls", sample.phases.tls),
                 ("ttfb", "ttfb", sample.phases.ttfb),
                 ("dl", "download", sample.phases.download),
@@ -1362,7 +1386,13 @@ impl PingScreen {
         if let (Some(remote), Some(local)) = (sample.remote, sample.local) {
             lines.push(kv("connection", format!("{local} → {remote}")));
         } else if let Some(remote) = sample.remote {
-            lines.push(kv("connection", format!("→ {remote}")));
+            lines.push(kv(
+                "connection",
+                format!("→ {}", crate::ping::address(remote)),
+            ));
+        }
+        if let Some(ttl) = sample.ttl {
+            lines.push(kv("ttl", ttl.to_string()));
         }
         if let Some(tls) = &sample.tls {
             let mut said = tls.version.clone();
@@ -1463,6 +1493,10 @@ impl PingScreen {
 impl Sample {
     fn target_kind_is_cmd(&self, state: &State) -> bool {
         matches!(state.targets[self.target].target.kind, Kind::Cmd(_))
+    }
+
+    fn target_kind_is_icmp(&self, state: &State) -> bool {
+        matches!(state.targets[self.target].target.kind, Kind::Icmp { .. })
     }
 }
 
