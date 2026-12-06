@@ -46,7 +46,10 @@ Runs that are longer, bigger, or part of a pipeline.
       so the first connections don't skew the verdict — v0.11.0
 - [x] **Distributed runs** (L): `pepe serve` and `pepe worker --join URL`
       split a run across machines, each under its own guardrails, and
-      merge the histograms and reports — v0.56.0
+      merge the histograms and reports; with schedules and a page in a
+      browser — v0.56.0 to v0.58.0
+- [x] **nginx's logs in a browser** (M): `pepe logs --serve`, the logs
+      screen as a live web page — v0.59.0 to v0.61.0
 - [ ] **Multi-stage load profiles** (M). `--stages` and `[stages]` in
       `pepe.toml` (ramp up, hold, spike, ramp down) for shaped traffic
       rather than a single flat level.
@@ -94,6 +97,9 @@ same engine at one request a second is the reason to have pepe open.
       certificate's expiry; SLO limits that mark pings and set the exit
       code; TCP pings, commands, cloud regions and address ranges as
       targets; JSON, JSON Lines or CSV when there's no terminal — v0.25.0
+- [x] **ICMP for a host** (S): `pepe ping example.com` sends an echo,
+      as `ping` does, with no privilege on macOS, Windows and most
+      Linux; a URL keeps the five HTTP phases — v0.62.0
 - [ ] **A ping in the background** (S). `pepe ping --daemon` keeps the
       JSON Lines going to a file, so the screen can be opened on a run
       that started yesterday.
