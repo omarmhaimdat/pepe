@@ -210,6 +210,12 @@ pub struct Cli {
     #[arg(long, global = true, value_name = "CONDITION")]
     pub fail_if: Vec<String>,
 
+    /// Assert every response body matches this check, or count the request
+    /// as a failure: 'contains:ok', 'regex:"status":"ok"',
+    /// 'json:$.status == ok', or 'json:$.data.id'; repeat for more
+    #[arg(long, global = true, value_name = "ASSERTION")]
+    pub assert: Vec<String>,
+
     /// Serve the live numbers for Prometheus at http://ADDR/metrics while
     /// the run goes, e.g. :9100 or 127.0.0.1:9100, so a soak run or a long
     /// ping shows up in Grafana next to the server's own
@@ -831,6 +837,14 @@ pub struct InitArgs {
 
 impl Cli {
     pub fn validate(&mut self) -> Result<(), Error> {
+        for spec in &self.assert {
+            crate::assert::Assertion::parse(spec).map_err(|e| {
+                Error::raw(
+                    clap::error::ErrorKind::ValueValidation,
+                    format!("--assert {spec:?}: {e}"),
+                )
+            })?;
+        }
         if let Some(warmup) = &self.warmup {
             Self::parse_duration_for("--warmup", warmup)?;
         }
@@ -1354,6 +1368,12 @@ impl Cli {
                 None => crate::request::IDLE_CONNECTIONS,
             },
             allowed_hosts: crate::guard::Guard::of(self).hosts,
+            assertions: std::sync::Arc::new(
+                self.assert
+                    .iter()
+                    .filter_map(|s| crate::assert::Assertion::parse(s).ok())
+                    .collect(),
+            ),
         }
     }
 

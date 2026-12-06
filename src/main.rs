@@ -6,6 +6,7 @@ use crate::cli::Cli;
 use crate::ramp::RampPlan;
 
 mod api;
+mod assert;
 mod cache;
 mod cert;
 mod cli;

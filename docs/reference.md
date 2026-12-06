@@ -154,6 +154,9 @@ Options:
       --fail-if <CONDITION>
           End with exit code 4 when the run crosses this, for CI and scripts: 'p99 > 300ms', 'errors > 1%'; repeat for more. The report is still printed. pepe logs takes '5xx > 2%', '4xx > 20%' and 'rate < 5/s' too. (pepe ping has --slo for the same.)
 
+      --assert <ASSERTION>
+          Assert every response body matches this check, or count the request as a failure: 'contains:ok', 'regex:"status":"ok"', 'json:$.status == ok', or 'json:$.data.id'; repeat for more
+
       --metrics <ADDR>
           Serve the live numbers for Prometheus at http://ADDR/metrics while the run goes, e.g. :9100 or 127.0.0.1:9100, so a soak run or a long ping shows up in Grafana next to the server's own
 
@@ -391,6 +394,9 @@ Options:
       --fail-if <CONDITION>
           End with exit code 4 when the run crosses this, for CI and scripts: 'p99 > 300ms', 'errors > 1%'; repeat for more. The report is still printed. pepe logs takes '5xx > 2%', '4xx > 20%' and 'rate < 5/s' too. (pepe ping has --slo for the same.)
 
+      --assert <ASSERTION>
+          Assert every response body matches this check, or count the request as a failure: 'contains:ok', 'regex:"status":"ok"', 'json:$.status == ok', or 'json:$.data.id'; repeat for more
+
       --metrics <ADDR>
           Serve the live numbers for Prometheus at http://ADDR/metrics while the run goes, e.g. :9100 or 127.0.0.1:9100, so a soak run or a long ping shows up in Grafana next to the server's own
 
@@ -555,6 +561,9 @@ Options:
       --fail-if <CONDITION>
           End with exit code 4 when the run crosses this, for CI and scripts: 'p99 > 300ms', 'errors > 1%'; repeat for more. The report is still printed. pepe logs takes '5xx > 2%', '4xx > 20%' and 'rate < 5/s' too. (pepe ping has --slo for the same.)
 
+      --assert <ASSERTION>
+          Assert every response body matches this check, or count the request as a failure: 'contains:ok', 'regex:"status":"ok"', 'json:$.status == ok', or 'json:$.data.id'; repeat for more
+
       --metrics <ADDR>
           Serve the live numbers for Prometheus at http://ADDR/metrics while the run goes, e.g. :9100 or 127.0.0.1:9100, so a soak run or a long ping shows up in Grafana next to the server's own
 
@@ -704,6 +713,9 @@ Options:
 
       --fail-if <CONDITION>
           End with exit code 4 when the run crosses this, for CI and scripts: 'p99 > 300ms', 'errors > 1%'; repeat for more. The report is still printed. pepe logs takes '5xx > 2%', '4xx > 20%' and 'rate < 5/s' too. (pepe ping has --slo for the same.)
+
+      --assert <ASSERTION>
+          Assert every response body matches this check, or count the request as a failure: 'contains:ok', 'regex:"status":"ok"', 'json:$.status == ok', or 'json:$.data.id'; repeat for more
 
       --metrics <ADDR>
           Serve the live numbers for Prometheus at http://ADDR/metrics while the run goes, e.g. :9100 or 127.0.0.1:9100, so a soak run or a long ping shows up in Grafana next to the server's own
@@ -870,6 +882,9 @@ Options:
       --fail-if <CONDITION>
           End with exit code 4 when the run crosses this, for CI and scripts: 'p99 > 300ms', 'errors > 1%'; repeat for more. The report is still printed. pepe logs takes '5xx > 2%', '4xx > 20%' and 'rate < 5/s' too. (pepe ping has --slo for the same.)
 
+      --assert <ASSERTION>
+          Assert every response body matches this check, or count the request as a failure: 'contains:ok', 'regex:"status":"ok"', 'json:$.status == ok', or 'json:$.data.id'; repeat for more
+
       --metrics <ADDR>
           Serve the live numbers for Prometheus at http://ADDR/metrics while the run goes, e.g. :9100 or 127.0.0.1:9100, so a soak run or a long ping shows up in Grafana next to the server's own
 
@@ -1029,6 +1044,9 @@ Options:
       --fail-if <CONDITION>
           End with exit code 4 when the run crosses this, for CI and scripts: 'p99 > 300ms', 'errors > 1%'; repeat for more. The report is still printed. pepe logs takes '5xx > 2%', '4xx > 20%' and 'rate < 5/s' too. (pepe ping has --slo for the same.)
 
+      --assert <ASSERTION>
+          Assert every response body matches this check, or count the request as a failure: 'contains:ok', 'regex:"status":"ok"', 'json:$.status == ok', or 'json:$.data.id'; repeat for more
+
       --metrics <ADDR>
           Serve the live numbers for Prometheus at http://ADDR/metrics while the run goes, e.g. :9100 or 127.0.0.1:9100, so a soak run or a long ping shows up in Grafana next to the server's own
 
@@ -1169,6 +1187,9 @@ Options:
 
       --fail-if <CONDITION>
           End with exit code 4 when the run crosses this, for CI and scripts: 'p99 > 300ms', 'errors > 1%'; repeat for more. The report is still printed. pepe logs takes '5xx > 2%', '4xx > 20%' and 'rate < 5/s' too. (pepe ping has --slo for the same.)
+
+      --assert <ASSERTION>
+          Assert every response body matches this check, or count the request as a failure: 'contains:ok', 'regex:"status":"ok"', 'json:$.status == ok', or 'json:$.data.id'; repeat for more
 
       --metrics <ADDR>
           Serve the live numbers for Prometheus at http://ADDR/metrics while the run goes, e.g. :9100 or 127.0.0.1:9100, so a soak run or a long ping shows up in Grafana next to the server's own
@@ -1321,6 +1342,9 @@ Options:
 
       --fail-if <CONDITION>
           End with exit code 4 when the run crosses this, for CI and scripts: 'p99 > 300ms', 'errors > 1%'; repeat for more. The report is still printed. pepe logs takes '5xx > 2%', '4xx > 20%' and 'rate < 5/s' too. (pepe ping has --slo for the same.)
+
+      --assert <ASSERTION>
+          Assert every response body matches this check, or count the request as a failure: 'contains:ok', 'regex:"status":"ok"', 'json:$.status == ok', or 'json:$.data.id'; repeat for more
 
       --metrics <ADDR>
           Serve the live numbers for Prometheus at http://ADDR/metrics while the run goes, e.g. :9100 or 127.0.0.1:9100, so a soak run or a long ping shows up in Grafana next to the server's own
@@ -1500,6 +1524,9 @@ Options:
       --fail-if <CONDITION>
           End with exit code 4 when the run crosses this, for CI and scripts: 'p99 > 300ms', 'errors > 1%'; repeat for more. The report is still printed. pepe logs takes '5xx > 2%', '4xx > 20%' and 'rate < 5/s' too. (pepe ping has --slo for the same.)
 
+      --assert <ASSERTION>
+          Assert every response body matches this check, or count the request as a failure: 'contains:ok', 'regex:"status":"ok"', 'json:$.status == ok', or 'json:$.data.id'; repeat for more
+
       --metrics <ADDR>
           Serve the live numbers for Prometheus at http://ADDR/metrics while the run goes, e.g. :9100 or 127.0.0.1:9100, so a soak run or a long ping shows up in Grafana next to the server's own
 
@@ -1644,6 +1671,9 @@ Options:
       --fail-if <CONDITION>
           End with exit code 4 when the run crosses this, for CI and scripts: 'p99 > 300ms', 'errors > 1%'; repeat for more. The report is still printed. pepe logs takes '5xx > 2%', '4xx > 20%' and 'rate < 5/s' too. (pepe ping has --slo for the same.)
 
+      --assert <ASSERTION>
+          Assert every response body matches this check, or count the request as a failure: 'contains:ok', 'regex:"status":"ok"', 'json:$.status == ok', or 'json:$.data.id'; repeat for more
+
       --metrics <ADDR>
           Serve the live numbers for Prometheus at http://ADDR/metrics while the run goes, e.g. :9100 or 127.0.0.1:9100, so a soak run or a long ping shows up in Grafana next to the server's own
 
@@ -1784,6 +1814,9 @@ Options:
 
       --fail-if <CONDITION>
           End with exit code 4 when the run crosses this, for CI and scripts: 'p99 > 300ms', 'errors > 1%'; repeat for more. The report is still printed. pepe logs takes '5xx > 2%', '4xx > 20%' and 'rate < 5/s' too. (pepe ping has --slo for the same.)
+
+      --assert <ASSERTION>
+          Assert every response body matches this check, or count the request as a failure: 'contains:ok', 'regex:"status":"ok"', 'json:$.status == ok', or 'json:$.data.id'; repeat for more
 
       --metrics <ADDR>
           Serve the live numbers for Prometheus at http://ADDR/metrics while the run goes, e.g. :9100 or 127.0.0.1:9100, so a soak run or a long ping shows up in Grafana next to the server's own
@@ -1928,6 +1961,9 @@ Options:
       --fail-if <CONDITION>
           End with exit code 4 when the run crosses this, for CI and scripts: 'p99 > 300ms', 'errors > 1%'; repeat for more. The report is still printed. pepe logs takes '5xx > 2%', '4xx > 20%' and 'rate < 5/s' too. (pepe ping has --slo for the same.)
 
+      --assert <ASSERTION>
+          Assert every response body matches this check, or count the request as a failure: 'contains:ok', 'regex:"status":"ok"', 'json:$.status == ok', or 'json:$.data.id'; repeat for more
+
       --metrics <ADDR>
           Serve the live numbers for Prometheus at http://ADDR/metrics while the run goes, e.g. :9100 or 127.0.0.1:9100, so a soak run or a long ping shows up in Grafana next to the server's own
 
@@ -2064,6 +2100,9 @@ Options:
 
       --fail-if <CONDITION>
           End with exit code 4 when the run crosses this, for CI and scripts: 'p99 > 300ms', 'errors > 1%'; repeat for more. The report is still printed. pepe logs takes '5xx > 2%', '4xx > 20%' and 'rate < 5/s' too. (pepe ping has --slo for the same.)
+
+      --assert <ASSERTION>
+          Assert every response body matches this check, or count the request as a failure: 'contains:ok', 'regex:"status":"ok"', 'json:$.status == ok', or 'json:$.data.id'; repeat for more
 
       --metrics <ADDR>
           Serve the live numbers for Prometheus at http://ADDR/metrics while the run goes, e.g. :9100 or 127.0.0.1:9100, so a soak run or a long ping shows up in Grafana next to the server's own
@@ -2213,6 +2252,9 @@ Options:
       --fail-if <CONDITION>
           End with exit code 4 when the run crosses this, for CI and scripts: 'p99 > 300ms', 'errors > 1%'; repeat for more. The report is still printed. pepe logs takes '5xx > 2%', '4xx > 20%' and 'rate < 5/s' too. (pepe ping has --slo for the same.)
 
+      --assert <ASSERTION>
+          Assert every response body matches this check, or count the request as a failure: 'contains:ok', 'regex:"status":"ok"', 'json:$.status == ok', or 'json:$.data.id'; repeat for more
+
       --metrics <ADDR>
           Serve the live numbers for Prometheus at http://ADDR/metrics while the run goes, e.g. :9100 or 127.0.0.1:9100, so a soak run or a long ping shows up in Grafana next to the server's own
 
@@ -2359,6 +2401,9 @@ Options:
       --fail-if <CONDITION>
           End with exit code 4 when the run crosses this, for CI and scripts: 'p99 > 300ms', 'errors > 1%'; repeat for more. The report is still printed. pepe logs takes '5xx > 2%', '4xx > 20%' and 'rate < 5/s' too. (pepe ping has --slo for the same.)
 
+      --assert <ASSERTION>
+          Assert every response body matches this check, or count the request as a failure: 'contains:ok', 'regex:"status":"ok"', 'json:$.status == ok', or 'json:$.data.id'; repeat for more
+
       --metrics <ADDR>
           Serve the live numbers for Prometheus at http://ADDR/metrics while the run goes, e.g. :9100 or 127.0.0.1:9100, so a soak run or a long ping shows up in Grafana next to the server's own
 
@@ -2501,6 +2546,9 @@ Options:
 
       --fail-if <CONDITION>
           End with exit code 4 when the run crosses this, for CI and scripts: 'p99 > 300ms', 'errors > 1%'; repeat for more. The report is still printed. pepe logs takes '5xx > 2%', '4xx > 20%' and 'rate < 5/s' too. (pepe ping has --slo for the same.)
+
+      --assert <ASSERTION>
+          Assert every response body matches this check, or count the request as a failure: 'contains:ok', 'regex:"status":"ok"', 'json:$.status == ok', or 'json:$.data.id'; repeat for more
 
       --metrics <ADDR>
           Serve the live numbers for Prometheus at http://ADDR/metrics while the run goes, e.g. :9100 or 127.0.0.1:9100, so a soak run or a long ping shows up in Grafana next to the server's own
@@ -2648,6 +2696,9 @@ Options:
       --fail-if <CONDITION>
           End with exit code 4 when the run crosses this, for CI and scripts: 'p99 > 300ms', 'errors > 1%'; repeat for more. The report is still printed. pepe logs takes '5xx > 2%', '4xx > 20%' and 'rate < 5/s' too. (pepe ping has --slo for the same.)
 
+      --assert <ASSERTION>
+          Assert every response body matches this check, or count the request as a failure: 'contains:ok', 'regex:"status":"ok"', 'json:$.status == ok', or 'json:$.data.id'; repeat for more
+
       --metrics <ADDR>
           Serve the live numbers for Prometheus at http://ADDR/metrics while the run goes, e.g. :9100 or 127.0.0.1:9100, so a soak run or a long ping shows up in Grafana next to the server's own
 
@@ -2794,6 +2845,9 @@ Options:
 
       --fail-if <CONDITION>
           End with exit code 4 when the run crosses this, for CI and scripts: 'p99 > 300ms', 'errors > 1%'; repeat for more. The report is still printed. pepe logs takes '5xx > 2%', '4xx > 20%' and 'rate < 5/s' too. (pepe ping has --slo for the same.)
+
+      --assert <ASSERTION>
+          Assert every response body matches this check, or count the request as a failure: 'contains:ok', 'regex:"status":"ok"', 'json:$.status == ok', or 'json:$.data.id'; repeat for more
 
       --metrics <ADDR>
           Serve the live numbers for Prometheus at http://ADDR/metrics while the run goes, e.g. :9100 or 127.0.0.1:9100, so a soak run or a long ping shows up in Grafana next to the server's own
@@ -2944,6 +2998,9 @@ Options:
 
       --fail-if <CONDITION>
           End with exit code 4 when the run crosses this, for CI and scripts: 'p99 > 300ms', 'errors > 1%'; repeat for more. The report is still printed. pepe logs takes '5xx > 2%', '4xx > 20%' and 'rate < 5/s' too. (pepe ping has --slo for the same.)
+
+      --assert <ASSERTION>
+          Assert every response body matches this check, or count the request as a failure: 'contains:ok', 'regex:"status":"ok"', 'json:$.status == ok', or 'json:$.data.id'; repeat for more
 
       --metrics <ADDR>
           Serve the live numbers for Prometheus at http://ADDR/metrics while the run goes, e.g. :9100 or 127.0.0.1:9100, so a soak run or a long ping shows up in Grafana next to the server's own

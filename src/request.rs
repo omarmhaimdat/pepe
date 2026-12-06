@@ -117,6 +117,8 @@ pub struct RequestSettings {
     /// `guard::Guard`): a redirect is followed only to a host each list
     /// allows, and a flow's step is sent only to one. Empty allows any.
     pub allowed_hosts: Vec<Vec<String>>,
+    /// `--assert`: response body assertions checked on every completed response
+    pub assertions: Arc<Vec<crate::assert::Assertion>>,
 }
 
 /// Redirects a run follows before it calls the answer a failure, as
@@ -200,6 +202,11 @@ impl Sender {
             kind: crate::response::ErrorKind::Other,
             message: e.to_string(),
         })
+    }
+
+    /// `--assert` assertions configured for this run
+    pub fn assertions(&self) -> Arc<Vec<crate::assert::Assertion>> {
+        self.request.settings.assertions.clone()
     }
 }
 
@@ -368,6 +375,7 @@ mod tests {
             user_agent: "pepe/test".into(),
             idle_connections: IDLE_CONNECTIONS,
             allowed_hosts: Vec::new(),
+            assertions: Default::default(),
         }
     }
 

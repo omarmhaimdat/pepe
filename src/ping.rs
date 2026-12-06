@@ -1777,6 +1777,7 @@ async fn via_proxy(
             user_agent: settings.user_agent.clone(),
             idle_connections: 1,
             allowed_hosts: settings.allowed_hosts.clone(),
+            assertions: Default::default(),
         },
     )
     .map_err(|e| e.to_string())?;
