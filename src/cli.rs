@@ -298,7 +298,7 @@ pub struct CompletionsArgs {
 
 #[derive(Subcommand, Debug, Clone)]
 pub enum Command {
-    /// Ping a URL: a request a second, each split into DNS, connect, TLS, first byte and download, on a graph
+    /// Ping a host (ICMP) or a URL (a request a second, split into DNS, connect, TLS, first byte and download), on a graph
     Ping(PingArgs),
     /// Raise the load step by step to find where the target stops keeping up
     Ramp(RampArgs),
@@ -449,9 +449,10 @@ impl PingArgs {
 
 #[derive(clap::Args, Debug, Clone, PartialEq, Default)]
 pub struct PingArgs {
-    /// What to ping: URLs or hosts (https unless a port is given),
-    /// host:port, aws:REGION, a range like 10.0.0.0/29, or commands with
-    /// --cmd; several are graphed together
+    /// What to ping: a host (an ICMP echo, as ping does), a URL (HTTP),
+    /// host:port (http), aws:REGION, a range like 10.0.0.0/29 (ICMP) or
+    /// 10.0.0.0/29:8080, or commands with --cmd; several are graphed
+    /// together
     pub targets: Vec<String>,
 
     /// Time between pings, e.g. 1s, 500ms, 2m

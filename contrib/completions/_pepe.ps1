@@ -77,7 +77,7 @@ Register-ArgumentCompleter -Native -CommandName 'pepe' -ScriptBlock {
             [CompletionResult]::new('--record', '--record', [CompletionResultType]::ParameterName, 'Keep the run''s report under its saved test when it ends, as ./.pepe/runs/NAME/<moment>.json; the run has to be a saved test (--load NAME, or --keep NAME)')
             [CompletionResult]::new('-V', '-V ', [CompletionResultType]::ParameterName, 'Print version')
             [CompletionResult]::new('--version', '--version', [CompletionResultType]::ParameterName, 'Print version')
-            [CompletionResult]::new('ping', 'ping', [CompletionResultType]::ParameterValue, 'Ping a URL: a request a second, each split into DNS, connect, TLS, first byte and download, on a graph')
+            [CompletionResult]::new('ping', 'ping', [CompletionResultType]::ParameterValue, 'Ping a host (ICMP) or a URL (a request a second, split into DNS, connect, TLS, first byte and download), on a graph')
             [CompletionResult]::new('ramp', 'ramp', [CompletionResultType]::ParameterValue, 'Raise the load step by step to find where the target stops keeping up')
             [CompletionResult]::new('compare', 'compare', [CompletionResultType]::ParameterValue, 'Hold a run''s JSON report against an earlier one and say what moved')
             [CompletionResult]::new('rerun', 'rerun', [CompletionResultType]::ParameterValue, 'Run a saved test again, record the run, and say what moved since the run before')
@@ -1595,7 +1595,7 @@ Register-ArgumentCompleter -Native -CommandName 'pepe' -ScriptBlock {
             break
         }
         'pepe;help' {
-            [CompletionResult]::new('ping', 'ping', [CompletionResultType]::ParameterValue, 'Ping a URL: a request a second, each split into DNS, connect, TLS, first byte and download, on a graph')
+            [CompletionResult]::new('ping', 'ping', [CompletionResultType]::ParameterValue, 'Ping a host (ICMP) or a URL (a request a second, split into DNS, connect, TLS, first byte and download), on a graph')
             [CompletionResult]::new('ramp', 'ramp', [CompletionResultType]::ParameterValue, 'Raise the load step by step to find where the target stops keeping up')
             [CompletionResult]::new('compare', 'compare', [CompletionResultType]::ParameterValue, 'Hold a run''s JSON report against an earlier one and say what moved')
             [CompletionResult]::new('rerun', 'rerun', [CompletionResultType]::ParameterValue, 'Run a saved test again, record the run, and say what moved since the run before')

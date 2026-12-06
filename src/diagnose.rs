@@ -118,6 +118,10 @@ pub fn findings(t: &TargetStats, settings: &Settings, now: i64) -> Vec<Finding> 
             tail(&whole, &mut say, &lat);
             return out;
         }
+        Kind::Icmp { .. } => {
+            tail(&whole, &mut say, &lat);
+            return out;
+        }
         Kind::Tcp { .. } => {
             if let Some(note) = last.and_then(|s| s.headers.iter().find(|(n, _)| n == "note")) {
                 say(Level::Warn, note.1.clone());
@@ -457,8 +461,8 @@ pub fn once(state: &crate::ping::State, settings: &Settings) -> String {
             }
             if let Some(remote) = last.remote {
                 about.push(match last.local {
-                    Some(local) => format!("{remote} from {}", local.ip()),
-                    None => remote.to_string(),
+                    Some(local) => format!("{} from {}", crate::ping::address(remote), local.ip()),
+                    None => crate::ping::address(remote),
                 });
             }
             if let Some(tls) = &last.tls {

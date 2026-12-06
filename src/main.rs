@@ -23,6 +23,7 @@ mod exporter;
 mod flow;
 mod guard;
 mod html;
+mod icmp;
 mod insights;
 mod json_report;
 mod load;

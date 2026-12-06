@@ -12,7 +12,7 @@ HTTP load generator
 Usage: pepe [OPTIONS] [URL] [-- <ARGS>...] [COMMAND]
 
 Commands:
-  ping         Ping a URL: a request a second, each split into DNS, connect, TLS, first byte and download, on a graph
+  ping         Ping a host (ICMP) or a URL (a request a second, split into DNS, connect, TLS, first byte and download), on a graph
   ramp         Raise the load step by step to find where the target stops keeping up
   compare      Hold a run's JSON report against an earlier one and say what moved
   rerun        Run a saved test again, record the run, and say what moved since the run before
@@ -182,13 +182,13 @@ Options:
 ## pepe ping
 
 ```text
-Ping a URL: a request a second, each split into DNS, connect, TLS, first byte and download, on a graph
+Ping a host (ICMP) or a URL (a request a second, split into DNS, connect, TLS, first byte and download), on a graph
 
 Usage: pepe ping [OPTIONS] [TARGETS]...
 
 Arguments:
   [TARGETS]...
-          What to ping: URLs or hosts (https unless a port is given), host:port, aws:REGION, a range like 10.0.0.0/29, or commands with --cmd; several are graphed together
+          What to ping: a host (an ICMP echo, as ping does), a URL (HTTP), host:port (http), aws:REGION, a range like 10.0.0.0/29 (ICMP) or 10.0.0.0/29:8080, or commands with --cmd; several are graphed together
 
 Options:
       --every <TIME>

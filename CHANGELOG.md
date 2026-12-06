@@ -6,6 +6,68 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.62.0](https://github.com/omarmhaimdat/pepe/compare/v0.61.1...v0.62.0) - 2026-12-02
+
+### Added
+
+- *(ping)* [**breaking**] a host on its own is pinged with ICMP, as ping does ([#263](https://github.com/omarmhaimdat/pepe/pull/263))
+
+  ## What
+
+  `pepe ping HOST` now sends an ICMP echo, as `ping` does. A URL keeps the
+  five HTTP phases.
+
+  ```bash
+  pepe ping example.com            # ICMP: dns, then the echo's round trip
+  pepe ping https://example.com    # a request, split into five phases
+  pepe ping example.com:8080       # http://, as before
+  pepe ping 10.0.0.0/29            # every host of the range, by ICMP
+  ```
+
+  ```
+  1.1.1.1                  seq=1    reply ttl=50  echo 74.20ms  total 74.43ms  64 B  from 1.1.1.1
+  ```
+
+  - **The echo:** 64 bytes. Its round trip is shown as `echo` on the
+  screen and in the text, and stored as the report's `connect` phase. The
+  reply's TTL is in each ping and in the JSON Lines (`ttl`, added to the
+  schema).
+  - **Privilege:**
+  - macOS and Linux use a datagram ICMP socket, which needs none. On Linux
+  the user's group has to be in `net.ipv4.ping_group_range`, which systemd
+  sets by default.
+    - As root, pepe falls back to a raw socket.
+    - Windows uses `IcmpSendEcho2Ex` / `Icmp6SendEcho2`.
+  - When none of these is allowed, the error says how to allow it, or to
+  ping a URL or use `--tcp`.
+  - **Guardrails:** an ICMP target is checked against `--allow-host`, like
+  a TCP one.
+  - **MCP:** the `ping` tool's description says a host on its own gets
+  ICMP.
+
+  ## Why
+
+  `pepe ping` meant "ping, with HTTP instead of ICMP", so `pepe ping
+  1.1.1.1` was an HTTPS request to `https://1.1.1.1/`. That is surprising
+  for a command called ping. Many hosts worth pinging don't serve HTTP at
+  all.
+
+  ## Breaking
+
+  A target without a scheme or a port used to be `https://HOST/`
+  (`http://` for this machine). It is now an ICMP echo. Write the URL to
+  keep the HTTP ping.
+
+  ## Checked
+
+  - `cargo test` and `cargo clippy --all-targets -D warnings` pass on
+  macOS. `cargo clippy` also passes cross-compiled for
+  `x86_64-pc-windows-gnu`.
+  - Real pings from macOS to `1.1.1.1`, `example.com`, `localhost` and
+  `::1`. An unreachable address reports its error.
+  - Linux has not been run by hand; this PR's CI is the first run there.
+
+
 ## [0.61.1](https://github.com/omarmhaimdat/pepe/compare/v0.61.0...v0.61.1) - 2026-12-01
 
 ### Fixed

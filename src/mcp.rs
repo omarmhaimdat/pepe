@@ -619,9 +619,9 @@ pub fn tools() -> Vec<Value> {
         }),
         json!({
             "name": "ping",
-            "description": "Ping URLs over HTTP: a request every interval to each target, each split into DNS, connect, TLS, first byte and download, with loss, jitter, percentiles, the TLS session, the certificate's expiry, and findings that say what to look at. Five pings by default.",
+            "description": "Ping hosts with ICMP, as ping does, or URLs over HTTP: a request every interval to each URL, each split into DNS, connect, TLS, first byte and download, with loss, jitter, percentiles, the TLS session, the certificate's expiry, and findings that say what to look at. Five pings by default.",
             "inputSchema": schema(&["targets"], &|p| {
-                p.insert("targets".into(), strings("URLs or hosts; several are reported apart"));
+                p.insert("targets".into(), strings("URLs (HTTP, with the phases), or hosts alone (an ICMP echo); several are reported apart"));
                 p.insert("count".into(), integer("Pings per target (5)"));
                 p.insert("duration".into(), string("Ping for this long instead: '30s'"));
                 p.insert("every".into(), string("Time between pings: '1s', '200ms'"));
@@ -715,7 +715,7 @@ pub fn tools() -> Vec<Value> {
         let name = tool["name"].as_str().unwrap_or("").to_string();
         let title = match name.as_str() {
             "run" => "Load-test a URL",
-            "ping" => "Ping URLs over HTTP",
+            "ping" => "Ping hosts or URLs",
             "ramp" => "Find a URL's capacity",
             "api" => "Load-test an OpenAPI spec",
             "flow" => "Run a request flow",
