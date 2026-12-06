@@ -6,6 +6,64 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.64.0](https://github.com/omarmhaimdat/pepe/compare/v0.63.0...v0.64.0) - 2026-12-06
+
+### Added
+
+- *(export)* JUnit XML for CI, and every request as CSV ([#265](https://github.com/omarmhaimdat/pepe/pull/265))
+
+  ## What
+
+  **JUnit XML**, so CI systems show pepe's limits as test results.
+  - Where you get it: `--export report.xml`, `pepe export R.json --to
+  xml`, `.xml` in `--to all`, F4, and `GET /api/runs/ID/report?format=xml`
+  on `pepe serve`.
+  - **Run:** an `answered` test, and one test per `--fail-if`, failing
+  with the measured value when crossed.
+  - **Ping:** `<target> answered`, and one test per `--slo` key.
+  - **Ramp:** `until <condition>`, passing, with the concurrency it
+  stopped at.
+  - **`pepe logs`:** `read`, and one test per `--fail-if`. `pepe logs
+  --export x.xml|x.json` now works too.
+  - Written by hand with no new dependency. The output is the same, byte
+  for byte, for the same report.
+
+  **`--requests-csv FILE`:** one line per request, with `time`, `at_s`,
+  `endpoint`, `status`, `ok`, `latency_ms`, `ttfb_ms`, `download_ms`,
+  `dns_ms`, `waited_ms`, `bytes`, `error`.
+  - Works in run, ramp, api, flow and replay. It is also `requests-csv` in
+  `pepe.toml` and in saved tests.
+  - `pepe ping` refuses it and points to its own `--csv`.
+  - Lines are streamed through a 64 KB buffer as results arrive. The file
+  is complete even when the run then exits 4.
+  - It's a flag rather than a `.csv` export because `.csv` already means a
+  row a second, and exports are made from the report, which never holds
+  every request.
+
+  ## Hot path
+
+  - **Flag off:** one relaxed atomic read per request, and the record sent
+  is the same as before.
+  - **Flag on:** each result is boxed with its start time.
+  - A release build against a local server at `-c 32` showed no difference
+  from master. The machine was busy, so the absolute numbers are noisy.
+
+  ## Checked
+
+  - `cargo test`, clippy and fmt pass. New tests cover format parsing,
+  run, ping, ramp and logs suites, CSV quoting, and a real load written to
+  a file.
+  - Run by hand: a ping with `--slo total=5` gave one passing and one
+  failing test case. A 50-request run with `--requests-csv` wrote 50
+  lines.
+
+  ## Not here
+
+  A run's JSON report doesn't keep `--fail-if` results. So `pepe export
+  run.json --to xml` has only the `answered` test; the full suite comes
+  from `--export` during the run.
+
+
 ## [0.63.0](https://github.com/omarmhaimdat/pepe/compare/v0.62.0...v0.63.0) - 2026-12-06
 
 ### Added
