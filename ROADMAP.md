@@ -261,9 +261,9 @@ in [bench/README.md](bench/README.md)).
 Real staging and production targets, beyond plain HTTP/1.1 over public
 TLS.
 
-- [ ] **HTTP/2 on the load path** (L). `--http2` with configurable max
-      concurrent streams per connection, to test H2 multiplexing and
-      modern gateways/CDNs (`pepe ping` already speaks HTTP/2).
+- [x] **HTTP/2 on the load path** (L): `--http2` with configurable
+      `--http2-max-streams` per connection, multiplexing streams over
+      ALPN TLS and prior-knowledge `h2c` — next release
 - [ ] **Enterprise TLS** (S). `--cacert` for internal root CAs without
       disabling verification, and `--cert` / `--key` for mTLS against
       service meshes and zero-trust APIs.

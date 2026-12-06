@@ -32,6 +32,7 @@ _pepe() {
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
 '--proxy=[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
+'--http2-max-streams=[Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies \`--http2\`)]:N:_default' \
 '--trace-header=[Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server'\''s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for]:NAME:_default' \
 '--vars=[Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them\: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row'\''s values]:FILE:_files' \
 '*--webhook=[Send the run'\''s verdict to this URL when it ends\: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. \${NAME} is taken from the environment. A \[\[webhook\]\] table in pepe.toml says more]:URL:_default' \
@@ -64,6 +65,7 @@ _pepe() {
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--http2[Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to \`--http2-max-streams\` requests per connection]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -115,6 +117,7 @@ fail\:"A failure"))' \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
 '--proxy=[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
+'--http2-max-streams=[Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies \`--http2\`)]:N:_default' \
 '--trace-header=[Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server'\''s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for]:NAME:_default' \
 '--vars=[Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them\: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row'\''s values]:FILE:_files' \
 '*--webhook=[Send the run'\''s verdict to this URL when it ends\: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. \${NAME} is taken from the environment. A \[\[webhook\]\] table in pepe.toml says more]:URL:_default' \
@@ -160,6 +163,7 @@ fail\:"A failure"))' \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--http2[Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to \`--http2-max-streams\` requests per connection]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -193,6 +197,7 @@ _arguments "${_arguments_options[@]}" : \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
 '--proxy=[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
+'--http2-max-streams=[Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies \`--http2\`)]:N:_default' \
 '--trace-header=[Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server'\''s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for]:NAME:_default' \
 '--vars=[Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them\: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row'\''s values]:FILE:_files' \
 '*--webhook=[Send the run'\''s verdict to this URL when it ends\: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. \${NAME} is taken from the environment. A \[\[webhook\]\] table in pepe.toml says more]:URL:_default' \
@@ -223,6 +228,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--http2[Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to \`--http2-max-streams\` requests per connection]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -252,6 +258,7 @@ _arguments "${_arguments_options[@]}" : \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
 '--proxy=[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
+'--http2-max-streams=[Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies \`--http2\`)]:N:_default' \
 '--trace-header=[Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server'\''s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for]:NAME:_default' \
 '--vars=[Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them\: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row'\''s values]:FILE:_files' \
 '*--webhook=[Send the run'\''s verdict to this URL when it ends\: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. \${NAME} is taken from the environment. A \[\[webhook\]\] table in pepe.toml says more]:URL:_default' \
@@ -283,6 +290,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--http2[Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to \`--http2-max-streams\` requests per connection]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -312,6 +320,7 @@ _arguments "${_arguments_options[@]}" : \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
 '--proxy=[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
+'--http2-max-streams=[Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies \`--http2\`)]:N:_default' \
 '--trace-header=[Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server'\''s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for]:NAME:_default' \
 '--vars=[Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them\: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row'\''s values]:FILE:_files' \
 '*--webhook=[Send the run'\''s verdict to this URL when it ends\: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. \${NAME} is taken from the environment. A \[\[webhook\]\] table in pepe.toml says more]:URL:_default' \
@@ -343,6 +352,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--http2[Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to \`--http2-max-streams\` requests per connection]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -371,6 +381,7 @@ _arguments "${_arguments_options[@]}" : \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
 '--proxy=[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
+'--http2-max-streams=[Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies \`--http2\`)]:N:_default' \
 '--trace-header=[Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server'\''s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for]:NAME:_default' \
 '--vars=[Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them\: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row'\''s values]:FILE:_files' \
 '*--webhook=[Send the run'\''s verdict to this URL when it ends\: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. \${NAME} is taken from the environment. A \[\[webhook\]\] table in pepe.toml says more]:URL:_default' \
@@ -401,6 +412,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--http2[Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to \`--http2-max-streams\` requests per connection]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -435,6 +447,7 @@ _arguments "${_arguments_options[@]}" : \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
 '--proxy=[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
+'--http2-max-streams=[Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies \`--http2\`)]:N:_default' \
 '--trace-header=[Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server'\''s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for]:NAME:_default' \
 '--vars=[Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them\: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row'\''s values]:FILE:_files' \
 '*--webhook=[Send the run'\''s verdict to this URL when it ends\: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. \${NAME} is taken from the environment. A \[\[webhook\]\] table in pepe.toml says more]:URL:_default' \
@@ -467,6 +480,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--http2[Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to \`--http2-max-streams\` requests per connection]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -500,6 +514,7 @@ _arguments "${_arguments_options[@]}" : \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
 '--proxy=[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
+'--http2-max-streams=[Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies \`--http2\`)]:N:_default' \
 '--trace-header=[Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server'\''s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for]:NAME:_default' \
 '--vars=[Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them\: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row'\''s values]:FILE:_files' \
 '*--webhook=[Send the run'\''s verdict to this URL when it ends\: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. \${NAME} is taken from the environment. A \[\[webhook\]\] table in pepe.toml says more]:URL:_default' \
@@ -531,6 +546,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--http2[Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to \`--http2-max-streams\` requests per connection]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -559,6 +575,7 @@ _arguments "${_arguments_options[@]}" : \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
 '--proxy=[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
+'--http2-max-streams=[Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies \`--http2\`)]:N:_default' \
 '--trace-header=[Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server'\''s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for]:NAME:_default' \
 '--vars=[Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them\: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row'\''s values]:FILE:_files' \
 '*--webhook=[Send the run'\''s verdict to this URL when it ends\: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. \${NAME} is taken from the environment. A \[\[webhook\]\] table in pepe.toml says more]:URL:_default' \
@@ -589,6 +606,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--http2[Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to \`--http2-max-streams\` requests per connection]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -619,6 +637,7 @@ _arguments "${_arguments_options[@]}" : \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
 '--proxy=[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
+'--http2-max-streams=[Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies \`--http2\`)]:N:_default' \
 '--trace-header=[Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server'\''s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for]:NAME:_default' \
 '--vars=[Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them\: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row'\''s values]:FILE:_files' \
 '*--webhook=[Send the run'\''s verdict to this URL when it ends\: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. \${NAME} is taken from the environment. A \[\[webhook\]\] table in pepe.toml says more]:URL:_default' \
@@ -650,6 +669,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--http2[Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to \`--http2-max-streams\` requests per connection]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -687,6 +707,7 @@ _arguments "${_arguments_options[@]}" : \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
 '--proxy=[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
+'--http2-max-streams=[Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies \`--http2\`)]:N:_default' \
 '--trace-header=[Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server'\''s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for]:NAME:_default' \
 '--vars=[Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them\: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row'\''s values]:FILE:_files' \
 '*--webhook=[Send the run'\''s verdict to this URL when it ends\: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. \${NAME} is taken from the environment. A \[\[webhook\]\] table in pepe.toml says more]:URL:_default' \
@@ -719,6 +740,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--http2[Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to \`--http2-max-streams\` requests per connection]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -747,6 +769,7 @@ _arguments "${_arguments_options[@]}" : \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
 '--proxy=[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
+'--http2-max-streams=[Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies \`--http2\`)]:N:_default' \
 '--trace-header=[Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server'\''s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for]:NAME:_default' \
 '--vars=[Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them\: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row'\''s values]:FILE:_files' \
 '*--webhook=[Send the run'\''s verdict to this URL when it ends\: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. \${NAME} is taken from the environment. A \[\[webhook\]\] table in pepe.toml says more]:URL:_default' \
@@ -777,6 +800,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--http2[Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to \`--http2-max-streams\` requests per connection]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -805,6 +829,7 @@ _arguments "${_arguments_options[@]}" : \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
 '--proxy=[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
+'--http2-max-streams=[Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies \`--http2\`)]:N:_default' \
 '--trace-header=[Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server'\''s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for]:NAME:_default' \
 '--vars=[Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them\: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row'\''s values]:FILE:_files' \
 '*--webhook=[Send the run'\''s verdict to this URL when it ends\: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. \${NAME} is taken from the environment. A \[\[webhook\]\] table in pepe.toml says more]:URL:_default' \
@@ -835,6 +860,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--http2[Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to \`--http2-max-streams\` requests per connection]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -865,6 +891,7 @@ _arguments "${_arguments_options[@]}" : \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
 '--proxy=[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
+'--http2-max-streams=[Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies \`--http2\`)]:N:_default' \
 '--trace-header=[Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server'\''s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for]:NAME:_default' \
 '--vars=[Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them\: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row'\''s values]:FILE:_files' \
 '*--webhook=[Send the run'\''s verdict to this URL when it ends\: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. \${NAME} is taken from the environment. A \[\[webhook\]\] table in pepe.toml says more]:URL:_default' \
@@ -895,6 +922,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--http2[Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to \`--http2-max-streams\` requests per connection]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -925,6 +953,7 @@ _arguments "${_arguments_options[@]}" : \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
 '--proxy=[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
+'--http2-max-streams=[Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies \`--http2\`)]:N:_default' \
 '--trace-header=[Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server'\''s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for]:NAME:_default' \
 '--vars=[Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them\: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row'\''s values]:FILE:_files' \
 '*--webhook=[Send the run'\''s verdict to this URL when it ends\: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. \${NAME} is taken from the environment. A \[\[webhook\]\] table in pepe.toml says more]:URL:_default' \
@@ -955,6 +984,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--http2[Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to \`--http2-max-streams\` requests per connection]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -982,6 +1012,7 @@ _arguments "${_arguments_options[@]}" : \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
 '--proxy=[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
+'--http2-max-streams=[Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies \`--http2\`)]:N:_default' \
 '--trace-header=[Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server'\''s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for]:NAME:_default' \
 '--vars=[Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them\: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row'\''s values]:FILE:_files' \
 '*--webhook=[Send the run'\''s verdict to this URL when it ends\: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. \${NAME} is taken from the environment. A \[\[webhook\]\] table in pepe.toml says more]:URL:_default' \
@@ -1014,6 +1045,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--http2[Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to \`--http2-max-streams\` requests per connection]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -1041,6 +1073,7 @@ _arguments "${_arguments_options[@]}" : \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
 '--proxy=[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
+'--http2-max-streams=[Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies \`--http2\`)]:N:_default' \
 '--trace-header=[Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server'\''s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for]:NAME:_default' \
 '--vars=[Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them\: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row'\''s values]:FILE:_files' \
 '*--webhook=[Send the run'\''s verdict to this URL when it ends\: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. \${NAME} is taken from the environment. A \[\[webhook\]\] table in pepe.toml says more]:URL:_default' \
@@ -1073,6 +1106,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--http2[Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to \`--http2-max-streams\` requests per connection]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '-i[Open the setup screen to review or change the settings before starting (it opens by itself when no URL is given)]' \
@@ -1100,6 +1134,7 @@ _arguments "${_arguments_options[@]}" : \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
 '--proxy=[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
+'--http2-max-streams=[Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies \`--http2\`)]:N:_default' \
 '--trace-header=[Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server'\''s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for]:NAME:_default' \
 '--vars=[Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them\: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row'\''s values]:FILE:_files' \
 '*--webhook=[Send the run'\''s verdict to this URL when it ends\: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. \${NAME} is taken from the environment. A \[\[webhook\]\] table in pepe.toml says more]:URL:_default' \
@@ -1130,6 +1165,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--http2[Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to \`--http2-max-streams\` requests per connection]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -1167,6 +1203,7 @@ _arguments "${_arguments_options[@]}" : \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
 '--proxy=[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
+'--http2-max-streams=[Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies \`--http2\`)]:N:_default' \
 '--trace-header=[Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server'\''s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for]:NAME:_default' \
 '--vars=[Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them\: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row'\''s values]:FILE:_files' \
 '*--webhook=[Send the run'\''s verdict to this URL when it ends\: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. \${NAME} is taken from the environment. A \[\[webhook\]\] table in pepe.toml says more]:URL:_default' \
@@ -1197,6 +1234,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--http2[Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to \`--http2-max-streams\` requests per connection]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -1224,6 +1262,7 @@ _arguments "${_arguments_options[@]}" : \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
 '--proxy=[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
+'--http2-max-streams=[Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies \`--http2\`)]:N:_default' \
 '--trace-header=[Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server'\''s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for]:NAME:_default' \
 '--vars=[Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them\: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row'\''s values]:FILE:_files' \
 '*--webhook=[Send the run'\''s verdict to this URL when it ends\: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. \${NAME} is taken from the environment. A \[\[webhook\]\] table in pepe.toml says more]:URL:_default' \
@@ -1254,6 +1293,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--http2[Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to \`--http2-max-streams\` requests per connection]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -1281,6 +1321,7 @@ _arguments "${_arguments_options[@]}" : \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
 '--proxy=[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
+'--http2-max-streams=[Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies \`--http2\`)]:N:_default' \
 '--trace-header=[Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server'\''s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for]:NAME:_default' \
 '--vars=[Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them\: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row'\''s values]:FILE:_files' \
 '*--webhook=[Send the run'\''s verdict to this URL when it ends\: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. \${NAME} is taken from the environment. A \[\[webhook\]\] table in pepe.toml says more]:URL:_default' \
@@ -1311,6 +1352,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--http2[Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to \`--http2-max-streams\` requests per connection]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -1339,6 +1381,7 @@ _arguments "${_arguments_options[@]}" : \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
 '--proxy=[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
+'--http2-max-streams=[Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies \`--http2\`)]:N:_default' \
 '--trace-header=[Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server'\''s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for]:NAME:_default' \
 '--vars=[Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them\: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row'\''s values]:FILE:_files' \
 '*--webhook=[Send the run'\''s verdict to this URL when it ends\: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. \${NAME} is taken from the environment. A \[\[webhook\]\] table in pepe.toml says more]:URL:_default' \
@@ -1369,6 +1412,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--http2[Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to \`--http2-max-streams\` requests per connection]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -1396,6 +1440,7 @@ _arguments "${_arguments_options[@]}" : \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
 '--proxy=[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
+'--http2-max-streams=[Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies \`--http2\`)]:N:_default' \
 '--trace-header=[Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server'\''s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for]:NAME:_default' \
 '--vars=[Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them\: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row'\''s values]:FILE:_files' \
 '*--webhook=[Send the run'\''s verdict to this URL when it ends\: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. \${NAME} is taken from the environment. A \[\[webhook\]\] table in pepe.toml says more]:URL:_default' \
@@ -1426,6 +1471,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--http2[Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to \`--http2-max-streams\` requests per connection]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -1454,6 +1500,7 @@ _arguments "${_arguments_options[@]}" : \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
 '--proxy=[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
+'--http2-max-streams=[Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies \`--http2\`)]:N:_default' \
 '--trace-header=[Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server'\''s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for]:NAME:_default' \
 '--vars=[Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them\: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row'\''s values]:FILE:_files' \
 '*--webhook=[Send the run'\''s verdict to this URL when it ends\: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. \${NAME} is taken from the environment. A \[\[webhook\]\] table in pepe.toml says more]:URL:_default' \
@@ -1484,6 +1531,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--http2[Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to \`--http2-max-streams\` requests per connection]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -1511,6 +1559,7 @@ _arguments "${_arguments_options[@]}" : \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
 '--proxy=[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
+'--http2-max-streams=[Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies \`--http2\`)]:N:_default' \
 '--trace-header=[Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server'\''s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for]:NAME:_default' \
 '--vars=[Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them\: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row'\''s values]:FILE:_files' \
 '*--webhook=[Send the run'\''s verdict to this URL when it ends\: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. \${NAME} is taken from the environment. A \[\[webhook\]\] table in pepe.toml says more]:URL:_default' \
@@ -1541,6 +1590,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--http2[Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to \`--http2-max-streams\` requests per connection]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -1623,6 +1673,7 @@ _arguments "${_arguments_options[@]}" : \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
 '--proxy=[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
+'--http2-max-streams=[Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies \`--http2\`)]:N:_default' \
 '--trace-header=[Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server'\''s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for]:NAME:_default' \
 '--vars=[Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them\: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row'\''s values]:FILE:_files' \
 '*--webhook=[Send the run'\''s verdict to this URL when it ends\: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. \${NAME} is taken from the environment. A \[\[webhook\]\] table in pepe.toml says more]:URL:_default' \
@@ -1654,6 +1705,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--http2[Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to \`--http2-max-streams\` requests per connection]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \

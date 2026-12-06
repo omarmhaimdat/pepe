@@ -1,6 +1,6 @@
 # Print an optspec for argparse to handle cmd's options that are independent of any subcommand.
 function __fish_pepe_global_optspecs
-    string join \n h/help n/number= z/duration= curl m/method= H/headers= t/timeout= warmup= threads= rate= d/body= p/proxy= k/insecure disable-compression disable-keepalive disable-redirects json trace-header= vars= webhook= webhook-on= slack= export= snapshot= events= requests-csv= histogram allow-host= max-requests= max-rate= max-concurrency= dry-run fail-if= metrics= otlp= i/setup config= write-config= load= keep= record c/concurrency= u/user-agent= V/version
+    string join \n h/help n/number= z/duration= curl m/method= H/headers= t/timeout= warmup= threads= rate= d/body= p/proxy= k/insecure disable-compression disable-keepalive disable-redirects http2 http2-max-streams= json trace-header= vars= webhook= webhook-on= slack= export= snapshot= events= requests-csv= histogram allow-host= max-requests= max-rate= max-concurrency= dry-run fail-if= metrics= otlp= i/setup config= write-config= load= keep= record c/concurrency= u/user-agent= V/version
 end
 
 function __fish_pepe_needs_command
@@ -34,6 +34,7 @@ complete -c pepe -n "__fish_pepe_needs_command" -l threads -d 'Threads sending r
 complete -c pepe -n "__fish_pepe_needs_command" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
 complete -c pepe -n "__fish_pepe_needs_command" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_needs_command" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
+complete -c pepe -n "__fish_pepe_needs_command" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
 complete -c pepe -n "__fish_pepe_needs_command" -l trace-header -d 'Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server\'s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for' -r
 complete -c pepe -n "__fish_pepe_needs_command" -l vars -d 'Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row\'s values' -r -F
 complete -c pepe -n "__fish_pepe_needs_command" -l webhook -d 'Send the run\'s verdict to this URL when it ends: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. ${NAME} is taken from the environment. A [[webhook]] table in pepe.toml says more' -r
@@ -62,6 +63,7 @@ complete -c pepe -n "__fish_pepe_needs_command" -s k -l insecure -d 'Accept inva
 complete -c pepe -n "__fish_pepe_needs_command" -l disable-compression -d 'Disable HTTP compression, e.g. gzip'
 complete -c pepe -n "__fish_pepe_needs_command" -l disable-keepalive -d 'Disable HTTP keepalive, e.g. Connection: close'
 complete -c pepe -n "__fish_pepe_needs_command" -l disable-redirects -d 'Prevent http redirects'
+complete -c pepe -n "__fish_pepe_needs_command" -l http2 -d 'Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection'
 complete -c pepe -n "__fish_pepe_needs_command" -l json -d 'Output results in JSON format'
 complete -c pepe -n "__fish_pepe_needs_command" -l histogram -d 'The report keeps the latency\'s histogram whole (`summary.latency.histogram_us`), for a server to add workers\' reports up exactly'
 complete -c pepe -n "__fish_pepe_needs_command" -l dry-run -d 'Say what would be sent, to where and how much, and send nothing; as JSON with --json'
@@ -110,6 +112,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand ping" -l threads -d 'Threads s
 complete -c pepe -n "__fish_pepe_using_subcommand ping" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
 complete -c pepe -n "__fish_pepe_using_subcommand ping" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand ping" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
+complete -c pepe -n "__fish_pepe_using_subcommand ping" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
 complete -c pepe -n "__fish_pepe_using_subcommand ping" -l trace-header -d 'Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server\'s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for' -r
 complete -c pepe -n "__fish_pepe_using_subcommand ping" -l vars -d 'Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row\'s values' -r -F
 complete -c pepe -n "__fish_pepe_using_subcommand ping" -l webhook -d 'Send the run\'s verdict to this URL when it ends: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. ${NAME} is taken from the environment. A [[webhook]] table in pepe.toml says more' -r
@@ -150,6 +153,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand ping" -s k -l insecure -d 'Acc
 complete -c pepe -n "__fish_pepe_using_subcommand ping" -l disable-compression -d 'Disable HTTP compression, e.g. gzip'
 complete -c pepe -n "__fish_pepe_using_subcommand ping" -l disable-keepalive -d 'Disable HTTP keepalive, e.g. Connection: close'
 complete -c pepe -n "__fish_pepe_using_subcommand ping" -l disable-redirects -d 'Prevent http redirects'
+complete -c pepe -n "__fish_pepe_using_subcommand ping" -l http2 -d 'Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection'
 complete -c pepe -n "__fish_pepe_using_subcommand ping" -l json -d 'Output results in JSON format'
 complete -c pepe -n "__fish_pepe_using_subcommand ping" -l histogram -d 'The report keeps the latency\'s histogram whole (`summary.latency.histogram_us`), for a server to add workers\' reports up exactly'
 complete -c pepe -n "__fish_pepe_using_subcommand ping" -l dry-run -d 'Say what would be sent, to where and how much, and send nothing; as JSON with --json'
@@ -170,6 +174,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand ramp" -l threads -d 'Threads s
 complete -c pepe -n "__fish_pepe_using_subcommand ramp" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
 complete -c pepe -n "__fish_pepe_using_subcommand ramp" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand ramp" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
+complete -c pepe -n "__fish_pepe_using_subcommand ramp" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
 complete -c pepe -n "__fish_pepe_using_subcommand ramp" -l trace-header -d 'Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server\'s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for' -r
 complete -c pepe -n "__fish_pepe_using_subcommand ramp" -l vars -d 'Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row\'s values' -r -F
 complete -c pepe -n "__fish_pepe_using_subcommand ramp" -l webhook -d 'Send the run\'s verdict to this URL when it ends: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. ${NAME} is taken from the environment. A [[webhook]] table in pepe.toml says more' -r
@@ -196,6 +201,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand ramp" -s k -l insecure -d 'Acc
 complete -c pepe -n "__fish_pepe_using_subcommand ramp" -l disable-compression -d 'Disable HTTP compression, e.g. gzip'
 complete -c pepe -n "__fish_pepe_using_subcommand ramp" -l disable-keepalive -d 'Disable HTTP keepalive, e.g. Connection: close'
 complete -c pepe -n "__fish_pepe_using_subcommand ramp" -l disable-redirects -d 'Prevent http redirects'
+complete -c pepe -n "__fish_pepe_using_subcommand ramp" -l http2 -d 'Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection'
 complete -c pepe -n "__fish_pepe_using_subcommand ramp" -l json -d 'Output results in JSON format'
 complete -c pepe -n "__fish_pepe_using_subcommand ramp" -l histogram -d 'The report keeps the latency\'s histogram whole (`summary.latency.histogram_us`), for a server to add workers\' reports up exactly'
 complete -c pepe -n "__fish_pepe_using_subcommand ramp" -l dry-run -d 'Say what would be sent, to where and how much, and send nothing; as JSON with --json'
@@ -212,6 +218,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand compare" -l threads -d 'Thread
 complete -c pepe -n "__fish_pepe_using_subcommand compare" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
 complete -c pepe -n "__fish_pepe_using_subcommand compare" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand compare" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
+complete -c pepe -n "__fish_pepe_using_subcommand compare" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
 complete -c pepe -n "__fish_pepe_using_subcommand compare" -l trace-header -d 'Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server\'s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for' -r
 complete -c pepe -n "__fish_pepe_using_subcommand compare" -l vars -d 'Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row\'s values' -r -F
 complete -c pepe -n "__fish_pepe_using_subcommand compare" -l webhook -d 'Send the run\'s verdict to this URL when it ends: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. ${NAME} is taken from the environment. A [[webhook]] table in pepe.toml says more' -r
@@ -239,6 +246,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand compare" -s k -l insecure -d '
 complete -c pepe -n "__fish_pepe_using_subcommand compare" -l disable-compression -d 'Disable HTTP compression, e.g. gzip'
 complete -c pepe -n "__fish_pepe_using_subcommand compare" -l disable-keepalive -d 'Disable HTTP keepalive, e.g. Connection: close'
 complete -c pepe -n "__fish_pepe_using_subcommand compare" -l disable-redirects -d 'Prevent http redirects'
+complete -c pepe -n "__fish_pepe_using_subcommand compare" -l http2 -d 'Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection'
 complete -c pepe -n "__fish_pepe_using_subcommand compare" -l json -d 'Output results in JSON format'
 complete -c pepe -n "__fish_pepe_using_subcommand compare" -l histogram -d 'The report keeps the latency\'s histogram whole (`summary.latency.histogram_us`), for a server to add workers\' reports up exactly'
 complete -c pepe -n "__fish_pepe_using_subcommand compare" -l dry-run -d 'Say what would be sent, to where and how much, and send nothing; as JSON with --json'
@@ -254,6 +262,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand rerun" -l threads -d 'Threads 
 complete -c pepe -n "__fish_pepe_using_subcommand rerun" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
 complete -c pepe -n "__fish_pepe_using_subcommand rerun" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand rerun" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
+complete -c pepe -n "__fish_pepe_using_subcommand rerun" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
 complete -c pepe -n "__fish_pepe_using_subcommand rerun" -l trace-header -d 'Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server\'s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for' -r
 complete -c pepe -n "__fish_pepe_using_subcommand rerun" -l vars -d 'Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row\'s values' -r -F
 complete -c pepe -n "__fish_pepe_using_subcommand rerun" -l webhook -d 'Send the run\'s verdict to this URL when it ends: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. ${NAME} is taken from the environment. A [[webhook]] table in pepe.toml says more' -r
@@ -281,6 +290,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand rerun" -s k -l insecure -d 'Ac
 complete -c pepe -n "__fish_pepe_using_subcommand rerun" -l disable-compression -d 'Disable HTTP compression, e.g. gzip'
 complete -c pepe -n "__fish_pepe_using_subcommand rerun" -l disable-keepalive -d 'Disable HTTP keepalive, e.g. Connection: close'
 complete -c pepe -n "__fish_pepe_using_subcommand rerun" -l disable-redirects -d 'Prevent http redirects'
+complete -c pepe -n "__fish_pepe_using_subcommand rerun" -l http2 -d 'Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection'
 complete -c pepe -n "__fish_pepe_using_subcommand rerun" -l json -d 'Output results in JSON format'
 complete -c pepe -n "__fish_pepe_using_subcommand rerun" -l histogram -d 'The report keeps the latency\'s histogram whole (`summary.latency.histogram_us`), for a server to add workers\' reports up exactly'
 complete -c pepe -n "__fish_pepe_using_subcommand rerun" -l dry-run -d 'Say what would be sent, to where and how much, and send nothing; as JSON with --json'
@@ -296,6 +306,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand history" -l threads -d 'Thread
 complete -c pepe -n "__fish_pepe_using_subcommand history" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
 complete -c pepe -n "__fish_pepe_using_subcommand history" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand history" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
+complete -c pepe -n "__fish_pepe_using_subcommand history" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
 complete -c pepe -n "__fish_pepe_using_subcommand history" -l trace-header -d 'Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server\'s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for' -r
 complete -c pepe -n "__fish_pepe_using_subcommand history" -l vars -d 'Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row\'s values' -r -F
 complete -c pepe -n "__fish_pepe_using_subcommand history" -l webhook -d 'Send the run\'s verdict to this URL when it ends: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. ${NAME} is taken from the environment. A [[webhook]] table in pepe.toml says more' -r
@@ -322,6 +333,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand history" -s k -l insecure -d '
 complete -c pepe -n "__fish_pepe_using_subcommand history" -l disable-compression -d 'Disable HTTP compression, e.g. gzip'
 complete -c pepe -n "__fish_pepe_using_subcommand history" -l disable-keepalive -d 'Disable HTTP keepalive, e.g. Connection: close'
 complete -c pepe -n "__fish_pepe_using_subcommand history" -l disable-redirects -d 'Prevent http redirects'
+complete -c pepe -n "__fish_pepe_using_subcommand history" -l http2 -d 'Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection'
 complete -c pepe -n "__fish_pepe_using_subcommand history" -l json -d 'Output results in JSON format'
 complete -c pepe -n "__fish_pepe_using_subcommand history" -l histogram -d 'The report keeps the latency\'s histogram whole (`summary.latency.histogram_us`), for a server to add workers\' reports up exactly'
 complete -c pepe -n "__fish_pepe_using_subcommand history" -l dry-run -d 'Say what would be sent, to where and how much, and send nothing; as JSON with --json'
@@ -343,6 +355,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand api" -l threads -d 'Threads se
 complete -c pepe -n "__fish_pepe_using_subcommand api" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
 complete -c pepe -n "__fish_pepe_using_subcommand api" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand api" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
+complete -c pepe -n "__fish_pepe_using_subcommand api" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
 complete -c pepe -n "__fish_pepe_using_subcommand api" -l trace-header -d 'Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server\'s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for' -r
 complete -c pepe -n "__fish_pepe_using_subcommand api" -l vars -d 'Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row\'s values' -r -F
 complete -c pepe -n "__fish_pepe_using_subcommand api" -l webhook -d 'Send the run\'s verdict to this URL when it ends: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. ${NAME} is taken from the environment. A [[webhook]] table in pepe.toml says more' -r
@@ -371,6 +384,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand api" -s k -l insecure -d 'Acce
 complete -c pepe -n "__fish_pepe_using_subcommand api" -l disable-compression -d 'Disable HTTP compression, e.g. gzip'
 complete -c pepe -n "__fish_pepe_using_subcommand api" -l disable-keepalive -d 'Disable HTTP keepalive, e.g. Connection: close'
 complete -c pepe -n "__fish_pepe_using_subcommand api" -l disable-redirects -d 'Prevent http redirects'
+complete -c pepe -n "__fish_pepe_using_subcommand api" -l http2 -d 'Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection'
 complete -c pepe -n "__fish_pepe_using_subcommand api" -l json -d 'Output results in JSON format'
 complete -c pepe -n "__fish_pepe_using_subcommand api" -l histogram -d 'The report keeps the latency\'s histogram whole (`summary.latency.histogram_us`), for a server to add workers\' reports up exactly'
 complete -c pepe -n "__fish_pepe_using_subcommand api" -l dry-run -d 'Say what would be sent, to where and how much, and send nothing; as JSON with --json'
@@ -391,6 +405,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand init" -l threads -d 'Threads s
 complete -c pepe -n "__fish_pepe_using_subcommand init" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
 complete -c pepe -n "__fish_pepe_using_subcommand init" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand init" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
+complete -c pepe -n "__fish_pepe_using_subcommand init" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
 complete -c pepe -n "__fish_pepe_using_subcommand init" -l trace-header -d 'Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server\'s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for' -r
 complete -c pepe -n "__fish_pepe_using_subcommand init" -l vars -d 'Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row\'s values' -r -F
 complete -c pepe -n "__fish_pepe_using_subcommand init" -l webhook -d 'Send the run\'s verdict to this URL when it ends: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. ${NAME} is taken from the environment. A [[webhook]] table in pepe.toml says more' -r
@@ -418,6 +433,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand init" -s k -l insecure -d 'Acc
 complete -c pepe -n "__fish_pepe_using_subcommand init" -l disable-compression -d 'Disable HTTP compression, e.g. gzip'
 complete -c pepe -n "__fish_pepe_using_subcommand init" -l disable-keepalive -d 'Disable HTTP keepalive, e.g. Connection: close'
 complete -c pepe -n "__fish_pepe_using_subcommand init" -l disable-redirects -d 'Prevent http redirects'
+complete -c pepe -n "__fish_pepe_using_subcommand init" -l http2 -d 'Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection'
 complete -c pepe -n "__fish_pepe_using_subcommand init" -l json -d 'Output results in JSON format'
 complete -c pepe -n "__fish_pepe_using_subcommand init" -l histogram -d 'The report keeps the latency\'s histogram whole (`summary.latency.histogram_us`), for a server to add workers\' reports up exactly'
 complete -c pepe -n "__fish_pepe_using_subcommand init" -l dry-run -d 'Say what would be sent, to where and how much, and send nothing; as JSON with --json'
@@ -433,6 +449,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand flow" -l threads -d 'Threads s
 complete -c pepe -n "__fish_pepe_using_subcommand flow" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
 complete -c pepe -n "__fish_pepe_using_subcommand flow" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand flow" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
+complete -c pepe -n "__fish_pepe_using_subcommand flow" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
 complete -c pepe -n "__fish_pepe_using_subcommand flow" -l trace-header -d 'Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server\'s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for' -r
 complete -c pepe -n "__fish_pepe_using_subcommand flow" -l vars -d 'Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row\'s values' -r -F
 complete -c pepe -n "__fish_pepe_using_subcommand flow" -l webhook -d 'Send the run\'s verdict to this URL when it ends: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. ${NAME} is taken from the environment. A [[webhook]] table in pepe.toml says more' -r
@@ -459,6 +476,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand flow" -s k -l insecure -d 'Acc
 complete -c pepe -n "__fish_pepe_using_subcommand flow" -l disable-compression -d 'Disable HTTP compression, e.g. gzip'
 complete -c pepe -n "__fish_pepe_using_subcommand flow" -l disable-keepalive -d 'Disable HTTP keepalive, e.g. Connection: close'
 complete -c pepe -n "__fish_pepe_using_subcommand flow" -l disable-redirects -d 'Prevent http redirects'
+complete -c pepe -n "__fish_pepe_using_subcommand flow" -l http2 -d 'Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection'
 complete -c pepe -n "__fish_pepe_using_subcommand flow" -l json -d 'Output results in JSON format'
 complete -c pepe -n "__fish_pepe_using_subcommand flow" -l histogram -d 'The report keeps the latency\'s histogram whole (`summary.latency.histogram_us`), for a server to add workers\' reports up exactly'
 complete -c pepe -n "__fish_pepe_using_subcommand flow" -l dry-run -d 'Say what would be sent, to where and how much, and send nothing; as JSON with --json'
@@ -476,6 +494,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand replay" -l threads -d 'Threads
 complete -c pepe -n "__fish_pepe_using_subcommand replay" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
 complete -c pepe -n "__fish_pepe_using_subcommand replay" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand replay" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
+complete -c pepe -n "__fish_pepe_using_subcommand replay" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
 complete -c pepe -n "__fish_pepe_using_subcommand replay" -l trace-header -d 'Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server\'s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for' -r
 complete -c pepe -n "__fish_pepe_using_subcommand replay" -l vars -d 'Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row\'s values' -r -F
 complete -c pepe -n "__fish_pepe_using_subcommand replay" -l webhook -d 'Send the run\'s verdict to this URL when it ends: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. ${NAME} is taken from the environment. A [[webhook]] table in pepe.toml says more' -r
@@ -503,6 +522,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand replay" -s k -l insecure -d 'A
 complete -c pepe -n "__fish_pepe_using_subcommand replay" -l disable-compression -d 'Disable HTTP compression, e.g. gzip'
 complete -c pepe -n "__fish_pepe_using_subcommand replay" -l disable-keepalive -d 'Disable HTTP keepalive, e.g. Connection: close'
 complete -c pepe -n "__fish_pepe_using_subcommand replay" -l disable-redirects -d 'Prevent http redirects'
+complete -c pepe -n "__fish_pepe_using_subcommand replay" -l http2 -d 'Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection'
 complete -c pepe -n "__fish_pepe_using_subcommand replay" -l json -d 'Output results in JSON format'
 complete -c pepe -n "__fish_pepe_using_subcommand replay" -l histogram -d 'The report keeps the latency\'s histogram whole (`summary.latency.histogram_us`), for a server to add workers\' reports up exactly'
 complete -c pepe -n "__fish_pepe_using_subcommand replay" -l dry-run -d 'Say what would be sent, to where and how much, and send nothing; as JSON with --json'
@@ -527,6 +547,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand logs" -l threads -d 'Threads s
 complete -c pepe -n "__fish_pepe_using_subcommand logs" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
 complete -c pepe -n "__fish_pepe_using_subcommand logs" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand logs" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
+complete -c pepe -n "__fish_pepe_using_subcommand logs" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
 complete -c pepe -n "__fish_pepe_using_subcommand logs" -l trace-header -d 'Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server\'s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for' -r
 complete -c pepe -n "__fish_pepe_using_subcommand logs" -l vars -d 'Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row\'s values' -r -F
 complete -c pepe -n "__fish_pepe_using_subcommand logs" -l webhook -d 'Send the run\'s verdict to this URL when it ends: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. ${NAME} is taken from the environment. A [[webhook]] table in pepe.toml says more' -r
@@ -555,6 +576,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand logs" -s k -l insecure -d 'Acc
 complete -c pepe -n "__fish_pepe_using_subcommand logs" -l disable-compression -d 'Disable HTTP compression, e.g. gzip'
 complete -c pepe -n "__fish_pepe_using_subcommand logs" -l disable-keepalive -d 'Disable HTTP keepalive, e.g. Connection: close'
 complete -c pepe -n "__fish_pepe_using_subcommand logs" -l disable-redirects -d 'Prevent http redirects'
+complete -c pepe -n "__fish_pepe_using_subcommand logs" -l http2 -d 'Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection'
 complete -c pepe -n "__fish_pepe_using_subcommand logs" -l json -d 'Output results in JSON format'
 complete -c pepe -n "__fish_pepe_using_subcommand logs" -l histogram -d 'The report keeps the latency\'s histogram whole (`summary.latency.histogram_us`), for a server to add workers\' reports up exactly'
 complete -c pepe -n "__fish_pepe_using_subcommand logs" -l dry-run -d 'Say what would be sent, to where and how much, and send nothing; as JSON with --json'
@@ -570,6 +592,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand schema" -l threads -d 'Threads
 complete -c pepe -n "__fish_pepe_using_subcommand schema" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
 complete -c pepe -n "__fish_pepe_using_subcommand schema" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand schema" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
+complete -c pepe -n "__fish_pepe_using_subcommand schema" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
 complete -c pepe -n "__fish_pepe_using_subcommand schema" -l trace-header -d 'Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server\'s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for' -r
 complete -c pepe -n "__fish_pepe_using_subcommand schema" -l vars -d 'Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row\'s values' -r -F
 complete -c pepe -n "__fish_pepe_using_subcommand schema" -l webhook -d 'Send the run\'s verdict to this URL when it ends: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. ${NAME} is taken from the environment. A [[webhook]] table in pepe.toml says more' -r
@@ -596,6 +619,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand schema" -s k -l insecure -d 'A
 complete -c pepe -n "__fish_pepe_using_subcommand schema" -l disable-compression -d 'Disable HTTP compression, e.g. gzip'
 complete -c pepe -n "__fish_pepe_using_subcommand schema" -l disable-keepalive -d 'Disable HTTP keepalive, e.g. Connection: close'
 complete -c pepe -n "__fish_pepe_using_subcommand schema" -l disable-redirects -d 'Prevent http redirects'
+complete -c pepe -n "__fish_pepe_using_subcommand schema" -l http2 -d 'Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection'
 complete -c pepe -n "__fish_pepe_using_subcommand schema" -l json -d 'Output results in JSON format'
 complete -c pepe -n "__fish_pepe_using_subcommand schema" -l histogram -d 'The report keeps the latency\'s histogram whole (`summary.latency.histogram_us`), for a server to add workers\' reports up exactly'
 complete -c pepe -n "__fish_pepe_using_subcommand schema" -l dry-run -d 'Say what would be sent, to where and how much, and send nothing; as JSON with --json'
@@ -611,6 +635,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand mcp" -l threads -d 'Threads se
 complete -c pepe -n "__fish_pepe_using_subcommand mcp" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
 complete -c pepe -n "__fish_pepe_using_subcommand mcp" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand mcp" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
+complete -c pepe -n "__fish_pepe_using_subcommand mcp" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
 complete -c pepe -n "__fish_pepe_using_subcommand mcp" -l trace-header -d 'Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server\'s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for' -r
 complete -c pepe -n "__fish_pepe_using_subcommand mcp" -l vars -d 'Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row\'s values' -r -F
 complete -c pepe -n "__fish_pepe_using_subcommand mcp" -l webhook -d 'Send the run\'s verdict to this URL when it ends: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. ${NAME} is taken from the environment. A [[webhook]] table in pepe.toml says more' -r
@@ -637,6 +662,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand mcp" -s k -l insecure -d 'Acce
 complete -c pepe -n "__fish_pepe_using_subcommand mcp" -l disable-compression -d 'Disable HTTP compression, e.g. gzip'
 complete -c pepe -n "__fish_pepe_using_subcommand mcp" -l disable-keepalive -d 'Disable HTTP keepalive, e.g. Connection: close'
 complete -c pepe -n "__fish_pepe_using_subcommand mcp" -l disable-redirects -d 'Prevent http redirects'
+complete -c pepe -n "__fish_pepe_using_subcommand mcp" -l http2 -d 'Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection'
 complete -c pepe -n "__fish_pepe_using_subcommand mcp" -l json -d 'Output results in JSON format'
 complete -c pepe -n "__fish_pepe_using_subcommand mcp" -l histogram -d 'The report keeps the latency\'s histogram whole (`summary.latency.histogram_us`), for a server to add workers\' reports up exactly'
 complete -c pepe -n "__fish_pepe_using_subcommand mcp" -l dry-run -d 'Say what would be sent, to where and how much, and send nothing; as JSON with --json'
@@ -655,6 +681,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand serve" -l threads -d 'Threads 
 complete -c pepe -n "__fish_pepe_using_subcommand serve" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
 complete -c pepe -n "__fish_pepe_using_subcommand serve" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand serve" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
+complete -c pepe -n "__fish_pepe_using_subcommand serve" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
 complete -c pepe -n "__fish_pepe_using_subcommand serve" -l trace-header -d 'Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server\'s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for' -r
 complete -c pepe -n "__fish_pepe_using_subcommand serve" -l vars -d 'Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row\'s values' -r -F
 complete -c pepe -n "__fish_pepe_using_subcommand serve" -l webhook -d 'Send the run\'s verdict to this URL when it ends: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. ${NAME} is taken from the environment. A [[webhook]] table in pepe.toml says more' -r
@@ -681,6 +708,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand serve" -s k -l insecure -d 'Ac
 complete -c pepe -n "__fish_pepe_using_subcommand serve" -l disable-compression -d 'Disable HTTP compression, e.g. gzip'
 complete -c pepe -n "__fish_pepe_using_subcommand serve" -l disable-keepalive -d 'Disable HTTP keepalive, e.g. Connection: close'
 complete -c pepe -n "__fish_pepe_using_subcommand serve" -l disable-redirects -d 'Prevent http redirects'
+complete -c pepe -n "__fish_pepe_using_subcommand serve" -l http2 -d 'Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection'
 complete -c pepe -n "__fish_pepe_using_subcommand serve" -l json -d 'Output results in JSON format'
 complete -c pepe -n "__fish_pepe_using_subcommand serve" -l histogram -d 'The report keeps the latency\'s histogram whole (`summary.latency.histogram_us`), for a server to add workers\' reports up exactly'
 complete -c pepe -n "__fish_pepe_using_subcommand serve" -l dry-run -d 'Say what would be sent, to where and how much, and send nothing; as JSON with --json'
@@ -699,6 +727,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand worker" -l threads -d 'Threads
 complete -c pepe -n "__fish_pepe_using_subcommand worker" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
 complete -c pepe -n "__fish_pepe_using_subcommand worker" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand worker" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
+complete -c pepe -n "__fish_pepe_using_subcommand worker" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
 complete -c pepe -n "__fish_pepe_using_subcommand worker" -l trace-header -d 'Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server\'s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for' -r
 complete -c pepe -n "__fish_pepe_using_subcommand worker" -l vars -d 'Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row\'s values' -r -F
 complete -c pepe -n "__fish_pepe_using_subcommand worker" -l webhook -d 'Send the run\'s verdict to this URL when it ends: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. ${NAME} is taken from the environment. A [[webhook]] table in pepe.toml says more' -r
@@ -725,6 +754,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand worker" -s k -l insecure -d 'A
 complete -c pepe -n "__fish_pepe_using_subcommand worker" -l disable-compression -d 'Disable HTTP compression, e.g. gzip'
 complete -c pepe -n "__fish_pepe_using_subcommand worker" -l disable-keepalive -d 'Disable HTTP keepalive, e.g. Connection: close'
 complete -c pepe -n "__fish_pepe_using_subcommand worker" -l disable-redirects -d 'Prevent http redirects'
+complete -c pepe -n "__fish_pepe_using_subcommand worker" -l http2 -d 'Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection'
 complete -c pepe -n "__fish_pepe_using_subcommand worker" -l json -d 'Output results in JSON format'
 complete -c pepe -n "__fish_pepe_using_subcommand worker" -l histogram -d 'The report keeps the latency\'s histogram whole (`summary.latency.histogram_us`), for a server to add workers\' reports up exactly'
 complete -c pepe -n "__fish_pepe_using_subcommand worker" -l dry-run -d 'Say what would be sent, to where and how much, and send nothing; as JSON with --json'
@@ -740,6 +770,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand self-update" -l threads -d 'Th
 complete -c pepe -n "__fish_pepe_using_subcommand self-update" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
 complete -c pepe -n "__fish_pepe_using_subcommand self-update" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand self-update" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
+complete -c pepe -n "__fish_pepe_using_subcommand self-update" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
 complete -c pepe -n "__fish_pepe_using_subcommand self-update" -l trace-header -d 'Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server\'s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for' -r
 complete -c pepe -n "__fish_pepe_using_subcommand self-update" -l vars -d 'Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row\'s values' -r -F
 complete -c pepe -n "__fish_pepe_using_subcommand self-update" -l webhook -d 'Send the run\'s verdict to this URL when it ends: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. ${NAME} is taken from the environment. A [[webhook]] table in pepe.toml says more' -r
@@ -768,6 +799,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand self-update" -s k -l insecure 
 complete -c pepe -n "__fish_pepe_using_subcommand self-update" -l disable-compression -d 'Disable HTTP compression, e.g. gzip'
 complete -c pepe -n "__fish_pepe_using_subcommand self-update" -l disable-keepalive -d 'Disable HTTP keepalive, e.g. Connection: close'
 complete -c pepe -n "__fish_pepe_using_subcommand self-update" -l disable-redirects -d 'Prevent http redirects'
+complete -c pepe -n "__fish_pepe_using_subcommand self-update" -l http2 -d 'Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection'
 complete -c pepe -n "__fish_pepe_using_subcommand self-update" -l json -d 'Output results in JSON format'
 complete -c pepe -n "__fish_pepe_using_subcommand self-update" -l histogram -d 'The report keeps the latency\'s histogram whole (`summary.latency.histogram_us`), for a server to add workers\' reports up exactly'
 complete -c pepe -n "__fish_pepe_using_subcommand self-update" -l dry-run -d 'Say what would be sent, to where and how much, and send nothing; as JSON with --json'
@@ -783,6 +815,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand completions" -l threads -d 'Th
 complete -c pepe -n "__fish_pepe_using_subcommand completions" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
 complete -c pepe -n "__fish_pepe_using_subcommand completions" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand completions" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
+complete -c pepe -n "__fish_pepe_using_subcommand completions" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
 complete -c pepe -n "__fish_pepe_using_subcommand completions" -l trace-header -d 'Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server\'s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for' -r
 complete -c pepe -n "__fish_pepe_using_subcommand completions" -l vars -d 'Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row\'s values' -r -F
 complete -c pepe -n "__fish_pepe_using_subcommand completions" -l webhook -d 'Send the run\'s verdict to this URL when it ends: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. ${NAME} is taken from the environment. A [[webhook]] table in pepe.toml says more' -r
@@ -811,6 +844,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand completions" -s k -l insecure 
 complete -c pepe -n "__fish_pepe_using_subcommand completions" -l disable-compression -d 'Disable HTTP compression, e.g. gzip'
 complete -c pepe -n "__fish_pepe_using_subcommand completions" -l disable-keepalive -d 'Disable HTTP keepalive, e.g. Connection: close'
 complete -c pepe -n "__fish_pepe_using_subcommand completions" -l disable-redirects -d 'Prevent http redirects'
+complete -c pepe -n "__fish_pepe_using_subcommand completions" -l http2 -d 'Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection'
 complete -c pepe -n "__fish_pepe_using_subcommand completions" -l json -d 'Output results in JSON format'
 complete -c pepe -n "__fish_pepe_using_subcommand completions" -l histogram -d 'The report keeps the latency\'s histogram whole (`summary.latency.histogram_us`), for a server to add workers\' reports up exactly'
 complete -c pepe -n "__fish_pepe_using_subcommand completions" -s i -l setup -d 'Open the setup screen to review or change the settings before starting (it opens by itself when no URL is given)'
@@ -825,6 +859,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand slack; and not __fish_seen_sub
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and not __fish_seen_subcommand_from connect status test serve allow forget manifest help" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and not __fish_seen_subcommand_from connect status test serve allow forget manifest help" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and not __fish_seen_subcommand_from connect status test serve allow forget manifest help" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and not __fish_seen_subcommand_from connect status test serve allow forget manifest help" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and not __fish_seen_subcommand_from connect status test serve allow forget manifest help" -l trace-header -d 'Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server\'s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and not __fish_seen_subcommand_from connect status test serve allow forget manifest help" -l vars -d 'Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row\'s values' -r -F
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and not __fish_seen_subcommand_from connect status test serve allow forget manifest help" -l webhook -d 'Send the run\'s verdict to this URL when it ends: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. ${NAME} is taken from the environment. A [[webhook]] table in pepe.toml says more' -r
@@ -851,6 +886,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand slack; and not __fish_seen_sub
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and not __fish_seen_subcommand_from connect status test serve allow forget manifest help" -l disable-compression -d 'Disable HTTP compression, e.g. gzip'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and not __fish_seen_subcommand_from connect status test serve allow forget manifest help" -l disable-keepalive -d 'Disable HTTP keepalive, e.g. Connection: close'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and not __fish_seen_subcommand_from connect status test serve allow forget manifest help" -l disable-redirects -d 'Prevent http redirects'
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and not __fish_seen_subcommand_from connect status test serve allow forget manifest help" -l http2 -d 'Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and not __fish_seen_subcommand_from connect status test serve allow forget manifest help" -l json -d 'Output results in JSON format'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and not __fish_seen_subcommand_from connect status test serve allow forget manifest help" -l histogram -d 'The report keeps the latency\'s histogram whole (`summary.latency.histogram_us`), for a server to add workers\' reports up exactly'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and not __fish_seen_subcommand_from connect status test serve allow forget manifest help" -l dry-run -d 'Say what would be sent, to where and how much, and send nothing; as JSON with --json'
@@ -876,6 +912,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcomm
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from connect" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from connect" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from connect" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from connect" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from connect" -l trace-header -d 'Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server\'s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from connect" -l vars -d 'Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row\'s values' -r -F
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from connect" -l webhook -d 'Send the run\'s verdict to this URL when it ends: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. ${NAME} is taken from the environment. A [[webhook]] table in pepe.toml says more' -r
@@ -902,6 +939,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcomm
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from connect" -l disable-compression -d 'Disable HTTP compression, e.g. gzip'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from connect" -l disable-keepalive -d 'Disable HTTP keepalive, e.g. Connection: close'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from connect" -l disable-redirects -d 'Prevent http redirects'
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from connect" -l http2 -d 'Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from connect" -l json -d 'Output results in JSON format'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from connect" -l histogram -d 'The report keeps the latency\'s histogram whole (`summary.latency.histogram_us`), for a server to add workers\' reports up exactly'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from connect" -l dry-run -d 'Say what would be sent, to where and how much, and send nothing; as JSON with --json'
@@ -917,6 +955,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcomm
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from status" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from status" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from status" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from status" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from status" -l trace-header -d 'Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server\'s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from status" -l vars -d 'Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row\'s values' -r -F
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from status" -l webhook -d 'Send the run\'s verdict to this URL when it ends: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. ${NAME} is taken from the environment. A [[webhook]] table in pepe.toml says more' -r
@@ -943,6 +982,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcomm
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from status" -l disable-compression -d 'Disable HTTP compression, e.g. gzip'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from status" -l disable-keepalive -d 'Disable HTTP keepalive, e.g. Connection: close'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from status" -l disable-redirects -d 'Prevent http redirects'
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from status" -l http2 -d 'Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from status" -l json -d 'Output results in JSON format'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from status" -l histogram -d 'The report keeps the latency\'s histogram whole (`summary.latency.histogram_us`), for a server to add workers\' reports up exactly'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from status" -l dry-run -d 'Say what would be sent, to where and how much, and send nothing; as JSON with --json'
@@ -958,6 +998,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcomm
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from test" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from test" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from test" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from test" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from test" -l trace-header -d 'Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server\'s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from test" -l vars -d 'Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row\'s values' -r -F
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from test" -l webhook -d 'Send the run\'s verdict to this URL when it ends: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. ${NAME} is taken from the environment. A [[webhook]] table in pepe.toml says more' -r
@@ -984,6 +1025,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcomm
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from test" -l disable-compression -d 'Disable HTTP compression, e.g. gzip'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from test" -l disable-keepalive -d 'Disable HTTP keepalive, e.g. Connection: close'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from test" -l disable-redirects -d 'Prevent http redirects'
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from test" -l http2 -d 'Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from test" -l json -d 'Output results in JSON format'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from test" -l histogram -d 'The report keeps the latency\'s histogram whole (`summary.latency.histogram_us`), for a server to add workers\' reports up exactly'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from test" -l dry-run -d 'Say what would be sent, to where and how much, and send nothing; as JSON with --json'
@@ -999,6 +1041,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcomm
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from serve" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from serve" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from serve" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from serve" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from serve" -l trace-header -d 'Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server\'s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from serve" -l vars -d 'Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row\'s values' -r -F
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from serve" -l webhook -d 'Send the run\'s verdict to this URL when it ends: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. ${NAME} is taken from the environment. A [[webhook]] table in pepe.toml says more' -r
@@ -1025,6 +1068,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcomm
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from serve" -l disable-compression -d 'Disable HTTP compression, e.g. gzip'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from serve" -l disable-keepalive -d 'Disable HTTP keepalive, e.g. Connection: close'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from serve" -l disable-redirects -d 'Prevent http redirects'
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from serve" -l http2 -d 'Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from serve" -l json -d 'Output results in JSON format'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from serve" -l histogram -d 'The report keeps the latency\'s histogram whole (`summary.latency.histogram_us`), for a server to add workers\' reports up exactly'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from serve" -l dry-run -d 'Say what would be sent, to where and how much, and send nothing; as JSON with --json'
@@ -1040,6 +1084,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcomm
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from allow" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from allow" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from allow" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from allow" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from allow" -l trace-header -d 'Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server\'s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from allow" -l vars -d 'Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row\'s values' -r -F
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from allow" -l webhook -d 'Send the run\'s verdict to this URL when it ends: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. ${NAME} is taken from the environment. A [[webhook]] table in pepe.toml says more' -r
@@ -1066,6 +1111,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcomm
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from allow" -l disable-compression -d 'Disable HTTP compression, e.g. gzip'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from allow" -l disable-keepalive -d 'Disable HTTP keepalive, e.g. Connection: close'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from allow" -l disable-redirects -d 'Prevent http redirects'
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from allow" -l http2 -d 'Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from allow" -l json -d 'Output results in JSON format'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from allow" -l histogram -d 'The report keeps the latency\'s histogram whole (`summary.latency.histogram_us`), for a server to add workers\' reports up exactly'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from allow" -l dry-run -d 'Say what would be sent, to where and how much, and send nothing; as JSON with --json'
@@ -1081,6 +1127,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcomm
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from forget" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from forget" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from forget" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from forget" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from forget" -l trace-header -d 'Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server\'s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from forget" -l vars -d 'Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row\'s values' -r -F
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from forget" -l webhook -d 'Send the run\'s verdict to this URL when it ends: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. ${NAME} is taken from the environment. A [[webhook]] table in pepe.toml says more' -r
@@ -1107,6 +1154,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcomm
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from forget" -l disable-compression -d 'Disable HTTP compression, e.g. gzip'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from forget" -l disable-keepalive -d 'Disable HTTP keepalive, e.g. Connection: close'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from forget" -l disable-redirects -d 'Prevent http redirects'
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from forget" -l http2 -d 'Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from forget" -l json -d 'Output results in JSON format'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from forget" -l histogram -d 'The report keeps the latency\'s histogram whole (`summary.latency.histogram_us`), for a server to add workers\' reports up exactly'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from forget" -l dry-run -d 'Say what would be sent, to where and how much, and send nothing; as JSON with --json'
@@ -1122,6 +1170,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcomm
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from manifest" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from manifest" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from manifest" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from manifest" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from manifest" -l trace-header -d 'Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server\'s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from manifest" -l vars -d 'Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row\'s values' -r -F
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from manifest" -l webhook -d 'Send the run\'s verdict to this URL when it ends: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. ${NAME} is taken from the environment. A [[webhook]] table in pepe.toml says more' -r
@@ -1148,6 +1197,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcomm
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from manifest" -l disable-compression -d 'Disable HTTP compression, e.g. gzip'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from manifest" -l disable-keepalive -d 'Disable HTTP keepalive, e.g. Connection: close'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from manifest" -l disable-redirects -d 'Prevent http redirects'
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from manifest" -l http2 -d 'Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from manifest" -l json -d 'Output results in JSON format'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from manifest" -l histogram -d 'The report keeps the latency\'s histogram whole (`summary.latency.histogram_us`), for a server to add workers\' reports up exactly'
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from manifest" -l dry-run -d 'Say what would be sent, to where and how much, and send nothing; as JSON with --json'
@@ -1173,6 +1223,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand export" -l threads -d 'Threads
 complete -c pepe -n "__fish_pepe_using_subcommand export" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
 complete -c pepe -n "__fish_pepe_using_subcommand export" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand export" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
+complete -c pepe -n "__fish_pepe_using_subcommand export" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
 complete -c pepe -n "__fish_pepe_using_subcommand export" -l trace-header -d 'Response header holding the request id to show for the slowest requests and in the inspector, so they can be found in the server\'s logs; without it, X-Request-Id, traceparent, CF-Ray, X-Amzn-Trace-Id and other common ones are looked for' -r
 complete -c pepe -n "__fish_pepe_using_subcommand export" -l vars -d 'Fill the {{holes}} in the URL, headers and body from this CSV file, whose first line names them: each request takes the next row, and the rows go round again. In a flow, each chain starts with the next row\'s values' -r -F
 complete -c pepe -n "__fish_pepe_using_subcommand export" -l webhook -d 'Send the run\'s verdict to this URL when it ends: a Slack, Discord, Teams or Google Chat webhook gets a message laid out for it, anything else the JSON report; repeat for more. ${NAME} is taken from the environment. A [[webhook]] table in pepe.toml says more' -r
@@ -1200,6 +1251,7 @@ complete -c pepe -n "__fish_pepe_using_subcommand export" -s k -l insecure -d 'A
 complete -c pepe -n "__fish_pepe_using_subcommand export" -l disable-compression -d 'Disable HTTP compression, e.g. gzip'
 complete -c pepe -n "__fish_pepe_using_subcommand export" -l disable-keepalive -d 'Disable HTTP keepalive, e.g. Connection: close'
 complete -c pepe -n "__fish_pepe_using_subcommand export" -l disable-redirects -d 'Prevent http redirects'
+complete -c pepe -n "__fish_pepe_using_subcommand export" -l http2 -d 'Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection'
 complete -c pepe -n "__fish_pepe_using_subcommand export" -l json -d 'Output results in JSON format'
 complete -c pepe -n "__fish_pepe_using_subcommand export" -l histogram -d 'The report keeps the latency\'s histogram whole (`summary.latency.histogram_us`), for a server to add workers\' reports up exactly'
 complete -c pepe -n "__fish_pepe_using_subcommand export" -l dry-run -d 'Say what would be sent, to where and how much, and send nothing; as JSON with --json'
