@@ -177,11 +177,16 @@ is sent, and `--allow-host` checks every row's host.
 
 ## Exports
 
-`--export report.html` (or `.json`, `.md`, `.txt`, `.csv`, repeatable)
-writes the report in that shape as well: a self-contained page, a
-Markdown summary for a PR, the numbers a row a second.
-`pepe export report.json -o summary.md` (or `--to all`) makes them from
-a JSON report.
+`--export report.html` (or `.json`, `.md`, `.txt`, `.csv`, `.xml`,
+repeatable) writes the report in that shape as well: a self-contained
+page, a Markdown summary for a PR, the numbers a row a second, JUnit
+XML with a test for the run (failed if nothing answered) and one for
+each `--fail-if`, ping `--slo` limit, ramp `--until` and `pepe logs`
+limit. `pepe export report.json -o summary.md` (or `--to all`) makes
+them from a JSON report. `--requests-csv FILE` writes every request as
+the run goes, a line each: `time`, `at_s`, `endpoint`, `status`, `ok`,
+`latency_ms`, `ttfb_ms`, `download_ms`, `dns_ms`, `waited_ms`, `bytes`,
+`error`.
 
 ## Tell a channel
 

@@ -16,6 +16,9 @@ pub(crate) async fn run_ping(
     if !args.fail_if.is_empty() {
         fail("--fail-if is for load runs; a ping's limits are --slo total=500,ttfb=200".into());
     }
+    if args.requests_csv.is_some() {
+        fail("--requests-csv is for load runs; a ping's lines are --csv".into());
+    }
     let family = match (what.ipv4, what.ipv6) {
         (true, _) => Some(crate::ping::Family::V4),
         (_, true) => Some(crate::ping::Family::V6),

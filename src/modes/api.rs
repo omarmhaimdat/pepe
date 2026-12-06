@@ -87,6 +87,7 @@ pub(crate) async fn run_api_json(
         plan(args),
         false,
     );
+    log_requests(args, &mut load, row_labels.clone())?;
     load.set_rate(args.rate);
     if let Some(warmup) = args.warmup() {
         load.set_warmup(warmup);
@@ -230,6 +231,7 @@ pub(crate) async fn api_session(
             plan(&shown),
             true,
         );
+        log_requests(&shown, &mut load, endpoint_names(run, &which))?;
         if let Some(warmup) = shown.warmup() {
             load.set_warmup(warmup);
         }
@@ -328,13 +330,14 @@ pub(crate) async fn run_api(
         let which = endpoints_or_exit(&run);
         let targets = run.targets(args, &which)?;
         let (clients, connects) = run.clients(args, shards(args, args.concurrency as usize))?;
-        let load = load::start_targets(
+        let mut load = load::start_targets(
             clients,
             targets,
             args.concurrency as usize,
             plan(args),
             false,
         );
+        log_requests(args, &mut load, endpoint_names(&run, &which))?;
         load.set_rate(args.rate);
         if let Some(warmup) = args.warmup() {
             load.set_warmup(warmup);
@@ -362,4 +365,12 @@ pub(crate) async fn run_api(
         exit_if_failed(args, &metrics).await;
     }
     Ok(())
+}
+
+/// The endpoints' names by their number in the run, for `--requests-csv`
+fn endpoint_names(run: &crate::api::ApiRun, which: &[usize]) -> Vec<String> {
+    which
+        .iter()
+        .map(|&index| run.endpoints[index].label.clone())
+        .collect()
 }
