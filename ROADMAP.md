@@ -44,12 +44,18 @@ Runs that are longer, bigger, or part of a pipeline.
       in v0.15.0
 - [x] **Warm-up** (S): `--warmup 10s`, sent and left out of the numbers,
       so the first connections don't skew the verdict — v0.11.0
-- [x] **Distributed runs** (L): `pepe serve` takes runs over HTTP, and
-      `pepe worker --join URL` machines each take a share of one, their
-      reports merged; with schedules, and the page in a browser — v0.56.0
-      to v0.58.0
+- [x] **Distributed runs** (L): `pepe serve` and `pepe worker --join URL`
+      split a run across machines, each under its own guardrails, and
+      merge the histograms and reports; with schedules and a page in a
+      browser — v0.56.0 to v0.58.0
 - [x] **nginx's logs in a browser** (M): `pepe logs --serve`, the logs
       screen as a live web page — v0.59.0 to v0.61.0
+- [ ] **Multi-stage load profiles** (M). `--stages` and `[stages]` in
+      `pepe.toml` (ramp up, hold, spike, ramp down) for shaped traffic
+      rather than a single flat level.
+- [ ] **Poisson arrivals** (S). `--distribution poisson` (exponential
+      inter-arrival times) next to uniform `--rate` pacing, so requests
+      don't synchronize into artificial waves.
 
 ## 3. Analysis and insights
 
@@ -75,6 +81,9 @@ Say more about what the numbers mean.
       the logs and holds the request rate now against each minute, hour
       and day they go back, with the paths, the clients, the error log's
       messages by cause and the lines themselves — v0.19.0
+- [ ] **Streaming and SSE endpoints** (M). Event- and chunk-aware timing
+      for SSE and streaming APIs, reporting time to first event (TTFE),
+      inter-event latency, and events per second.
 
 ## 3b. Every day
 
@@ -90,7 +99,7 @@ same engine at one request a second is the reason to have pepe open.
       targets; JSON, JSON Lines or CSV when there's no terminal — v0.25.0
 - [x] **ICMP for a host** (S): `pepe ping example.com` sends an echo,
       as `ping` does, with no privilege on macOS, Windows and most
-      Linux; a URL keeps the five HTTP phases — next release
+      Linux; a URL keeps the five HTTP phases — v0.62.0
 - [ ] **A ping in the background** (S). `pepe ping --daemon` keeps the
       JSON Lines going to a file, so the screen can be opened on a run
       that started yesterday.
@@ -116,13 +125,14 @@ in `.pepe/` next to the code, meant for git; no database.
 - [x] **This machine's defaults** (M): `F2` on every screen opens the
       settings, kept in `~/.config/pepe/settings.toml`: the theme, the
       defaults a run starts from, the guardrails — v0.42.0
-- [ ] **Find the spec** (M). `pepe api http://localhost:8000` looks where
+- [x] **Find the spec** (M). `pepe api http://localhost:8000` looks where
       FastAPI, Nest, Spring, .NET and Django serve their OpenAPI spec,
-      so a local server needs no file.
-- [ ] **`pepe init URL`** (S). A saved test per endpoint of a spec, to
-      start a project's `.pepe/` from.
-- [ ] **Server-Timing recipes** (S). A few lines per framework, in the
-      docs, so the phases the verdict reads are there to read.
+      so a local server needs no file — next release
+- [x] **`pepe init URL`** (S). A saved test per endpoint of a spec, to
+      start a project's `.pepe/` from — next release
+- [x] **Server-Timing recipes** (S). A few lines per framework, in the
+      docs, so the phases the verdict reads are there to read — next
+      release
 
 ## 4. Scenarios and realism
 
@@ -134,9 +144,24 @@ Load that looks like production.
 - [x] **Replay from access logs** (M): `pepe replay access.log` reads an
       nginx, Apache, Caddy or ALB log and sends its URLs in their real
       proportions — v0.14.0
-- [x] **Data-driven requests** (M). `--vars users.csv` and `{{email}}` in
+- [x] **Data-driven requests** (M): `--vars users.csv` and `{{email}}` in
       the URL, headers and body, so every request is different; in a
       flow, each chain starts with the next row — v0.44.0
+- [ ] **Response body assertions** (M). `--assert` (and `assert` on flow
+      steps) over JSONPath, regex or substring, so a 200 OK carrying an
+      error payload fails the request and shows up in the verdict.
+- [ ] **Richer flows** (M). Think time (`think = "500ms..2s"`) between
+      steps, an automatic per-chain cookie jar, and one-time `[setup]` /
+      `[teardown]` hooks (e.g. authenticate once instead of on every
+      iteration).
+- [ ] **Built-in dynamic variables** (S). `{{uuid}}`, `{{timestamp}}`,
+      `{{random_int(1,1000)}}` and `{{seq}}` in URLs, headers and bodies,
+      so cache-busting and unique writes need no CSV file.
+- [ ] **HAR import** (S). Turn a browser's saved `.har` session into a
+      replay or a flow, next to `--curl` and `pepe replay`.
+- [ ] **Request bodies from files and multipart uploads** (S). `-d @file`
+      / `--body-file` and multipart form data, for large payloads and
+      upload endpoints.
 
 ## 5. Output and integration
 
@@ -154,22 +179,26 @@ Get the results where they're needed.
       what moved, in the verdict's language, and only when it moved more
       than runs of that size wobble; `--gate` exits 1 on a regression; ping reports
       compare phase by phase — v0.22.0
-- [ ] **Per-request CSV** (S). A row a second is in `--export .csv`; one line per request for
-      spreadsheets and notebooks.
-- [ ] **JUnit XML** (S). So CI systems show thresholds as test results.
+- [x] **Per-request CSV** (S). A row a second is in `--export .csv`; one line per request for
+      spreadsheets and notebooks: `--requests-csv FILE`, written as the
+      run goes — next release
+- [x] **JUnit XML** (S). So CI systems show thresholds as test results:
+      `--export report.xml`, a test for the run and one for each
+      `--fail-if`, ping `--slo`, ramp `--until` and `pepe logs` limit —
+      next release
 - [x] **Prometheus metrics** (M): `--metrics :9100` serves the live
       numbers at `/metrics`, for runs, API mode, flows, replays and pings,
       so a soak run shows up in Grafana next to the server's own — v0.27.0
-- [x] **Webhook summary** (S). Post the verdict when a run ends: Slack,
+- [x] **Webhook summary** (S): post the verdict when a run ends: Slack,
       Discord, Teams, Google Chat or JSON, on start, progress, anomaly,
       end or fail, from flags, `pepe.toml` and F3 on any screen — v0.45.0
-- [x] **Slack, live** (M). One message edited in place as the run
+- [x] **Slack, live** (M): one message edited in place as the run
       goes, anomalies in its thread, `pepe slack connect` from the
       terminal and `S` on the webhook page — v0.46.0
-- [x] **Slack, interactive** (M). Stop, Run again, Edit and run and
+- [x] **Slack, interactive** (M): Stop, Run again, Edit and run and
       History on the messages, and `/pepe`, answered by `pepe slack
-      serve` over Socket Mode, saved tests only, allowed users — v0.47.0
-- [x] **HTML report** (M). One self-contained file with the charts, for
+      serve` over Socket Mode, saved tests only, allowed users — v0.48.0
+- [x] **HTML report** (M): one self-contained file with the charts, for
       people who weren't at the terminal; with it a Markdown summary,
       text and CSV: `--export FILE`, F4 on a run screen, and `pepe export
       REPORT.json` for a report already written — v0.50.0
@@ -216,6 +245,9 @@ in [bench/README.md](bench/README.md)).
       level with wrk rather than ahead: rustls decrypts into a buffer of
       its own and copies out. Its unbuffered API takes a record from the
       socket to the count in place.
+- [ ] **Profile-guided optimization (PGO)** (S). Train release builds on
+      the benchmark suite so the hot path is laid out and inlined for
+      real runs.
 - [ ] **Less of the binary in memory** (M). Of pepe's 4 MB, 3.2 are its
       own code, mapped 64 KB at a time around whatever a run touches. A
       profile-guided link puts what a run uses together; on a glibc
@@ -229,6 +261,22 @@ in [bench/README.md](bench/README.md)).
       `bench/patches/` skips a `Url::parse` on every response. pepe's
       plain runs no longer pass through it; flows and proxied runs do,
       and so does everyone else who uses reqwest.
+
+## 6b. Protocols and network
+
+Real staging and production targets, beyond plain HTTP/1.1 over public
+TLS.
+
+- [ ] **HTTP/2 on the load path** (L). `--http2` with configurable max
+      concurrent streams per connection, to test H2 multiplexing and
+      modern gateways/CDNs (`pepe ping` already speaks HTTP/2).
+- [ ] **Enterprise TLS** (S). `--cacert` for internal root CAs without
+      disabling verification, and `--cert` / `--key` for mTLS against
+      service meshes and zero-trust APIs.
+- [ ] **Host and network overrides** (S). `--resolve host:port:addr` /
+      `--connect-to` (hit a specific origin IP behind a CDN while
+      keeping SNI and `Host` intact), `--ipv4` / `--ipv6` forcing, and
+      `--unix-socket` for local sockets.
 
 ## 7. Agents
 
@@ -280,9 +328,7 @@ Before the tag:
 - [x] **A versioned report with a published schema** (section 5)
 - [x] **`cargo audit` in CI** and Dependabot on — v0.34.0
 - [ ] **A month without a schema or flag change** on master, so the
-      freeze is a description rather than a wish. The clock restarted
-      with v0.42.0 (2026-10-13, the settings page); 2026-11-13 at the
-      earliest
+      freeze is a description rather than a wish.
 - [x] **The data-driven requests** (`--vars`, section 4), the one flag
       still likely to shape the config file's keys — v0.44.0
 - [ ] **A release note that says it**, with the frozen list above
@@ -291,10 +337,9 @@ Before the tag:
 
 Considered and set aside, so they aren't re-argued every month:
 
-- **More protocols** (gRPC, WebSocket, HTTP/3). HTTP/1.1 is where pepe's
-  load engine is best; these each deserve a release of their own once the
-  above is done. `pepe ping` speaks HTTP/2 since the ping is one request
-  at a time and the phases are what matter there; the load path doesn't.
+- **More protocols** (gRPC, WebSocket, HTTP/3). HTTP/1.1 and HTTP/2
+  come first; these each deserve a release of their own once the above
+  is done.
 - **Dashboard extras** (replaying a saved run on screen, two runs side by
   side). Nice, not pressing; `pepe compare NAME` covers most of the
   second, and the themes shipped in v0.42.0.

@@ -229,11 +229,12 @@ fn main_page() -> String {
 }
 
 /// Each subcommand's page: (subcommand, page name, how it's typed)
-const SUBCOMMANDS: [(&str, &str, &str); 17] = [
+const SUBCOMMANDS: [(&str, &str, &str); 18] = [
     ("ping", "pepe-ping", "pepe ping"),
     ("ramp", "pepe-ramp", "pepe ramp"),
     ("compare", "pepe-compare", "pepe compare"),
     ("api", "pepe-api", "pepe api"),
+    ("init", "pepe-init", "pepe init"),
     ("flow", "pepe-flow", "pepe flow"),
     ("replay", "pepe-replay", "pepe replay"),
     ("logs", "pepe-logs", "pepe logs"),

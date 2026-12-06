@@ -9,7 +9,44 @@ pepe api
 pepe api openapi.yaml
 pepe api https://api.example.com/openapi.json --auth bearer:$TOKEN -c 20 -z 1m
 pepe api openapi.yaml --tag Billing --set customer_id=1,2,3 --json > billing.json
+pepe api http://localhost:8000 --all -n 500                # the spec is looked for
 ```
+
+## Finding the spec
+
+Give `pepe api` the app's base URL, and it looks for the spec where frameworks serve it, one GET at a time, and takes the first answer that is an OpenAPI or Swagger document:
+
+| Where | Who serves it there |
+| --- | --- |
+| the URL itself | anything that serves it at the root |
+| `/openapi.json` | FastAPI |
+| `/api-json`, `/docs-json`, `/swagger-json` | NestJS |
+| `/v3/api-docs`, `/v3/api-docs.yaml` | Spring (springdoc) |
+| `/v2/api-docs` | Spring (springfox) |
+| `/swagger/v1/swagger.json`, `/openapi/v1.json` | ASP.NET Core (Swashbuckle, Microsoft.AspNetCore.OpenApi) |
+| `/api/schema/` | Django (drf-spectacular) |
+| `/swagger.json`, `/swagger/?format=openapi` | Django (drf-yasg), and others |
+| `/openapi.yaml` | a usual place |
+
+A URL is a base URL when it has no query and its path ends neither in a file name (`openapi.json`) nor in one of the places above; anything else is read as the spec itself. It says where it found it on stderr (`found the spec at http://localhost:8000/openapi.json (FastAPI)`), and `--json` puts the same in `spec_found`. When the spec names no server, requests go to the base URL given. Each place has 5 seconds to answer; nothing answering at all ends the search at once, and not finding it lists every place tried and what it said. `--dry-run` lists the places and asks none of them.
+
+The spec's URL, or the base URL, is held to `--allow-host` like any target, and so is every redirect on the way to it.
+
+## Tests from a spec
+
+`pepe init` writes a [saved test](config.md#saved-tests) per endpoint into `.pepe/tests/`, to start a project's tests from. It reads the spec, or finds it the same way, and sends nothing to the API:
+
+```bash
+pepe init http://localhost:8000                    # a test per GET endpoint
+pepe init openapi.yaml --tag Pets --set id=42 -n 1000 -c 10
+pepe --load get-pets-id                            # run one
+```
+
+- Each test is named after its endpoint, `GET /pets/{id}` becoming `get-pets-id` (`-2` when a name is taken twice), and is a plain run: the endpoint's URL, method, headers and body, with a comment naming the endpoint it came from.
+- A required parameter the spec gives no value for gets a made-up one, and the file says which; `--set NAME=VALUE` gives the real one.
+- Only reads, unless `--include-writes`. `--tag`, `--only` and `--skip` pick the endpoints, `--server` where they're sent.
+- `-H` and the load flags (`-n`, `-z`, `-c`, `--rate`, `-t`, `--warmup`) go into every test when typed; the rest is left to the machine's settings.
+- A test that is already there is left as it is, and said so. `--dry-run` says what would be written; `--json` gives the list (`tests[]`, each with `name`, `path`, `endpoint`, `url`, `guessed` and `status`).
 
 ## The plan screen
 

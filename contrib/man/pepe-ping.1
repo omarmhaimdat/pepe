@@ -2,11 +2,11 @@
 .el .ds Aq '
 .TH pepe-ping 1  pepe "User Commands"
 .SH NAME
-pepe\-ping \- Ping a URL: a request a second, each split into DNS, connect, TLS, first byte and download, on a graph
+pepe\-ping \- Ping a host (ICMP) or a URL (a request a second, split into DNS, connect, TLS, first byte and download), on a graph
 .SH SYNOPSIS
 \fBpepe ping\fR [\fB\-\-every\fR] [\fB\-\-window\fR] [\fB\-\-name\fR] [\fB\-\-color\fR] [\fB\-4 \fR] [\fB\-6 \fR] [\fB\-\-all\-ips\fR] [\fB\-\-interface\fR] [\fB\-\-tcp\fR] [\fB\-\-port\fR] [\fB\-\-tcp\-rst\fR] [\fB\-\-cmd\fR] [\fB\-\-keep\-alive\fR] [\fB\-\-slo\fR] [\fB\-\-bell\fR] [\fB\-\-ymin\fR] [\fB\-\-ymax\fR] [\fB\-0 \fR] [\fB\-s\fR|\fB\-\-simple\-graphics\fR] [\fB\-\-jsonl\fR] [\fB\-\-csv\fR] [\fB\-\-save\fR] [\fB\-\-show\-body\fR] [\fB\-\-save\-body\fR] [\fB\-\-http1\fR] [\fB\-\-once\fR] [\fB\-h\fR|\fB\-\-help\fR] [\fITARGETS\fR] 
 .SH DESCRIPTION
-Ping a URL: a request a second, each split into DNS, connect, TLS, first byte and download, on a graph
+Ping a host (ICMP) or a URL (a request a second, split into DNS, connect, TLS, first byte and download), on a graph
 .SH OPTIONS
 .TP
 \fB\-\-every\fR \fI<TIME>\fR [default: 1s]
@@ -101,4 +101,4 @@ One diagnosis and out: three quick pings, then the last one\*(Aqs phases, what a
 Print help (see a summary with \*(Aq\-h\*(Aq)
 .TP
 [\fITARGETS\fR]
-What to ping: URLs or hosts (https unless a port is given), host:port, aws:REGION, a range like 10.0.0.0/29, or commands with \-\-cmd; several are graphed together
+What to ping: a host (an ICMP echo, as ping does), a URL (HTTP), host:port (http), aws:REGION, a range like 10.0.0.0/29 (ICMP) or 10.0.0.0/29:8080, or commands with \-\-cmd; several are graphed together

@@ -136,7 +136,8 @@ pub struct Cli {
     /// Write the report to FILE as well, in the format its extension says:
     /// .html a self-contained page (curves, thresholds, the last run),
     /// .json the report, .md a summary for a PR, .txt what pepe prints,
-    /// .csv the run's numbers a row a second; repeat for more
+    /// .csv the run's numbers a row a second, .xml each threshold a test
+    /// (JUnit, for CI); repeat for more
     #[arg(long, global = true, value_name = "FILE")]
     pub export: Vec<std::path::PathBuf>,
 
@@ -157,6 +158,13 @@ pub struct Cli {
     /// report last
     #[arg(long, global = true, value_name = "FILE")]
     pub events: Option<std::path::PathBuf>,
+
+    /// Write every request to FILE as the run goes, a CSV line each: when
+    /// it went out, the endpoint or step, the status, the latency and its
+    /// phases, the bytes, why it failed. For a spreadsheet or a notebook;
+    /// --export .csv is a row a second
+    #[arg(long, global = true, value_name = "FILE")]
+    pub requests_csv: Option<std::path::PathBuf>,
 
     /// The report keeps the latency's histogram whole
     /// (`summary.latency.histogram_us`), for a server to add workers'
@@ -298,7 +306,7 @@ pub struct CompletionsArgs {
 
 #[derive(Subcommand, Debug, Clone)]
 pub enum Command {
-    /// Ping a URL: a request a second, each split into DNS, connect, TLS, first byte and download, on a graph
+    /// Ping a host (ICMP) or a URL (a request a second, split into DNS, connect, TLS, first byte and download), on a graph
     Ping(PingArgs),
     /// Raise the load step by step to find where the target stops keeping up
     Ramp(RampArgs),
@@ -310,6 +318,8 @@ pub enum Command {
     History(HistoryArgs),
     /// Load-test every endpoint of an OpenAPI spec
     Api(ApiArgs),
+    /// Write a saved test per endpoint of an OpenAPI spec into .pepe/tests/, to start a project's tests from
+    Init(InitArgs),
     /// Run a sequence of requests from a flow file, each step fed by the last
     Flow(FlowArgs),
     /// Send the URLs of an access log in their real proportions
@@ -330,19 +340,19 @@ pub enum Command {
     Completions(CompletionsArgs),
     /// Connect pepe to Slack from here, so --slack keeps a message there up to date as a run goes
     Slack(SlackArgs),
-    /// Turn a JSON report into a page, a Markdown summary, text or CSV
+    /// Turn a JSON report into a page, a Markdown summary, text, CSV or JUnit XML
     Export(ExportArgs),
 }
 
 #[derive(clap::Args, Debug, Clone, PartialEq, Default)]
 pub struct ExportArgs {
-    /// The JSON report: a run's (--json, --snapshot, a recorded run), a ramp's or a ping's
+    /// The JSON report: a run's (--json, --snapshot, a recorded run), a ramp's, a ping's, or pepe logs' (as .xml)
     #[arg(value_name = "REPORT")]
     pub report: std::path::PathBuf,
     /// Where it goes, its format from its extension; beside the report by default
     #[arg(short, long, value_name = "FILE")]
     pub out: Option<std::path::PathBuf>,
-    /// The format when -o doesn't say: html (the default), json, md, txt, csv, or all
+    /// The format when -o doesn't say: html (the default), json, md, txt, csv, xml (JUnit), or all
     #[arg(long, value_name = "FORMAT")]
     pub to: Option<String>,
     /// Open it once written
@@ -447,9 +457,10 @@ impl PingArgs {
 
 #[derive(clap::Args, Debug, Clone, PartialEq, Default)]
 pub struct PingArgs {
-    /// What to ping: URLs or hosts (https unless a port is given),
-    /// host:port, aws:REGION, a range like 10.0.0.0/29, or commands with
-    /// --cmd; several are graphed together
+    /// What to ping: a host (an ICMP echo, as ping does), a URL (HTTP),
+    /// host:port (http), aws:REGION, a range like 10.0.0.0/29 (ICMP) or
+    /// 10.0.0.0/29:8080, or commands with --cmd; several are graphed
+    /// together
     pub targets: Vec<String>,
 
     /// Time between pings, e.g. 1s, 500ms, 2m
@@ -783,6 +794,37 @@ pub struct ApiArgs {
     pub set: Vec<String>,
 
     /// Let --all, --tag and --only switch on POST, PUT, PATCH and DELETE too
+    #[arg(long)]
+    pub include_writes: bool,
+}
+
+#[derive(clap::Args, Debug, Clone, Default)]
+pub struct InitArgs {
+    /// The OpenAPI spec: a file, a URL, or the app's base URL to look for
+    /// it under, as in `pepe init http://localhost:8000`
+    pub spec: String,
+
+    /// Base URL the tests send to, instead of the spec's server
+    #[arg(long)]
+    pub server: Option<String>,
+
+    /// Only the endpoints with this tag, e.g. --tag Billing
+    #[arg(long)]
+    pub tag: Vec<String>,
+
+    /// Only the endpoints matching this, e.g. 'GET /pets*' or '/pets/*'
+    #[arg(long)]
+    pub only: Vec<String>,
+
+    /// Leave out endpoints matching this
+    #[arg(long)]
+    pub skip: Vec<String>,
+
+    /// A parameter's value, written into the tests: --set id=42
+    #[arg(long = "set", value_name = "NAME=VALUE")]
+    pub set: Vec<String>,
+
+    /// Write tests for POST, PUT, PATCH and DELETE too, not only reads
     #[arg(long)]
     pub include_writes: bool,
 }
@@ -1243,6 +1285,9 @@ impl Cli {
         }
         if let Some(path) = &self.snapshot {
             flag("--snapshot", &path.display().to_string());
+        }
+        if let Some(path) = &self.requests_csv {
+            flag("--requests-csv", &path.display().to_string());
         }
         if self.method != defaults.method {
             flag("-m", &self.method);
@@ -1773,7 +1818,7 @@ mod tests {
             "{bare}"
         );
         assert!(
-            bare.contains("ping, ramp, compare, rerun, history, api, flow"),
+            bare.contains("ping, ramp, compare, rerun, history, api, init, flow"),
             "{bare}"
         );
         assert!(bare.contains("pepe self-update"), "{bare}");

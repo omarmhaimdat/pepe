@@ -196,6 +196,15 @@
       "description": "API mode: one entry per endpoint that ran",
       "items": { "$ref": "#/$defs/row" }
     },
+    "spec_found": {
+      "type": "object",
+      "description": "API mode, given a base URL: where the spec was found",
+      "required": ["url"],
+      "properties": {
+        "url": { "type": "string" },
+        "framework": { "type": ["string", "null"], "description": "Who serves a spec there, as FastAPI or Spring springdoc; null for the URL itself" }
+      }
+    },
     "flow": {
       "type": "object",
       "description": "A flow: its steps, and how many chains started and completed",

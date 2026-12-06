@@ -150,8 +150,9 @@
         },
         "reused_connection": { "type": "boolean" },
         "bytes": { "type": "integer" },
-        "remote": { "type": ["string", "null"] },
+        "remote": { "type": ["string", "null"], "description": "Where the ping went; an ICMP echo's is the address alone" },
         "local": { "type": ["string", "null"] },
+        "ttl": { "type": ["integer", "null"], "description": "An ICMP reply's time to live, or hop limit on IPv6" },
         "http_version": { "type": ["string", "null"] },
         "tls": { "$ref": "#/$defs/tls" },
         "redirects": {

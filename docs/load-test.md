@@ -62,7 +62,8 @@ In the dashboard, `space` pauses, `+` and `-` change concurrency, `tab` switches
 | `--vars <FILE>` | | Fill the `{{holes}}` in the URL, headers and body from a CSV file, a row a request |
 | `--webhook <URL>` | | Send the verdict to Slack, Discord, Teams, Google Chat or any URL when the run ends ([Webhooks](webhooks.md)) |
 | `--webhook-on <EVENTS>` | `end` | When: `start`, `progress`, `anomaly`, `end`, `fail` |
-| `--export <FILE>` | | Write the report there too, as its extension says: `.html` page, `.json`, `.md` summary, `.txt`, `.csv` ([Exports](output.md#exports)) |
+| `--export <FILE>` | | Write the report there too, as its extension says: `.html` page, `.json`, `.md` summary, `.txt`, `.csv`, `.xml` JUnit ([Exports](output.md#exports)) |
+| `--requests-csv <FILE>` | | Write every request to a CSV file as the run goes, a line each ([Every request](output.md#every-request)) |
 | `--slack[=CHANNEL]` | | One Slack message kept up to date as the run goes; `pepe slack connect` first ([Slack](webhooks.md#slack-live)) |
 
 The full list, including every subcommand's own flags, is in the [command reference](reference.md).
@@ -302,6 +303,87 @@ The service needs W3C trace context propagation, which OpenTelemetry SDKs have o
 ## What pepe measures
 
 Min, max, mean, median, p90, p95, p99 and standard deviation of latency, and where that time goes: opening connections (TCP and TLS, once per connection), waiting for the first byte, and downloading the body, each with its own percentiles; requests per second and bytes per second; total data transferred; the error rate, with failures counted separately as non-2xx responses, connection errors and timeouts, and grouped by cause with the first response body of each, so the verdict says what a 503 actually said; status codes; cache hit rate from `X-Cache`, `CF-Cache-Status`, `X-Vercel-Cache` and similar headers; DNS lookup time, sampled once a second; `Server-Timing` segments, added up and held against the latency measured here; and the request ids the backend gave the slowest responses, from `X-Request-Id`, `traceparent`, `CF-Ray`, `X-Amzn-Trace-Id` and other common headers, or the one named with `--trace-header`.
+
+### Server-Timing
+
+A `Server-Timing` header on each response lets the verdict say how much of the latency was the server's own, against the network and the queue in front of it. pepe adds the segments up, so they mustn't overlap: one `app` around the whole request is the simplest, or `db` and `app` with `app` leaving the database out. A few lines per framework, each added first so it times the rest:
+
+FastAPI:
+
+```python
+import time
+
+@app.middleware("http")
+async def server_timing(request, call_next):
+    start = time.perf_counter()
+    response = await call_next(request)
+    response.headers["Server-Timing"] = f"app;dur={(time.perf_counter() - start) * 1000:.1f}"
+    return response
+```
+
+Django, first in `MIDDLEWARE`:
+
+```python
+import time
+
+def server_timing(get_response):
+    def middleware(request):
+        start = time.perf_counter()
+        response = get_response(request)
+        response["Server-Timing"] = f"app;dur={(time.perf_counter() - start) * 1000:.1f}"
+        return response
+    return middleware
+```
+
+Express or NestJS, before the routes (`app.use` in `main.ts`); the header goes on as the response starts:
+
+```js
+app.use((req, res, next) => {
+  const start = process.hrtime.bigint();
+  const writeHead = res.writeHead;
+  res.writeHead = function (...args) {
+    const ms = Number(process.hrtime.bigint() - start) / 1e6;
+    res.setHeader('Server-Timing', `app;dur=${ms.toFixed(1)}`);
+    return writeHead.apply(this, args);
+  };
+  next();
+});
+```
+
+Spring Boot; the wrapper holds the body back so the header can still be set:
+
+```java
+@Component
+@Order(Ordered.HIGHEST_PRECEDENCE)
+public class ServerTiming extends OncePerRequestFilter {
+    @Override
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+            FilterChain chain) throws ServletException, IOException {
+        long start = System.nanoTime();
+        var wrapped = new ContentCachingResponseWrapper(response);
+        chain.doFilter(request, wrapped);
+        wrapped.setHeader("Server-Timing", String.format(Locale.ROOT, "app;dur=%.1f",
+                (System.nanoTime() - start) / 1e6));
+        wrapped.copyBodyToResponse();
+    }
+}
+```
+
+ASP.NET Core, first in `Program.cs`:
+
+```csharp
+app.Use(async (context, next) =>
+{
+    var start = Stopwatch.GetTimestamp();
+    context.Response.OnStarting(() =>
+    {
+        var ms = Stopwatch.GetElapsedTime(start).TotalMilliseconds;
+        context.Response.Headers["Server-Timing"] = $"app;dur={ms.ToString("F1", CultureInfo.InvariantCulture)}";
+        return Task.CompletedTask;
+    });
+    await next();
+});
+```
 
 ## When the run ends
 

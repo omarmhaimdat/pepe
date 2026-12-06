@@ -49,6 +49,7 @@ trace-header = "X-Request-Id"       # the header with a request's id
 # What to keep, and who to tell
 export = ["report.html", "summary.md"]   # --export: the report as these
 snapshot = "soak.json"              # --snapshot: on disk, every minute
+requests-csv = "requests.csv"       # --requests-csv: every request, a line each
 webhook = "${SLACK_WEBHOOK_URL}"    # --webhook, or [[webhook]] tables
 
 # Guardrails: checked before anything is sent, in every mode
@@ -213,7 +214,7 @@ pepe --load api-health --keep api-health-20                           # or keep 
 pepe rerun api-health --gate                                          # run, record, compare with the last
 ```
 
-`ctrl-s` on the setup screen or a dashboard does the same as `--keep`. With saved tests in the project, `pepe` alone opens on the list of them.
+`ctrl-s` on the setup screen or a dashboard does the same as `--keep`. `pepe init` writes one per endpoint of an OpenAPI spec ([Tests from a spec](api.md#tests-from-a-spec)). With saved tests in the project, `pepe` alone opens on the list of them.
 
 - **A name** is letters, digits, `.`, `-` and `_`, up to 64, not starting with a dot.
 - **The file picks the mode.** `--load` runs a test with a `[ramp]` table as a ramp, one with `[api]` as an API test, one with `[ping]` as a ping, anything else as a plain run.

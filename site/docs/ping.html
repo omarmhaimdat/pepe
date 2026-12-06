@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>pepe ping · HTTP ping with latency split by phase</title>
-<meta name="description" content="Ping, with HTTP instead of ICMP, and a graph. pepe ping sends one request every second to each target and draws its latency over time, with each ping split…">
+<meta name="description" content="Ping, and a graph. A host is pinged as ping does, with an ICMP echo; a URL with an HTTP request, split into where its time went: the DNS lookup, the TCP…">
 <link rel="canonical" href="https://pepe.mhaimdat.com/docs/ping.html">
 <link rel="icon" href="../assets/logo.svg" type="image/svg+xml">
 <meta name="color-scheme" content="light dark">
@@ -14,16 +14,16 @@
 <meta property="og:site_name" content="pepe">
 <meta property="og:url" content="https://pepe.mhaimdat.com/docs/ping.html">
 <meta property="og:title" content="pepe ping · HTTP ping with latency split by phase">
-<meta property="og:description" content="Ping, with HTTP instead of ICMP, and a graph. pepe ping sends one request every second to each target and draws its latency over time, with each ping split…">
+<meta property="og:description" content="Ping, and a graph. A host is pinged as ping does, with an ICMP echo; a URL with an HTTP request, split into where its time went: the DNS lookup, the TCP…">
 <meta property="og:image" content="https://pepe.mhaimdat.com/img/og.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="pepe: an HTTP load generator with a live terminal dashboard">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="pepe ping · HTTP ping with latency split by phase">
-<meta name="twitter:description" content="Ping, with HTTP instead of ICMP, and a graph. pepe ping sends one request every second to each target and draws its latency over time, with each ping split…">
+<meta name="twitter:description" content="Ping, and a graph. A host is pinged as ping does, with an ICMP echo; a URL with an HTTP request, split into where its time went: the DNS lookup, the TCP…">
 <meta name="twitter:image" content="https://pepe.mhaimdat.com/img/og.png">
-<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Ping","description":"Ping, with HTTP instead of ICMP, and a graph. pepe ping sends one request every second to each target and draws its latency over time, with each ping split…","url":"https://pepe.mhaimdat.com/docs/ping.html","image":"https://pepe.mhaimdat.com/img/og.png","inLanguage":"en","author":{"@type":"Person","name":"Omar Mhaimdat","url":"https://github.com/omarmhaimdat"},"publisher":{"@type":"Person","name":"Omar Mhaimdat","url":"https://github.com/omarmhaimdat"},"isPartOf":{"@type":"WebSite","name":"pepe","url":"https://pepe.mhaimdat.com/"},"about":{"@type":"SoftwareApplication","name":"pepe","url":"https://pepe.mhaimdat.com/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"pepe","item":"https://pepe.mhaimdat.com/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://pepe.mhaimdat.com/docs/"},{"@type":"ListItem","position":3,"name":"Ping","item":"https://pepe.mhaimdat.com/docs/ping.html"}]}]</script>
+<script type="application/ld+json">[{"@context":"https://schema.org","@type":"TechArticle","headline":"Ping","description":"Ping, and a graph. A host is pinged as ping does, with an ICMP echo; a URL with an HTTP request, split into where its time went: the DNS lookup, the TCP…","url":"https://pepe.mhaimdat.com/docs/ping.html","image":"https://pepe.mhaimdat.com/img/og.png","inLanguage":"en","author":{"@type":"Person","name":"Omar Mhaimdat","url":"https://github.com/omarmhaimdat"},"publisher":{"@type":"Person","name":"Omar Mhaimdat","url":"https://github.com/omarmhaimdat"},"isPartOf":{"@type":"WebSite","name":"pepe","url":"https://pepe.mhaimdat.com/"},"about":{"@type":"SoftwareApplication","name":"pepe","url":"https://pepe.mhaimdat.com/"}},{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"pepe","item":"https://pepe.mhaimdat.com/"},{"@type":"ListItem","position":2,"name":"Docs","item":"https://pepe.mhaimdat.com/docs/"},{"@type":"ListItem","position":3,"name":"Ping","item":"https://pepe.mhaimdat.com/docs/ping.html"}]}]</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&amp;family=Geist+Mono:wght@400;500;600&amp;display=swap">
@@ -44,14 +44,16 @@
 <div class="kicker"><span>Modes</span><span>pepe ping</span></div>
 <h1><span class="sel">Ping</span></h1>
 <p><img src="../assets/ping.gif" alt="pepe ping: two targets on the graph, then the phases of one, then the pings themselves with one opened" loading="lazy"></p>
-<p>Ping, with HTTP instead of ICMP, and a graph. <code>pepe ping</code> sends one request every second to each target and draws its latency over time, with each ping split into where its time went: the DNS lookup, the TCP connect, the TLS handshake, the wait for the first byte and the download. It is what to leave open in a corner of the screen while something is deployed, and the on-ramp to a load test: the same <code>-H</code>, <code>-m</code>, <code>-d</code>, <code>-k</code>, <code>-p</code> and <code>-t</code> apply.</p>
-<figure class="code"><div class="bar"><span>bash</span><button type="button" class="copy" aria-label="Copy">copy</button></div><pre><code><span class="k">pepe</span> ping https://example.com                       <span class="c"># a request a second, forever; q leaves the summary</span>
-<span class="k">pepe</span> ping api.example.com cdn.example.com --name api,cdn   <span class="c"># several, each a line on the graph</span>
+<p>Ping, and a graph. A host is pinged as <code>ping</code> does, with an ICMP echo; a URL with an HTTP request, split into where its time went: the DNS lookup, the TCP connect, the TLS handshake, the wait for the first byte and the download. <code>pepe ping</code> sends one every second to each target and draws its latency over time. It is what to leave open in a corner of the screen while something is deployed, and the on-ramp to a load test: the same <code>-H</code>, <code>-m</code>, <code>-d</code>, <code>-k</code>, <code>-p</code> and <code>-t</code> apply.</p>
+<figure class="code"><div class="bar"><span>bash</span><button type="button" class="copy" aria-label="Copy">copy</button></div><pre><code><span class="k">pepe</span> ping example.com                               <span class="c"># an ICMP echo a second, as ping does</span>
+<span class="k">pepe</span> ping https://example.com                       <span class="c"># a request a second, forever; q leaves the summary</span>
+<span class="k">pepe</span> ping https://api.example.com https://cdn.example.com --name api,cdn   <span class="c"># several, each a line on the graph</span>
 <span class="k">pepe</span> ping https://example.com --every 200ms --window 5m    <span class="c"># faster, with five minutes on screen</span>
 <span class="k">pepe</span> ping https://api.example.com/health --slo total=300,ttfb=100 --bell   <span class="c"># limits; exit 4 if broken</span>
 <span class="k">pepe</span> ping example.com --all-ips -4                  <span class="c"># every IPv4 address it resolves to, each its own line</span>
 <span class="k">pepe</span> ping db.internal --tcp --port 5432             <span class="c"># only connect: a TCP ping of the port</span>
-<span class="k">pepe</span> ping 10.0.0.0/29:8080                          <span class="c"># every host of a range</span>
+<span class="k">pepe</span> ping 10.0.0.0/29                               <span class="c"># every host of a range, by ICMP</span>
+<span class="k">pepe</span> ping 10.0.0.0/29:8080                          <span class="c"># every host of a range, over HTTP</span>
 <span class="k">pepe</span> ping --cmd &#x27;dig example.com&#x27; &#x27;curl -s https://example.com&#x27;   <span class="c"># commands, timed</span>
 <span class="k">pepe</span> ping aws:eu-west-1 aws:us-east-1               <span class="c"># cloud regions, by shorthand</span>
 <span class="k">pepe</span> ping https://example.com --jsonl &gt; pings.jsonl <span class="c"># no screen: one JSON object per ping</span>
@@ -59,9 +61,11 @@
 <span class="k">pepe</span> ping https://example.com --json -n 10          <span class="c"># the summary as JSON</span>
 <span class="k">pepe</span> ping https://example.com --once                <span class="c"># three quick pings, then why it is slow, and out</span></code></pre></figure>
 <h2 id="targets"><a href="#targets">Targets</a></h2>
-<p>A host without a scheme is <code>https://</code>, unless it has a port or is this machine (<code>localhost</code>, <code>127.0.0.1</code>, <code>::1</code>), where it is <code>http://</code>. A target can be:</p>
-<ul><li>a URL, or a host, or <code>host:port</code>;</li><li><code>aws:REGION</code>, a cloud region by shorthand (<code>ec2.REGION.amazonaws.com</code>);</li><li>an IPv4 range, <code>10.0.0.0/29</code> or <code>10.0.0.0/29:8080</code>, every host of it a target (up to a /24);</li><li>with <code>--all-ips</code>, every address a name resolves to, each a target of its own, named <code>host IP</code>;</li><li>with <code>--tcp</code>, a port: the ping is the connection, nothing is sent; <code>--port</code> is the port for a target that names none (80), and <code>--tcp-rst fail</code> makes a refused connection a failure rather than the answer it is by default (something is there to refuse);</li><li>with <code>--cmd</code>, a command: run in the shell every interval and timed, its exit code the status.</li></ul>
+<p>A host on its own is an ICMP echo; a URL is an HTTP request, and so is <code>host:port</code>, as <code>http://</code>. A target can be:</p>
+<ul><li>a host or an address, pinged with ICMP;</li><li>a URL, or <code>host:port</code>, pinged with HTTP;</li><li><code>aws:REGION</code>, a cloud region by shorthand (<code>ec2.REGION.amazonaws.com</code>);</li><li>an IPv4 range, <code>10.0.0.0/29</code> (ICMP) or <code>10.0.0.0/29:8080</code> (HTTP), every host of it a target (up to a /24);</li><li>with <code>--all-ips</code>, every address a name resolves to, each a target of its own, named <code>host IP</code>;</li><li>with <code>--tcp</code>, a port: the ping is the connection, nothing is sent; <code>--port</code> is the port for a target that names none (80), and <code>--tcp-rst fail</code> makes a refused connection a failure rather than the answer it is by default (something is there to refuse);</li><li>with <code>--cmd</code>, a command: run in the shell every interval and timed, its exit code the status.</li></ul>
 <p><code>--name api,cdn</code> names the targets in order, <code>--color red,#8cb8ff</code> colours their lines, <code>-4</code> and <code>-6</code> pick the address family, and <code>--interface en0</code> (or an address) sends from that interface. At most 256 targets.</p>
+<h2 id="icmp"><a href="#icmp">ICMP</a></h2>
+<p>A host is pinged as <code>ping</code> sends: an echo request of 64 bytes, and the reply's round trip, shown as <code>echo</code>, after the DNS lookup when it is a name. The reply's TTL (the hop limit on IPv6) is in each ping, <code>reply ttl=57</code>, and in the JSON Lines. On macOS and Windows this needs no privilege. On Linux it needs the user's group in <code>net.ipv4.ping_group_range</code>, which systemd sets for everyone; where it isn't, pepe says so and how to allow it (<code>sudo sysctl net.ipv4.ping_group_range=&quot;0 2147483647&quot;</code>), or runs as root. Many hosts and firewalls drop ICMP while serving HTTP: a URL or <code>--tcp</code> pings them anyway. The guardrails hold an ICMP target to <code>--allow-host</code> like any other.</p>
 <h2 id="http-2"><a href="#http-2">HTTP/2</a></h2>
 <p>A ping takes HTTP/2 when the server offers it through ALPN, which most do over TLS, and says so: <code>HTTP/2 200</code> in the once line and the pings list, <code>&quot;http_version&quot;: &quot;HTTP/2&quot;</code> in the report, <code>h2</code> under the TLS details. The phases are the same, the first byte being the response's headers. <code>--http1</code> stays on HTTP/1.1, to compare the two. A server that offers only HTTP/1.1 is noted among the findings. The load-testing modes still speak HTTP/1.1, where pepe's engine is fastest.</p>
 <h2 id="each-phase-every-ping"><a href="#each-phase-every-ping">Each phase, every ping</a></h2>
@@ -95,7 +99,7 @@
     <nav class="turn"><a class="prev" href="dashboard.html"><small>Previous</small>The dashboard</a><a class="next" href="ramp.html"><small>Next</small>Ramp</a></nav>
     <p class="edit"><a href="https://github.com/omarmhaimdat/pepe/edit/master/docs/ping.md">Edit this page on GitHub</a></p>
   </main>
-  <aside class="toc"><div class="label">On this page</div><a href="#targets" class="h2">Targets</a><a href="#http-2" class="h2">HTTP/2</a><a href="#each-phase-every-ping" class="h2">Each phase, every ping</a><a href="#the-screen" class="h2">The screen</a><a href="#keys" class="h3">Keys</a><a href="#what-to-look-at" class="h2">What to look at</a><a href="#limits" class="h2">Limits</a><a href="#flags" class="h2">Flags</a><a href="#without-a-screen" class="h2">Without a screen</a></aside>
+  <aside class="toc"><div class="label">On this page</div><a href="#targets" class="h2">Targets</a><a href="#icmp" class="h2">ICMP</a><a href="#http-2" class="h2">HTTP/2</a><a href="#each-phase-every-ping" class="h2">Each phase, every ping</a><a href="#the-screen" class="h2">The screen</a><a href="#keys" class="h3">Keys</a><a href="#what-to-look-at" class="h2">What to look at</a><a href="#limits" class="h2">Limits</a><a href="#flags" class="h2">Flags</a><a href="#without-a-screen" class="h2">Without a screen</a></aside>
 </div>
 <script src="docs.js" defer></script>
 </body>

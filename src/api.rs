@@ -16,13 +16,37 @@ pub struct ApiRun {
     pub options: PlanOptions,
     pub credentials: Credentials,
     pub endpoints: Vec<Endpoint>,
+    /// Where the spec was found, when it was looked for under a base URL
+    pub found: Option<openapi::Found>,
+}
+
+/// Read a spec, or find it under a base URL, and parse it. `hosts`: the
+/// `--allow-host` lists every request for it is held to.
+pub async fn read_spec(
+    source: &str,
+    server: Option<&str>,
+    hosts: &[Vec<String>],
+) -> Result<(Spec, Option<openapi::Found>), String> {
+    if !openapi::is_base_url(source) {
+        let doc = openapi::load_under(source, hosts).await?;
+        let spec = Spec::parse(&doc, openapi::origin(source), server)?;
+        return Ok((spec, None));
+    }
+    let (found, doc) = openapi::find(source, hosts).await?;
+    // A spec that names no server is the app's at the URL given
+    let names_one =
+        doc.get("servers").and_then(|s| s.get(0)).is_some() || doc.get("host").is_some();
+    let base = source.trim().trim_end_matches('/');
+    let server = server.or((!names_one).then_some(base));
+    let spec = Spec::parse(&doc, Some(&found.url), server)?;
+    Ok((spec, Some(found)))
 }
 
 impl ApiRun {
-    /// Read the spec and plan it with the flags given
-    pub async fn load(api: &ApiArgs) -> Result<Self, String> {
-        let doc = openapi::load(&api.spec).await?;
-        let spec = Spec::parse(&doc, openapi::origin(&api.spec), api.server.as_deref())?;
+    /// Read the spec, or find it under a base URL, and plan it with the
+    /// flags given; every request for it is held to `hosts`
+    pub async fn load(api: &ApiArgs, hosts: &[Vec<String>]) -> Result<Self, String> {
+        let (spec, found) = read_spec(&api.spec, api.server.as_deref(), hosts).await?;
         let credentials = Credentials::parse(&api.auth, &spec)?;
         let options = PlanOptions {
             only: api.only.clone(),
@@ -45,6 +69,7 @@ impl ApiRun {
             options,
             credentials,
             endpoints,
+            found,
         })
     }
 
@@ -190,6 +215,7 @@ mod tests {
             options,
             credentials,
             endpoints,
+            found: None,
         };
         let cli = Cli::parse_from(["pepe", "-H", "X-Run: 1", "api", "x"]);
 
