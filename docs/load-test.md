@@ -56,6 +56,7 @@ In the dashboard, `space` pauses, `+` and `-` change concurrency, `tab` switches
 | `--snapshot <FILE>` | | Write the JSON report so far to this file every minute ([Soak runs](#soak-runs)) |
 | `--metrics <ADDR>` | | Serve the live numbers for Prometheus at `http://ADDR/metrics` ([Output](output.md#prometheus-metrics)) |
 | `--fail-if <CONDITION>` | | Exit 4 when the run crosses it: `'p99 > 300ms'`, `'errors > 1%'` ([Output](output.md#thresholds-that-fail-ci)) |
+| `--assert <ASSERTION>` | | Assert every response body matches: `'contains:ok'`, `'regex:...'`, `'json:$.status == ok'`, `'json:$.data.id'`; repeat for more |
 | `--config <FILE>` | `./pepe.toml` if present | Read settings from a file ([Config file](#config-file)) |
 | `--write-config <FILE>` | | Write the settings as given to a file and exit |
 | `--trace-header <NAME>` | | Response header holding the request id, if not one of the usual ones |

@@ -87,6 +87,9 @@ pub struct Config {
     /// `--requests-csv`: every request, a line each
     #[serde(skip_serializing_if = "Option::is_none")]
     pub requests_csv: Option<PathBuf>,
+    /// `--assert`: response body assertions checked on every response
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub assert: Option<Vec<String>>,
     /// `--allow-host`: the hosts a run may be pointed at
     #[serde(skip_serializing_if = "Option::is_none")]
     pub allow_host: Option<Vec<String>>,
@@ -273,6 +276,7 @@ impl Config {
             redirects,
             snapshot,
             requests_csv,
+            assert,
             allow_host,
             ping
         );
@@ -402,6 +406,9 @@ impl Config {
         // tighten them (see `hold`)
         if let (Some(hosts), true) = (&self.allow_host, cli.allow_host.is_empty()) {
             cli.allow_host = hosts.clone();
+        }
+        if let (Some(assertions), true) = (&self.assert, cli.assert.is_empty()) {
+            cli.assert = assertions.clone();
         }
         hold(cli, std::slice::from_ref(self));
         // Flags can only be switched on from the command line, so an "on"
@@ -544,6 +551,7 @@ impl Config {
             redirects: cli.disable_redirects.then_some(false),
             snapshot: cli.snapshot.clone(),
             requests_csv: cli.requests_csv.clone(),
+            assert: (!cli.assert.is_empty()).then(|| cli.assert.clone()),
             allow_host: (!cli.allow_host.is_empty()).then(|| cli.allow_host.clone()),
             max_requests: cli.max_requests,
             max_rate: cli.max_rate,

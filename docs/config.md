@@ -50,6 +50,7 @@ trace-header = "X-Request-Id"       # the header with a request's id
 export = ["report.html", "summary.md"]   # --export: the report as these
 snapshot = "soak.json"              # --snapshot: on disk, every minute
 requests-csv = "requests.csv"       # --requests-csv: every request, a line each
+assert = ["json:$.status == ok"]    # --assert: body assertions on every response
 webhook = "${SLACK_WEBHOOK_URL}"    # --webhook, or [[webhook]] tables
 
 # Guardrails: checked before anything is sent, in every mode
