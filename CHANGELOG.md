@@ -6,6 +6,103 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.63.0](https://github.com/omarmhaimdat/pepe/compare/v0.62.0...v0.63.0) - 2026-12-06
+
+### Added
+
+- *(api)* find the spec under a base URL, and pepe init ([#264](https://github.com/omarmhaimdat/pepe/pull/264))
+
+  ## What
+
+  - **`pepe api http://localhost:8000`:** a base URL instead of a spec.
+  pepe looks where frameworks serve their spec and uses the first answer
+  that is one:
+    - FastAPI `/openapi.json`
+    - NestJS `/api-json`, `/docs-json`, `/swagger-json`
+    - Spring `/v3/api-docs` (and `.yaml`), `/v2/api-docs`
+    - ASP.NET `/swagger/v1/swagger.json`, `/openapi/v1.json`
+    - Django `/api/schema/`, `/swagger/?format=openapi`
+    - `/swagger.json` and `/openapi.yaml`
+
+  It says where it found the spec (`found the spec at …/openapi.json
+  (FastAPI)`), and the JSON report gets `spec_found`. When none answers,
+  the error lists what each place said. If nothing is listening, the
+  search stops at once. `--dry-run` lists the places it would look and
+  sends nothing.
+  - **`pepe init URL|SPEC`:** writes a saved test per endpoint into
+  `.pepe/tests/`, named like `get-pets-id`.
+    - GET, HEAD and OPTIONS only, unless `--include-writes`.
+    - It never overwrites a file; existing ones are listed as skipped.
+    - `--dry-run` lists what it would write. `--json` is supported.
+  - `-n`, `-c`, `-z`, `--rate`, `-H`, `-t` and `--warmup` are copied into
+  the tests only when typed.
+  - **Server-Timing recipes** in `docs/load-test.md`, one each for
+  FastAPI, Django, Express/NestJS, Spring and ASP.NET Core. They give pepe
+  the server's own time to read.
+
+  ## Tightening
+
+  Fetching a spec, and every redirect on the way, is now checked against
+  `--allow-host`, in the interactive mode too. Before, the spec fetch
+  wasn't checked at all.
+
+  ## Checked
+
+  - `cargo test`, clippy and fmt pass.
+  - New tests:
+  - `find` against a local server (found at `/v3/api-docs`; not found,
+  with what each place said; nothing listening).
+    - `is_base_url` and `probes`.
+    - The `--allow-host` refusal.
+    - `Store::create` never overwriting.
+    - Init naming and planning.
+  - Against a local FastAPI-shaped server:
+    - `init --dry-run`
+    - `init` writing two tests, then skipping them on a second run
+    - `pepe api BASE --only 'GET /pets'`
+
+
+
+### Other
+
+- *(roadmap)* add upcoming protocol, realism and streaming items, sync shipped versions ([#268](https://github.com/omarmhaimdat/pepe/pull/268))
+
+  ## What
+
+  Updates `ROADMAP.md` with planned items and brings shipped versions up
+  to date:
+
+  - **Scale and operations:** marks **Distributed runs** (`pepe serve` +
+  `pepe worker --join`) shipped in `v0.56.0`; adds **Multi-stage load
+  profiles** (`--stages` / `[stages]`) and **Poisson arrivals**
+  (`--distribution poisson`).
+  - **Analysis and insights:** adds **Streaming and SSE endpoints** (time
+  to first event, inter-event latency, events per second).
+  - **Scenarios and realism:** adds **Response body assertions**
+  (`--assert`), **Richer flows** (think time, cookie jar,
+  `[setup]`/`[teardown]`), **Built-in dynamic variables**, **HAR import**,
+  and **Request bodies from files and multipart uploads**.
+  - **Speed on Linux:** adds **Profile-guided optimization (PGO)**.
+  - **Protocols and network (new section 6b):** adds **HTTP/2 on the load
+  path** (`--http2`), **Enterprise TLS** (`--cacert`, `--cert`, `--key`),
+  and **Host and network overrides** (`--resolve`/`--connect-to`,
+  `--ipv4`/`--ipv6`, `--unix-socket`); updates **Not now** accordingly.
+  - **Shipped versions:** replaces `"next release"` entries with the
+  actual release tags (`v0.44.0` through `v0.55.2`).
+
+  ## Why
+
+  Keeps `ROADMAP.md` accurate as of `v0.61.1` and captures the next set of
+  protocol, load-modeling, and usability work.
+
+  ## Checked
+
+  - Documentation-only change (`ROADMAP.md`); no code, flags, or generated
+  docs modified.
+  - Verified each shipped version tag against `git tag --contains
+  <commit>`.
+
+
 ## [0.62.0](https://github.com/omarmhaimdat/pepe/compare/v0.61.1...v0.62.0) - 2026-12-02
 
 ### Added
