@@ -239,7 +239,14 @@ pub(crate) async fn run_interactive(
                 }
             }
             Some(cli::Command::Api(api)) => {
-                let mut run = match crate::api::ApiRun::load(&api).await {
+                // Fetching the spec, or looking for it, is traffic too
+                let guard = guard::Guard::of(&args);
+                if let Err(e) = guard.check_spec(&api.spec) {
+                    error = Some(e);
+                    setup = true;
+                    continue;
+                }
+                let mut run = match crate::api::ApiRun::load(&api, &guard.hosts).await {
                     Ok(run) => run,
                     Err(e) => {
                         error = Some(e);

@@ -348,6 +348,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
         }
         return modes::flow::run_flow(&args, &what).await;
     }
+    if let Some(cli::Command::Init(what)) = args.command.clone() {
+        return modes::init::run_init(&args, &what, &matches).await;
+    }
     if let Some(cli::Command::Api(api)) = args.command.clone() {
         if api.spec.is_empty() {
             // With nothing to load yet, the setup screen asks for the spec:

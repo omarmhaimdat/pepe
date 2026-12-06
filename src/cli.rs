@@ -310,6 +310,8 @@ pub enum Command {
     History(HistoryArgs),
     /// Load-test every endpoint of an OpenAPI spec
     Api(ApiArgs),
+    /// Write a saved test per endpoint of an OpenAPI spec into .pepe/tests/, to start a project's tests from
+    Init(InitArgs),
     /// Run a sequence of requests from a flow file, each step fed by the last
     Flow(FlowArgs),
     /// Send the URLs of an access log in their real proportions
@@ -784,6 +786,37 @@ pub struct ApiArgs {
     pub set: Vec<String>,
 
     /// Let --all, --tag and --only switch on POST, PUT, PATCH and DELETE too
+    #[arg(long)]
+    pub include_writes: bool,
+}
+
+#[derive(clap::Args, Debug, Clone, Default)]
+pub struct InitArgs {
+    /// The OpenAPI spec: a file, a URL, or the app's base URL to look for
+    /// it under, as in `pepe init http://localhost:8000`
+    pub spec: String,
+
+    /// Base URL the tests send to, instead of the spec's server
+    #[arg(long)]
+    pub server: Option<String>,
+
+    /// Only the endpoints with this tag, e.g. --tag Billing
+    #[arg(long)]
+    pub tag: Vec<String>,
+
+    /// Only the endpoints matching this, e.g. 'GET /pets*' or '/pets/*'
+    #[arg(long)]
+    pub only: Vec<String>,
+
+    /// Leave out endpoints matching this
+    #[arg(long)]
+    pub skip: Vec<String>,
+
+    /// A parameter's value, written into the tests: --set id=42
+    #[arg(long = "set", value_name = "NAME=VALUE")]
+    pub set: Vec<String>,
+
+    /// Write tests for POST, PUT, PATCH and DELETE too, not only reads
     #[arg(long)]
     pub include_writes: bool,
 }
@@ -1774,7 +1807,7 @@ mod tests {
             "{bare}"
         );
         assert!(
-            bare.contains("ping, ramp, compare, rerun, history, api, flow"),
+            bare.contains("ping, ramp, compare, rerun, history, api, init, flow"),
             "{bare}"
         );
         assert!(bare.contains("pepe self-update"), "{bare}");

@@ -157,7 +157,10 @@ screen as a live web page; the link it prints carries the page's token.
 ## A whole API, a journey, real traffic
 
 `pepe api openapi.yaml --all --json` (writes need `--include-writes`;
-`--set id=1,2,3` gives values) with `endpoints[]`; `pepe flow
+`--set id=1,2,3` gives values) with `endpoints[]`; given the app's base
+URL (`pepe api http://localhost:8000`) it looks for the spec where
+frameworks serve it and says where in `spec_found`; `pepe init SPEC`
+writes a saved test per GET endpoint into `.pepe/tests/`, sending nothing; `pepe flow
 checkout.toml --json` with `flow.steps[]`; `pepe replay access.log
 --base-url "$STAGING" --json` with `replay.urls[]`.
 
