@@ -2,16 +2,18 @@
 
 ![pepe ping: two targets on the graph, then the phases of one, then the pings themselves with one opened](assets/ping.gif)
 
-Ping, with HTTP instead of ICMP, and a graph. `pepe ping` sends one request every second to each target and draws its latency over time, with each ping split into where its time went: the DNS lookup, the TCP connect, the TLS handshake, the wait for the first byte and the download. It is what to leave open in a corner of the screen while something is deployed, and the on-ramp to a load test: the same `-H`, `-m`, `-d`, `-k`, `-p` and `-t` apply.
+Ping, and a graph. A host is pinged as `ping` does, with an ICMP echo; a URL with an HTTP request, split into where its time went: the DNS lookup, the TCP connect, the TLS handshake, the wait for the first byte and the download. `pepe ping` sends one every second to each target and draws its latency over time. It is what to leave open in a corner of the screen while something is deployed, and the on-ramp to a load test: the same `-H`, `-m`, `-d`, `-k`, `-p` and `-t` apply.
 
 ```bash
+pepe ping example.com                               # an ICMP echo a second, as ping does
 pepe ping https://example.com                       # a request a second, forever; q leaves the summary
-pepe ping api.example.com cdn.example.com --name api,cdn   # several, each a line on the graph
+pepe ping https://api.example.com https://cdn.example.com --name api,cdn   # several, each a line on the graph
 pepe ping https://example.com --every 200ms --window 5m    # faster, with five minutes on screen
 pepe ping https://api.example.com/health --slo total=300,ttfb=100 --bell   # limits; exit 4 if broken
 pepe ping example.com --all-ips -4                  # every IPv4 address it resolves to, each its own line
 pepe ping db.internal --tcp --port 5432             # only connect: a TCP ping of the port
-pepe ping 10.0.0.0/29:8080                          # every host of a range
+pepe ping 10.0.0.0/29                               # every host of a range, by ICMP
+pepe ping 10.0.0.0/29:8080                          # every host of a range, over HTTP
 pepe ping --cmd 'dig example.com' 'curl -s https://example.com'   # commands, timed
 pepe ping aws:eu-west-1 aws:us-east-1               # cloud regions, by shorthand
 pepe ping https://example.com --jsonl > pings.jsonl # no screen: one JSON object per ping
@@ -22,16 +24,21 @@ pepe ping https://example.com --once                # three quick pings, then wh
 
 ## Targets
 
-A host without a scheme is `https://`, unless it has a port or is this machine (`localhost`, `127.0.0.1`, `::1`), where it is `http://`. A target can be:
+A host on its own is an ICMP echo; a URL is an HTTP request, and so is `host:port`, as `http://`. A target can be:
 
-- a URL, or a host, or `host:port`;
+- a host or an address, pinged with ICMP;
+- a URL, or `host:port`, pinged with HTTP;
 - `aws:REGION`, a cloud region by shorthand (`ec2.REGION.amazonaws.com`);
-- an IPv4 range, `10.0.0.0/29` or `10.0.0.0/29:8080`, every host of it a target (up to a /24);
+- an IPv4 range, `10.0.0.0/29` (ICMP) or `10.0.0.0/29:8080` (HTTP), every host of it a target (up to a /24);
 - with `--all-ips`, every address a name resolves to, each a target of its own, named `host IP`;
 - with `--tcp`, a port: the ping is the connection, nothing is sent; `--port` is the port for a target that names none (80), and `--tcp-rst fail` makes a refused connection a failure rather than the answer it is by default (something is there to refuse);
 - with `--cmd`, a command: run in the shell every interval and timed, its exit code the status.
 
 `--name api,cdn` names the targets in order, `--color red,#8cb8ff` colours their lines, `-4` and `-6` pick the address family, and `--interface en0` (or an address) sends from that interface. At most 256 targets.
+
+## ICMP
+
+A host is pinged as `ping` sends: an echo request of 64 bytes, and the reply's round trip, shown as `echo`, after the DNS lookup when it is a name. The reply's TTL (the hop limit on IPv6) is in each ping, `reply ttl=57`, and in the JSON Lines. On macOS and Windows this needs no privilege. On Linux it needs the user's group in `net.ipv4.ping_group_range`, which systemd sets for everyone; where it isn't, pepe says so and how to allow it (`sudo sysctl net.ipv4.ping_group_range="0 2147483647"`), or runs as root. Many hosts and firewalls drop ICMP while serving HTTP: a URL or `--tcp` pings them anyway. The guardrails hold an ICMP target to `--allow-host` like any other.
 
 ## HTTP/2
 

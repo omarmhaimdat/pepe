@@ -619,9 +619,9 @@ pub fn tools() -> Vec<Value> {
         }),
         json!({
             "name": "ping",
-            "description": "Ping URLs over HTTP: a request every interval to each target, each split into DNS, connect, TLS, first byte and download, with loss, jitter, percentiles, the TLS session, the certificate's expiry, and findings that say what to look at. Five pings by default.",
+            "description": "Ping hosts with ICMP, as ping does, or URLs over HTTP: a request every interval to each URL, each split into DNS, connect, TLS, first byte and download, with loss, jitter, percentiles, the TLS session, the certificate's expiry, and findings that say what to look at. Five pings by default.",
             "inputSchema": schema(&["targets"], &|p| {
-                p.insert("targets".into(), strings("URLs or hosts; several are reported apart"));
+                p.insert("targets".into(), strings("URLs (HTTP, with the phases), or hosts alone (an ICMP echo); several are reported apart"));
                 p.insert("count".into(), integer("Pings per target (5)"));
                 p.insert("duration".into(), string("Ping for this long instead: '30s'"));
                 p.insert("every".into(), string("Time between pings: '1s', '200ms'"));
@@ -651,7 +651,7 @@ pub fn tools() -> Vec<Value> {
             "name": "api",
             "description": "Load-test the endpoints of an OpenAPI 3 or Swagger 2 spec, picked by tag or pattern; the report has an entry per endpoint.",
             "inputSchema": schema(&["spec"], &|p| {
-                p.insert("spec".into(), string("The spec: a file path or a URL"));
+                p.insert("spec".into(), string("The spec: a file path, a URL, or the app's base URL to look for it under"));
                 p.insert("server".into(), string("Send here instead of the spec's server"));
                 p.insert("auth".into(), strings("Credentials: 'bearer:TOKEN', 'basic:USER:PASSWORD', 'apikey:VALUE', 'header:NAME=VALUE', 'query:NAME=VALUE'"));
                 p.insert("all".into(), boolean("Run every endpoint that has the values it needs"));
@@ -715,7 +715,7 @@ pub fn tools() -> Vec<Value> {
         let name = tool["name"].as_str().unwrap_or("").to_string();
         let title = match name.as_str() {
             "run" => "Load-test a URL",
-            "ping" => "Ping URLs over HTTP",
+            "ping" => "Ping hosts or URLs",
             "ramp" => "Find a URL's capacity",
             "api" => "Load-test an OpenAPI spec",
             "flow" => "Run a request flow",

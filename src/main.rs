@@ -23,6 +23,7 @@ mod exporter;
 mod flow;
 mod guard;
 mod html;
+mod icmp;
 mod insights;
 mod json_report;
 mod load;
@@ -347,6 +348,9 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
             std::process::exit(2);
         }
         return modes::flow::run_flow(&args, &what).await;
+    }
+    if let Some(cli::Command::Init(what)) = args.command.clone() {
+        return modes::init::run_init(&args, &what, &matches).await;
     }
     if let Some(cli::Command::Api(api)) = args.command.clone() {
         if api.spec.is_empty() {

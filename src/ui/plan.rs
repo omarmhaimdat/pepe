@@ -2261,6 +2261,7 @@ mod tests {
             options,
             credentials: Credentials::default(),
             endpoints,
+            found: None,
         }
     }
 
