@@ -67,6 +67,17 @@ pub struct Cli {
     #[arg(long, global = true, value_name = "PER_SECOND")]
     pub rate: Option<f64>,
 
+    /// Arrival spacing under `--rate`: `uniform` (evenly spaced, default)
+    /// or `poisson` (exponential inter-arrival times)
+    #[arg(long, global = true, default_value_t = crate::load::Distribution::Uniform, value_name = "MODE")]
+    pub distribution: crate::load::Distribution,
+
+    /// Multi-stage load profile: comma-separated `DURATION:TARGET` stages
+    /// ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival
+    /// rate (e.g. `30s:100/s,2m:500/s`); repeat for more
+    #[arg(long, global = true, value_name = "STAGES")]
+    pub stages: Vec<String>,
+
     /// HTTP request body
     #[arg(short = 'd', long, global = true)]
     pub body: Option<String>,
@@ -831,6 +842,14 @@ pub struct InitArgs {
 
 impl Cli {
     pub fn validate(&mut self) -> Result<(), Error> {
+        if !self.stages.is_empty() {
+            crate::stages::parse_stages(&self.stages).map_err(|e| {
+                Error::raw(
+                    clap::error::ErrorKind::ValueValidation,
+                    format!("--stages: {e}"),
+                )
+            })?;
+        }
         if let Some(warmup) = &self.warmup {
             Self::parse_duration_for("--warmup", warmup)?;
         }
@@ -1365,6 +1384,14 @@ impl Cli {
             .and_then(|d| Self::parse_duration(d).ok())
             .map(std::time::Duration::from_millis)
             .filter(|d| !d.is_zero())
+    }
+
+    /// `--stages`, parsed (already validated by `validate`)
+    pub fn parsed_stages(&self) -> Option<Vec<crate::stages::Stage>> {
+        if self.stages.is_empty() {
+            return None;
+        }
+        crate::stages::parse_stages(&self.stages).ok()
     }
 
     pub fn run_duration(&self) -> Option<std::time::Duration> {

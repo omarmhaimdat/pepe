@@ -50,6 +50,8 @@ In the dashboard, `space` pauses, `+` and `-` change concurrency, `tab` switches
 | `--warmup <TIME>` | | Send for this long before counting anything ([Warm-up](#warm-up)) |
 | `--threads <N\|auto>` | 1 | Threads sending requests; `auto` adds them as they're needed ([Threads](#threads)) |
 | `--rate <PER_SECOND>` | | Start this many requests a second, spread evenly ([Arrival rate](#arrival-rate)) |
+| `--distribution <MODE>` | `uniform` | Arrival spacing under `--rate`: `uniform` or `poisson` (exponential inter-arrival times) |
+| `--stages <STAGES>` | | Multi-stage profile: `DURATION:TARGET` list ramping concurrency (`30s:50,2m:50,30s:0`) or rate (`30s:100/s,2m:500/s`) |
 | `--curl` | | Read the request from a curl command ([A curl command](#a-curl-command)) |
 | `-i`, `--setup` | | Open the setup screen filled in from the flags |
 | `--json` | | No dashboard: run to completion and print a JSON report ([Output](output.md)) |

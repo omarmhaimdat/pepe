@@ -62,6 +62,7 @@ requests = 1000                     <span class="c"># -n</span>
 duration = &quot;1m&quot;                     <span class="c"># -z; wins over requests</span>
 concurrency = 50                    <span class="c"># -c; one per core when left out</span>
 rate = 500                          <span class="c"># --rate: started a second</span>
+distribution = &quot;uniform&quot;            <span class="c"># --distribution: &quot;uniform&quot; or &quot;poisson&quot;</span>
 warmup = &quot;5s&quot;                       <span class="c"># --warmup: sent, not counted</span>
 threads = &quot;auto&quot;                    <span class="c"># --threads: a number, or &quot;auto&quot;</span>
 timeout = 5                         <span class="c"># -t, in seconds; 20 when left out</span>
