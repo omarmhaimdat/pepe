@@ -6,6 +6,74 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.65.0](https://github.com/omarmhaimdat/pepe/compare/v0.64.0...v0.65.0) - 2026-12-07
+
+### Added
+
+- *(load)* add HTTP/2 support on the load path (--http2, --http2-max-streams) ([#271](https://github.com/omarmhaimdat/pepe/pull/271))
+
+  ## What
+
+  Adds HTTP/2 multiplexing to the load engine (`--http2` and
+  `--http2-max-streams`):
+
+  ```bash
+  pepe --http2 --http2-max-streams 100 -z 30s -c 200 https://api.example.com/health
+  pepe --http2 -n 5000 -c 64 http://localhost:8080/
+  ```
+
+  - **Per-shard HTTP/2 pool (`src/h2_load.rs`):** multiplexes up to
+  `--http2-max-streams` (default 100) concurrent streams per connection
+  over `tokio-rustls` (ALPN `h2`) for HTTPS and prior-knowledge `h2c` for
+  plain HTTP, opening additional connections automatically when
+  concurrency exceeds the per-connection stream cap.
+  - **Full engine integration:** plugs into `ResponseStats` via
+  `Answer::H2` for phase timings (`connect`, `ttfb`, `download`),
+  `Server-Timing`, cache headers, `traceparent`, failure body previews,
+  redirects (respecting `--allow-host` and `--disable-redirects`), and
+  flows (`pepe flow`).
+  - **Config, MCP, and docs:** adds `http2` and `http2-max-streams` to
+  `pepe.toml`, `pepe mcp` tools, completions, man pages, and docs.
+
+  ## Why
+
+  Production APIs behind CDNs, load balancers, and reverse proxies heavily
+  serve HTTP/2. Supporting `--http2` on the load path enables testing
+  HTTP/2 multiplexing and stream concurrency limits directly from `pepe`
+  using the existing `h2` dependency.
+
+  ## Checked
+
+  - `cargo test` (489 tests passed, including new `h2_load` multiplexing,
+  POST body, redirect, and connection-scaling tests)
+  - `cargo clippy --all-targets -- -D warnings` (passed)
+  - `cargo fmt --check` (passed)
+  - `UPDATE_CONTRIB=1 cargo test contrib` and `python3 site/build-docs.py`
+  (passed)
+
+
+
+### Other
+
+- the roadmap brought up to date ([#266](https://github.com/omarmhaimdat/pepe/pull/266))
+
+  ## What
+
+  - Items marked "next release" that have since shipped now carry their
+  versions:
+    - `--vars`: v0.44.0
+    - webhooks: v0.45.0
+    - Slack live: v0.46.0
+    - Slack interactive: v0.47.0
+    - HTML report: v0.50.0
+    - flows on the direct path: v0.55.2
+  - Distributed runs are ticked (`pepe serve` and `pepe worker --join`,
+  v0.56.0 to v0.58.0). So is `logs --serve` (v0.59.0 to v0.61.0).
+  - ICMP for a host is listed under "Every day", for the next release.
+
+  The 1.0 section is unchanged.
+
+
 ## [0.64.0](https://github.com/omarmhaimdat/pepe/compare/v0.63.0...v0.64.0) - 2026-12-06
 
 ### Added
