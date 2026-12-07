@@ -50,12 +50,12 @@ Runs that are longer, bigger, or part of a pipeline.
       browser — v0.56.0 to v0.58.0
 - [x] **nginx's logs in a browser** (M): `pepe logs --serve`, the logs
       screen as a live web page — v0.59.0 to v0.61.0
-- [ ] **Multi-stage load profiles** (M). `--stages` and `[stages]` in
+- [x] **Multi-stage load profiles** (M): `--stages` and `[[stages]]` in
       `pepe.toml` (ramp up, hold, spike, ramp down) for shaped traffic
-      rather than a single flat level.
-- [ ] **Poisson arrivals** (S). `--distribution poisson` (exponential
+      rather than a single flat level — next release
+- [x] **Poisson arrivals** (S): `--distribution poisson` (exponential
       inter-arrival times) next to uniform `--rate` pacing, so requests
-      don't synchronize into artificial waves.
+      don't synchronize into artificial waves — next release
 
 ## 3. Analysis and insights
 

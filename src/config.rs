@@ -45,6 +45,12 @@ pub struct Config {
     /// `--rate`: requests started per second
     #[serde(skip_serializing_if = "Option::is_none")]
     pub rate: Option<f64>,
+    /// `--distribution`: `uniform` or `poisson`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub distribution: Option<crate::load::Distribution>,
+    /// `[[stages]]`: multi-stage load profile
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub stages: Option<Vec<crate::stages::StageConfig>>,
     /// `--warmup`, e.g. "5s"
     #[serde(skip_serializing_if = "Option::is_none")]
     pub warmup: Option<String>,
@@ -262,6 +268,8 @@ impl Config {
             timeout,
             threads,
             rate,
+            distribution,
+            stages,
             warmup,
             trace_header,
             webhook,
@@ -373,6 +381,18 @@ impl Config {
         }
         if cli.rate.is_none() {
             cli.rate = self.rate;
+        }
+        if let (Some(dist), false) = (self.distribution, typed("distribution")) {
+            cli.distribution = dist;
+        }
+        if let (Some(stages), true) = (&self.stages, cli.stages.is_empty()) {
+            let mut specs = Vec::with_capacity(stages.len());
+            for s in stages {
+                if let Ok(spec) = s.to_spec() {
+                    specs.push(spec);
+                }
+            }
+            cli.stages = specs;
         }
         if cli.warmup.is_none() {
             cli.warmup = self.warmup.clone();
@@ -531,6 +551,13 @@ impl Config {
             timeout: (cli.timeout != defaults.timeout).then_some(cli.timeout),
             threads: cli.threads,
             rate: cli.rate,
+            distribution: (cli.distribution != crate::load::Distribution::Uniform)
+                .then_some(cli.distribution),
+            stages: cli.parsed_stages().map(|s| {
+                s.iter()
+                    .map(crate::stages::StageConfig::from_stage)
+                    .collect()
+            }),
             warmup: cli.warmup.clone(),
             trace_header: cli.trace_header.clone(),
             vars: cli.vars.clone(),

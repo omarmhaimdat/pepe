@@ -362,6 +362,8 @@ pub(crate) fn load_flags(argv: &mut Vec<String>, args: &Value) {
         }
     }
     flag(argv, args, "rate", "--rate");
+    flag(argv, args, "distribution", "--distribution");
+    flags(argv, args, "stages", "--stages");
     flag(argv, args, "warmup", "--warmup");
     flag(argv, args, "threads", "--threads");
     flag(argv, args, "timeout", "-t");
@@ -591,6 +593,16 @@ pub fn tools() -> Vec<Value> {
             integer("Requests in flight at once (one per core)"),
         );
         props.insert("rate".into(), number("Start this many requests a second, spread evenly; concurrency is then the most in flight"));
+        props.insert(
+            "distribution".into(),
+            string("Arrival spacing under rate: 'uniform' (default) or 'poisson'"),
+        );
+        props.insert(
+            "stages".into(),
+            strings(
+                "Multi-stage profile entries, e.g. '30s:50,2m:50,30s:200' or '30s:100/s,1m:500/s'",
+            ),
+        );
         props.insert(
             "warmup".into(),
             string("Send for this long before measuring: '5s'"),
