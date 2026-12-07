@@ -378,6 +378,8 @@ fn request_flags(argv: &mut Vec<String>, args: &Value) {
     switch(argv, args, "no_keepalive", "--disable-keepalive");
     switch(argv, args, "no_redirects", "--disable-redirects");
     switch(argv, args, "no_compression", "--disable-compression");
+    switch(argv, args, "http2", "--http2");
+    flag(argv, args, "http2_max_streams", "--http2-max-streams");
     flag(argv, args, "user_agent", "--user-agent");
     switch(argv, args, "dry_run", "--dry-run");
     flags(argv, args, "webhook", "--webhook");
@@ -546,6 +548,14 @@ pub fn tools() -> Vec<Value> {
         props.insert(
             "no_keepalive".into(),
             boolean("A new connection for every request"),
+        );
+        props.insert(
+            "http2".into(),
+            boolean("Send requests over HTTP/2 (ALPN over TLS, h2c over HTTP)"),
+        );
+        props.insert(
+            "http2_max_streams".into(),
+            integer("Maximum concurrent HTTP/2 streams per connection (100)"),
         );
         props.insert(
             "no_redirects".into(),

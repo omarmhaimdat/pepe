@@ -99,6 +99,7 @@ pub enum Answer<'a> {
     /// With the piece of the body read last
     Reqwest(Box<reqwest::Response>, Bytes),
     Direct(direct::Response<'a>, &'a reqwest::Url),
+    H2(Box<crate::h2_load::Response>, &'a reqwest::Url),
 }
 
 impl From<reqwest::Response> for Answer<'_> {
@@ -112,6 +113,7 @@ impl Answer<'_> {
         match self {
             Self::Reqwest(r, _) => r.status(),
             Self::Direct(r, _) => r.status,
+            Self::H2(r, _) => r.status,
         }
     }
 
@@ -136,6 +138,11 @@ impl Answer<'_> {
                 trace::request_id(r.headers()),
                 trace::server_timing(r.headers()),
             ),
+            Self::H2(r, _) => (
+                CacheStatus::parse_headers(fields(&r.headers)),
+                trace::request_id(fields(&r.headers)),
+                trace::server_timing(fields(&r.headers)),
+            ),
         }
     }
 
@@ -143,6 +150,7 @@ impl Answer<'_> {
         match self {
             Self::Reqwest(r, _) => r.headers().clone(),
             Self::Direct(r, _) => r.header_map(),
+            Self::H2(r, _) => r.headers.clone(),
         }
     }
 
@@ -150,6 +158,7 @@ impl Answer<'_> {
         let (version, remote_addr, final_url) = match self {
             Self::Reqwest(r, _) => (r.version(), r.remote_addr(), r.url().to_string()),
             Self::Direct(r, url) => (r.version, r.remote_addr, url.to_string()),
+            Self::H2(r, url) => (r.version, r.remote_addr, url.to_string()),
         };
         Detail {
             version,
@@ -172,6 +181,7 @@ impl Answer<'_> {
                 Err(e) => Err(Failure::from(&e)),
             },
             Self::Direct(r, _) => r.chunk().await,
+            Self::H2(r, _) => r.chunk().await,
         }
     }
 }

@@ -95,6 +95,17 @@ pub struct Cli {
     #[arg(long, global = true)]
     pub disable_redirects: bool,
 
+    /// Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over
+    /// plain HTTP), multiplexing up to `--http2-max-streams` requests per
+    /// connection
+    #[arg(long, global = true)]
+    pub http2: bool,
+
+    /// Maximum concurrent HTTP/2 streams multiplexed on one connection
+    /// (default 100; implies `--http2`)
+    #[arg(long, global = true, value_name = "N")]
+    pub http2_max_streams: Option<u32>,
+
     /// Output results in JSON format
     #[arg(long, global = true)]
     pub json: bool,
@@ -831,6 +842,14 @@ pub struct InitArgs {
 
 impl Cli {
     pub fn validate(&mut self) -> Result<(), Error> {
+        if let Some(streams) = self.http2_max_streams {
+            if streams == 0 {
+                return Err(Error::raw(
+                    clap::error::ErrorKind::ValueValidation,
+                    "--http2-max-streams 0: must be at least 1, as in --http2-max-streams 100",
+                ));
+            }
+        }
         if let Some(warmup) = &self.warmup {
             Self::parse_duration_for("--warmup", warmup)?;
         }
@@ -1314,10 +1333,15 @@ impl Cli {
             (self.disable_redirects, "--disable-redirects"),
             (self.disable_keepalive, "--disable-keepalive"),
             (self.disable_compression, "--disable-compression"),
+            (self.http2 || self.http2_max_streams.is_some(), "--http2"),
         ] {
             if on {
                 parts.push(name.to_string());
             }
+        }
+        if let Some(streams) = self.http2_max_streams {
+            parts.push("--http2-max-streams".to_string());
+            parts.push(streams.to_string());
         }
         parts.extend(switches.iter().map(|s| s.to_string()));
         parts.extend(slack_flags);
@@ -1354,6 +1378,11 @@ impl Cli {
                 None => crate::request::IDLE_CONNECTIONS,
             },
             allowed_hosts: crate::guard::Guard::of(self).hosts,
+            http2: self.http2 || self.http2_max_streams.is_some(),
+            http2_max_streams: self
+                .http2_max_streams
+                .unwrap_or(crate::h2_load::DEFAULT_MAX_STREAMS)
+                .max(1),
         }
     }
 

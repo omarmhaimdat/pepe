@@ -47,6 +47,8 @@ In the dashboard, `space` pauses, `+` and `-` change concurrency, `tab` switches
 | `--disable-compression` | | Don't ask for gzip |
 | `--disable-keepalive` | | Open a new connection for every request |
 | `--disable-redirects` | | Don't follow redirects |
+| `--http2` | | Send requests over HTTP/2 (ALPN over TLS, prior-knowledge `h2c` over plain HTTP) |
+| `--http2-max-streams <N>` | 100 | Maximum concurrent HTTP/2 streams multiplexed on one connection (implies `--http2`) |
 | `--warmup <TIME>` | | Send for this long before counting anything ([Warm-up](#warm-up)) |
 | `--threads <N\|auto>` | 1 | Threads sending requests; `auto` adds them as they're needed ([Threads](#threads)) |
 | `--rate <PER_SECOND>` | | Start this many requests a second, spread evenly ([Arrival rate](#arrival-rate)) |

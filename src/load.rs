@@ -1590,24 +1590,34 @@ async fn send_step(
         )?;
         Some((setup, route))
     });
-    let (mut stats, kept) = match direct {
-        Some((setup, route)) => match lines.send(setup, &route, start, None).await {
-            Ok(direct::Sent::Redirected { status, location }) => {
+    let (mut stats, kept) = if let Some(pool) = shard.sender.h2.as_deref() {
+        let body = request
+            .body()
+            .and_then(|b| b.as_bytes())
+            .map(bytes::Bytes::copy_from_slice);
+        match pool
+            .send(
+                request.method(),
+                request.url(),
+                request.headers(),
+                body.clone(),
+                start,
+                None,
+            )
+            .await
+        {
+            Ok(crate::h2_load::Sent::Redirected { status, location }) => {
                 let hop = Hop {
                     status,
                     location,
                     start,
                 };
-                let body = request
-                    .body()
-                    .and_then(|b| b.as_bytes())
-                    .map(bytes::Bytes::copy_from_slice);
                 let response = match follow(
                     request.method(),
                     request.url(),
                     body,
                     request.headers(),
-                    setup.headers(),
+                    pool.headers(),
                     &hop,
                 ) {
                     Ok(next) => send_hop(shard, next).await,
@@ -1623,36 +1633,88 @@ async fn send_step(
             sent => {
                 let ttfb = start.elapsed();
                 let response = sent.map(|sent| match sent {
-                    direct::Sent::Answered(response) => response,
-                    direct::Sent::Redirected { .. } => unreachable!("taken above"),
+                    crate::h2_load::Sent::Answered(response) => response,
+                    crate::h2_load::Sent::Redirected { .. } => unreachable!("taken above"),
                 });
                 let capture = shared.previews
                     && matches!(&response, Ok(r) if shared.details.claim(!r.status.is_success()));
-                let response = response.map(|r| Answer::Direct(r, request.url()));
-                let read = ResponseStats::with_body(
-                    response,
-                    start,
-                    ttfb,
-                    shared.preview(),
-                    capture,
-                    body_cap,
-                )
-                .await;
-                lines.done(setup, &route, read.0.error.is_some());
-                read
+                let response = response.map(|r| Answer::H2(Box::new(r), request.url()));
+                ResponseStats::with_body(response, start, ttfb, shared.preview(), capture, body_cap)
+                    .await
             }
-        },
-        None => {
-            let response = match shard.sender.client() {
-                Ok(client) => client.execute(request).await.map_err(|e| Failure::from(&e)),
-                Err(failure) => Err(failure),
-            };
-            let ttfb = start.elapsed();
-            let capture = shared.previews
-                && matches!(&response, Ok(r) if shared.details.claim(!r.status().is_success()));
-            let response = response.map(Answer::from);
-            ResponseStats::with_body(response, start, ttfb, shared.preview(), capture, body_cap)
-                .await
+        }
+    } else {
+        match direct {
+            Some((setup, route)) => match lines.send(setup, &route, start, None).await {
+                Ok(direct::Sent::Redirected { status, location }) => {
+                    let hop = Hop {
+                        status,
+                        location,
+                        start,
+                    };
+                    let body = request
+                        .body()
+                        .and_then(|b| b.as_bytes())
+                        .map(bytes::Bytes::copy_from_slice);
+                    let response = match follow(
+                        request.method(),
+                        request.url(),
+                        body,
+                        request.headers(),
+                        setup.headers(),
+                        &hop,
+                    ) {
+                        Ok(next) => send_hop(shard, next).await,
+                        Err(failure) => Err(failure),
+                    };
+                    let ttfb = start.elapsed();
+                    let capture = shared.previews
+                        && matches!(&response, Ok(r) if shared.details.claim(!r.status().is_success()));
+                    let response = response.map(Answer::from);
+                    ResponseStats::with_body(
+                        response,
+                        start,
+                        ttfb,
+                        shared.preview(),
+                        capture,
+                        body_cap,
+                    )
+                    .await
+                }
+                sent => {
+                    let ttfb = start.elapsed();
+                    let response = sent.map(|sent| match sent {
+                        direct::Sent::Answered(response) => response,
+                        direct::Sent::Redirected { .. } => unreachable!("taken above"),
+                    });
+                    let capture = shared.previews
+                        && matches!(&response, Ok(r) if shared.details.claim(!r.status.is_success()));
+                    let response = response.map(|r| Answer::Direct(r, request.url()));
+                    let read = ResponseStats::with_body(
+                        response,
+                        start,
+                        ttfb,
+                        shared.preview(),
+                        capture,
+                        body_cap,
+                    )
+                    .await;
+                    lines.done(setup, &route, read.0.error.is_some());
+                    read
+                }
+            },
+            None => {
+                let response = match shard.sender.client() {
+                    Ok(client) => client.execute(request).await.map_err(|e| Failure::from(&e)),
+                    Err(failure) => Err(failure),
+                };
+                let ttfb = start.elapsed();
+                let capture = shared.previews
+                    && matches!(&response, Ok(r) if shared.details.claim(!r.status().is_success()));
+                let response = response.map(Answer::from);
+                ResponseStats::with_body(response, start, ttfb, shared.preview(), capture, body_cap)
+                    .await
+            }
         }
     };
     stats.endpoint = index;
@@ -1700,6 +1762,53 @@ async fn send_one(
 
     // `--otlp`: the trace this request goes out with
     let trace = crate::trace::propagating().map(|run| (run, crate::trace::trace_of(turn as u64)));
+
+    if let Some(pool) = shard.sender.h2.as_deref() {
+        let start = Instant::now();
+        let sent = pool
+            .send(
+                &target.request.method,
+                &target.request.url,
+                &target.headers,
+                target.request.body.clone(),
+                start,
+                trace,
+            )
+            .await;
+        let ttfb = start.elapsed();
+        let response = match sent {
+            Ok(crate::h2_load::Sent::Answered(response)) => Ok(response),
+            Err(failure) => Err(failure),
+            Ok(crate::h2_load::Sent::Redirected { status, location }) => {
+                let hop = Hop {
+                    status,
+                    location,
+                    start,
+                };
+                return Box::pin(redirected(shard, target, hop, dns_times, trace)).await;
+            }
+        };
+        let capture = shared.previews
+            && matches!(&response, Ok(r) if shared.details.claim(!r.status.is_success()));
+        let preview = match &response {
+            Ok(r)
+                if !shared.previews
+                    && !r.status.is_success()
+                    && !failure_bodies.wants(r.status) =>
+            {
+                Preview::Never
+            }
+            _ => shared.preview(),
+        };
+        let response = response.map(|r| Answer::H2(Box::new(r), &target.request.url));
+        let mut stats =
+            ResponseStats::from_response(response, start, ttfb, dns_times, preview, capture)
+                .await
+                .0;
+        stats.endpoint = target.endpoint;
+        stats.trace = trace.map(|(_, trace)| trace);
+        return stats;
+    }
 
     if let (Some(setup), Some(route)) = (&shard.sender.direct, shared.routes.get(index)) {
         let start = Instant::now();
@@ -1877,6 +1986,7 @@ fn run_headers(shard: &Shard) -> reqwest::header::HeaderMap {
         .direct
         .as_ref()
         .map(|setup| setup.headers().clone())
+        .or_else(|| shard.sender.h2.as_ref().map(|pool| pool.headers().clone()))
         .unwrap_or_default()
 }
 
@@ -2025,6 +2135,8 @@ mod tests {
             user_agent: "pepe/test".into(),
             idle_connections: crate::request::IDLE_CONNECTIONS,
             allowed_hosts: Vec::new(),
+            http2: false,
+            http2_max_streams: crate::h2_load::DEFAULT_MAX_STREAMS,
         };
         Request::new(
             url.into(),
