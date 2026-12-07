@@ -166,6 +166,9 @@ pub struct JsonSummary {
     /// waiting for longer, which `response_time_ms` counts.
     #[serde(skip_serializing_if = "Option::is_none")]
     pub schedule: Option<Schedule>,
+    /// `--sse`: streaming / Server-Sent Events timing and throughput
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub streaming: Option<crate::sse::StreamingReport>,
 }
 
 #[derive(Serialize, Clone)]
@@ -621,6 +624,7 @@ impl JsonReport {
                 // Sorted, so output is stable between runs
                 status_codes: metrics.status_codes.iter().map(|(k, v)| (*k, *v)).collect(),
                 server_timing: server_timing_stats(metrics),
+                streaming: metrics.sse.report(elapsed.as_secs_f64()),
                 schedule: (metrics.paced > 0).then(|| {
                     let spread = |at: &dyn Fn(f64) -> Duration| Spread {
                         median: ms(at(50.0)),

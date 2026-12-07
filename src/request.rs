@@ -117,6 +117,8 @@ pub struct RequestSettings {
     /// `guard::Guard`): a redirect is followed only to a host each list
     /// allows, and a flow's step is sent only to one. Empty allows any.
     pub allowed_hosts: Vec<Vec<String>>,
+    /// `--sse`: measure SSE / streaming event timing (TTFE, inter-event latency, events/s)
+    pub sse: bool,
 }
 
 /// Redirects a run follows before it calls the answer a failure, as
@@ -200,6 +202,11 @@ impl Sender {
             kind: crate::response::ErrorKind::Other,
             message: e.to_string(),
         })
+    }
+
+    /// `--sse`: streaming / Server-Sent Events timing enabled
+    pub fn sse(&self) -> bool {
+        self.request.settings.sse
     }
 }
 
@@ -368,6 +375,7 @@ mod tests {
             user_agent: "pepe/test".into(),
             idle_connections: IDLE_CONNECTIONS,
             allowed_hosts: Vec::new(),
+            sse: false,
         }
     }
 

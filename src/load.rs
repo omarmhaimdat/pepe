@@ -543,7 +543,8 @@ impl From<ResponseStats> for Report {
             && stats.error_message.is_none()
             && stats.detail.is_none()
             && stats.request_id.is_none()
-            && stats.server_timing.is_none();
+            && stats.server_timing.is_none()
+            && stats.sse.is_none();
         match (plain, stats.status_code, stats.ttfb) {
             (true, Some(status), Some(ttfb)) => Self::Plain {
                 duration: stats.duration.as_nanos() as u64,
@@ -1147,6 +1148,8 @@ struct Shared {
     flow: Option<Flow>,
     /// The targets the direct path sends, made ready for it
     routes: direct::Routes,
+    /// `--sse`: measure SSE / streaming event timing
+    sse: bool,
 }
 
 /// Load one request
@@ -1218,6 +1221,7 @@ fn start_shared(
         Some(setup) => direct::Routes::new(setup, targets.iter().map(|t| (&t.request, &t.headers))),
         None => direct::Routes::none(targets.len()),
     };
+    let sse = clients[0].sse();
     let shared = Arc::new(Shared {
         routes,
         schedule: Schedule::new(&targets),
@@ -1227,6 +1231,7 @@ fn start_shared(
         previews,
         details: DetailBudget::new(),
         flow,
+        sse,
     });
     let mut dormant = Vec::new();
     for (index, sender) in clients.into_iter().enumerate() {
@@ -1734,10 +1739,11 @@ async fn send_one(
             _ => shared.preview(),
         };
         let response = response.map(|r| Answer::Direct(r, &target.request.url));
-        let mut stats =
-            ResponseStats::from_response(response, start, ttfb, dns_times, preview, capture)
-                .await
-                .0;
+        let mut stats = ResponseStats::from_response_sse(
+            response, start, ttfb, dns_times, preview, capture, shared.sse,
+        )
+        .await
+        .0;
         lines.done(setup, route, stats.error.is_some());
         stats.endpoint = target.endpoint;
         stats.trace = trace.map(|(_, trace)| trace);
@@ -1925,10 +1931,17 @@ async fn pooled(
     let capture = shared.previews
         && matches!(&response, Ok(r) if shared.details.claim(!r.status().is_success()));
     let response = response.map(Answer::from);
-    let mut stats =
-        ResponseStats::from_response(response, start, ttfb, dns_times, shared.preview(), capture)
-            .await
-            .0;
+    let mut stats = ResponseStats::from_response_sse(
+        response,
+        start,
+        ttfb,
+        dns_times,
+        shared.preview(),
+        capture,
+        shared.sse,
+    )
+    .await
+    .0;
     stats.endpoint = target.endpoint;
     stats.trace = trace.map(|(_, trace)| trace);
     stats
@@ -2025,6 +2038,7 @@ mod tests {
             user_agent: "pepe/test".into(),
             idle_connections: crate::request::IDLE_CONNECTIONS,
             allowed_hosts: Vec::new(),
+            sse: false,
         };
         Request::new(
             url.into(),

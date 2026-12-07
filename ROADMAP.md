@@ -81,9 +81,9 @@ Say more about what the numbers mean.
       the logs and holds the request rate now against each minute, hour
       and day they go back, with the paths, the clients, the error log's
       messages by cause and the lines themselves — v0.19.0
-- [ ] **Streaming and SSE endpoints** (M). Event- and chunk-aware timing
-      for SSE and streaming APIs, reporting time to first event (TTFE),
-      inter-event latency, and events per second.
+- [x] **Streaming and SSE endpoints** (M): `--sse` event- and chunk-aware
+      timing for SSE and streaming APIs, reporting time to first event
+      (TTFE), inter-event latency, and events per second — next release
 
 ## 3b. Every day
 

@@ -106,6 +106,9 @@ Options:
       --disable-redirects
           Prevent http redirects
 
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
+
       --json
           Output results in JSON format
 
@@ -343,6 +346,9 @@ Options:
       --disable-redirects
           Prevent http redirects
 
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
+
       --json
           Output results in JSON format
 
@@ -507,6 +513,9 @@ Options:
       --disable-redirects
           Prevent http redirects
 
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
+
       --json
           Output results in JSON format
 
@@ -656,6 +665,9 @@ Options:
 
       --disable-redirects
           Prevent http redirects
+
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
 
       --json
           Output results in JSON format
@@ -822,6 +834,9 @@ Options:
       --disable-redirects
           Prevent http redirects
 
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
+
       --json
           Output results in JSON format
 
@@ -981,6 +996,9 @@ Options:
       --disable-redirects
           Prevent http redirects
 
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
+
       --json
           Output results in JSON format
 
@@ -1121,6 +1139,9 @@ Options:
 
       --disable-redirects
           Prevent http redirects
+
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
 
       --json
           Output results in JSON format
@@ -1273,6 +1294,9 @@ Options:
 
       --disable-redirects
           Prevent http redirects
+
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
 
       --json
           Output results in JSON format
@@ -1452,6 +1476,9 @@ Options:
       --disable-redirects
           Prevent http redirects
 
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
+
       --json
           Output results in JSON format
 
@@ -1596,6 +1623,9 @@ Options:
       --disable-redirects
           Prevent http redirects
 
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
+
       --json
           Output results in JSON format
 
@@ -1736,6 +1766,9 @@ Options:
 
       --disable-redirects
           Prevent http redirects
+
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
 
       --json
           Output results in JSON format
@@ -1880,6 +1913,9 @@ Options:
       --disable-redirects
           Prevent http redirects
 
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
+
       --json
           Output results in JSON format
 
@@ -2016,6 +2052,9 @@ Options:
 
       --disable-redirects
           Prevent http redirects
+
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
 
       --json
           Output results in JSON format
@@ -2165,6 +2204,9 @@ Options:
       --disable-redirects
           Prevent http redirects
 
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
+
       --json
           Output results in JSON format
 
@@ -2311,6 +2353,9 @@ Options:
       --disable-redirects
           Prevent http redirects
 
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
+
       --json
           Output results in JSON format
 
@@ -2453,6 +2498,9 @@ Options:
 
       --disable-redirects
           Prevent http redirects
+
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
 
       --json
           Output results in JSON format
@@ -2603,6 +2651,9 @@ Options:
       --disable-redirects
           Prevent http redirects
 
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
+
       --json
           Output results in JSON format
 
@@ -2746,6 +2797,9 @@ Options:
 
       --disable-redirects
           Prevent http redirects
+
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
 
       --json
           Output results in JSON format
@@ -2896,6 +2950,9 @@ Options:
 
       --disable-redirects
           Prevent http redirects
+
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
 
       --json
           Output results in JSON format

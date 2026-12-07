@@ -378,6 +378,7 @@ fn request_flags(argv: &mut Vec<String>, args: &Value) {
     switch(argv, args, "no_keepalive", "--disable-keepalive");
     switch(argv, args, "no_redirects", "--disable-redirects");
     switch(argv, args, "no_compression", "--disable-compression");
+    switch(argv, args, "sse", "--sse");
     flag(argv, args, "user_agent", "--user-agent");
     switch(argv, args, "dry_run", "--dry-run");
     flags(argv, args, "webhook", "--webhook");
@@ -546,6 +547,10 @@ pub fn tools() -> Vec<Value> {
         props.insert(
             "no_keepalive".into(),
             boolean("A new connection for every request"),
+        );
+        props.insert(
+            "sse".into(),
+            boolean("Measure Server-Sent Events and streaming responses (TTFE, inter-event latency, events/sec)"),
         );
         props.insert(
             "no_redirects".into(),

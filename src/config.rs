@@ -82,6 +82,9 @@ pub struct Config {
     /// false: `--disable-redirects`
     #[serde(skip_serializing_if = "Option::is_none")]
     pub redirects: Option<bool>,
+    /// `--sse`: measure SSE / streaming event timing
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sse: Option<bool>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub snapshot: Option<PathBuf>,
     /// `--requests-csv`: every request, a line each
@@ -271,6 +274,7 @@ impl Config {
             compression,
             keep_alive,
             redirects,
+            sse,
             snapshot,
             requests_csv,
             allow_host,
@@ -410,6 +414,7 @@ impl Config {
         cli.disable_compression |= self.compression == Some(false);
         cli.disable_keepalive |= self.keep_alive == Some(false);
         cli.disable_redirects |= self.redirects == Some(false);
+        cli.sse |= self.sse.unwrap_or(false);
 
         if let (Some(Command::Ping(ping)), Some(file)) = (&mut cli.command, &self.ping) {
             if let (Some(targets), true) = (&file.targets, ping.targets.is_empty()) {
@@ -542,6 +547,7 @@ impl Config {
             compression: cli.disable_compression.then_some(false),
             keep_alive: cli.disable_keepalive.then_some(false),
             redirects: cli.disable_redirects.then_some(false),
+            sse: cli.sse.then_some(true),
             snapshot: cli.snapshot.clone(),
             requests_csv: cli.requests_csv.clone(),
             allow_host: (!cli.allow_host.is_empty()).then(|| cli.allow_host.clone()),

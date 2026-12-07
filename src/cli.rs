@@ -95,6 +95,11 @@ pub struct Cli {
     #[arg(long, global = true)]
     pub disable_redirects: bool,
 
+    /// Measure Server-Sent Events and streaming responses: reports time to
+    /// first event (TTFE), inter-event latency, and events per second
+    #[arg(long, global = true)]
+    pub sse: bool,
+
     /// Output results in JSON format
     #[arg(long, global = true)]
     pub json: bool,
@@ -1354,6 +1359,7 @@ impl Cli {
                 None => crate::request::IDLE_CONNECTIONS,
             },
             allowed_hosts: crate::guard::Guard::of(self).hosts,
+            sse: self.sse,
         }
     }
 

@@ -64,6 +64,7 @@ _pepe() {
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--sse[Measure Server-Sent Events and streaming responses\: reports time to first event (TTFE), inter-event latency, and events per second]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -160,6 +161,7 @@ fail\:"A failure"))' \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--sse[Measure Server-Sent Events and streaming responses\: reports time to first event (TTFE), inter-event latency, and events per second]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -223,6 +225,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--sse[Measure Server-Sent Events and streaming responses\: reports time to first event (TTFE), inter-event latency, and events per second]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -283,6 +286,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--sse[Measure Server-Sent Events and streaming responses\: reports time to first event (TTFE), inter-event latency, and events per second]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -343,6 +347,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--sse[Measure Server-Sent Events and streaming responses\: reports time to first event (TTFE), inter-event latency, and events per second]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -401,6 +406,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--sse[Measure Server-Sent Events and streaming responses\: reports time to first event (TTFE), inter-event latency, and events per second]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -467,6 +473,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--sse[Measure Server-Sent Events and streaming responses\: reports time to first event (TTFE), inter-event latency, and events per second]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -531,6 +538,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--sse[Measure Server-Sent Events and streaming responses\: reports time to first event (TTFE), inter-event latency, and events per second]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -589,6 +597,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--sse[Measure Server-Sent Events and streaming responses\: reports time to first event (TTFE), inter-event latency, and events per second]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -650,6 +659,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--sse[Measure Server-Sent Events and streaming responses\: reports time to first event (TTFE), inter-event latency, and events per second]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -719,6 +729,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--sse[Measure Server-Sent Events and streaming responses\: reports time to first event (TTFE), inter-event latency, and events per second]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -777,6 +788,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--sse[Measure Server-Sent Events and streaming responses\: reports time to first event (TTFE), inter-event latency, and events per second]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -835,6 +847,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--sse[Measure Server-Sent Events and streaming responses\: reports time to first event (TTFE), inter-event latency, and events per second]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -895,6 +908,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--sse[Measure Server-Sent Events and streaming responses\: reports time to first event (TTFE), inter-event latency, and events per second]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -955,6 +969,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--sse[Measure Server-Sent Events and streaming responses\: reports time to first event (TTFE), inter-event latency, and events per second]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -1014,6 +1029,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--sse[Measure Server-Sent Events and streaming responses\: reports time to first event (TTFE), inter-event latency, and events per second]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -1073,6 +1089,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--sse[Measure Server-Sent Events and streaming responses\: reports time to first event (TTFE), inter-event latency, and events per second]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '-i[Open the setup screen to review or change the settings before starting (it opens by itself when no URL is given)]' \
@@ -1130,6 +1147,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--sse[Measure Server-Sent Events and streaming responses\: reports time to first event (TTFE), inter-event latency, and events per second]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -1197,6 +1215,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--sse[Measure Server-Sent Events and streaming responses\: reports time to first event (TTFE), inter-event latency, and events per second]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -1254,6 +1273,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--sse[Measure Server-Sent Events and streaming responses\: reports time to first event (TTFE), inter-event latency, and events per second]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -1311,6 +1331,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--sse[Measure Server-Sent Events and streaming responses\: reports time to first event (TTFE), inter-event latency, and events per second]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -1369,6 +1390,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--sse[Measure Server-Sent Events and streaming responses\: reports time to first event (TTFE), inter-event latency, and events per second]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -1426,6 +1448,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--sse[Measure Server-Sent Events and streaming responses\: reports time to first event (TTFE), inter-event latency, and events per second]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -1484,6 +1507,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--sse[Measure Server-Sent Events and streaming responses\: reports time to first event (TTFE), inter-event latency, and events per second]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -1541,6 +1565,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--sse[Measure Server-Sent Events and streaming responses\: reports time to first event (TTFE), inter-event latency, and events per second]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \
@@ -1654,6 +1679,7 @@ _arguments "${_arguments_options[@]}" : \
 '--disable-compression[Disable HTTP compression, e.g. gzip]' \
 '--disable-keepalive[Disable HTTP keepalive, e.g. Connection\: close]' \
 '--disable-redirects[Prevent http redirects]' \
+'--sse[Measure Server-Sent Events and streaming responses\: reports time to first event (TTFE), inter-event latency, and events per second]' \
 '--json[Output results in JSON format]' \
 '--histogram[The report keeps the latency'\''s histogram whole (\`summary.latency.histogram_us\`), for a server to add workers'\'' reports up exactly]' \
 '--dry-run[Say what would be sent, to where and how much, and send nothing; as JSON with --json]' \

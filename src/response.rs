@@ -257,6 +257,8 @@ pub struct ResponseStats {
     /// the run isn't paced. A user arriving on schedule would have waited
     /// this long on top of `duration`.
     pub waited: Option<Duration>,
+    /// `--sse`: per-stream event count, TTFE, and inter-event timings
+    pub sse: Option<Box<crate::sse::StreamStats>>,
 }
 
 impl ResponseStats {
@@ -271,7 +273,29 @@ impl ResponseStats {
         keep_preview: Preview,
         capture: bool,
     ) -> impl std::future::Future<Output = (Self, Option<(HeaderMap, Bytes)>)> + '_ {
-        Self::read(resp, start, ttfb, dns_times, keep_preview, capture, 0)
+        Self::read(
+            resp,
+            start,
+            ttfb,
+            dns_times,
+            keep_preview,
+            capture,
+            0,
+            false,
+        )
+    }
+
+    /// Like `from_response`, with incremental SSE/streaming event timing
+    pub fn from_response_sse(
+        resp: Result<Answer<'_>, Failure>,
+        start: Instant,
+        ttfb: Duration,
+        dns_times: Option<(Duration, Duration)>,
+        keep_preview: Preview,
+        capture: bool,
+        sse: bool,
+    ) -> impl std::future::Future<Output = (Self, Option<(HeaderMap, Bytes)>)> + '_ {
+        Self::read(resp, start, ttfb, dns_times, keep_preview, capture, 0, sse)
     }
 
     /// Like `from_response`, and also the response's headers and up to
@@ -284,9 +308,20 @@ impl ResponseStats {
         capture: bool,
         body_cap: usize,
     ) -> (Self, Option<(HeaderMap, Bytes)>) {
-        Self::read(resp, start, ttfb, None, keep_preview, capture, body_cap).await
+        Self::read(
+            resp,
+            start,
+            ttfb,
+            None,
+            keep_preview,
+            capture,
+            body_cap,
+            false,
+        )
+        .await
     }
 
+    #[allow(clippy::too_many_arguments)]
     async fn read(
         resp: Result<Answer<'_>, Failure>,
         start: Instant,
@@ -295,6 +330,7 @@ impl ResponseStats {
         keep_preview: Preview,
         capture: bool,
         body_cap: usize,
+        sse: bool,
     ) -> (Self, Option<(HeaderMap, Bytes)>) {
         let mut resp = match resp {
             Ok(resp) => resp,
@@ -323,10 +359,14 @@ impl ResponseStats {
         // Stream the body and count it instead of buffering it whole, so
         // large responses cost no memory beyond one chunk
         let mut body_bytes = 0u64;
+        let mut sse_parser = sse.then(|| crate::sse::SseParser::new(start));
         loop {
             match resp.chunk().await {
                 Ok(Some(chunk)) => {
                     body_bytes += chunk.len() as u64;
+                    if let Some(parser) = sse_parser.as_mut() {
+                        parser.feed(chunk, Instant::now());
+                    }
                     if let Some(kept) = kept.as_mut() {
                         kept.take(chunk, body_cap);
                     }
@@ -336,7 +376,9 @@ impl ResponseStats {
                 Err(e) => return (Self::failed(e, start, dns_times), None),
             }
         }
-        let duration = start.elapsed();
+        let now = Instant::now();
+        let duration = now.saturating_duration_since(start);
+        let sse_stats = sse_parser.map(|p| Box::new(p.finish(now)));
         let mut stats = ResponseStats {
             duration,
             ttfb: Some(ttfb),
@@ -346,6 +388,7 @@ impl ResponseStats {
             cache_status,
             request_id,
             server_timing,
+            sse: sse_stats,
             ..Default::default()
         };
         let Some(kept) = kept else {
