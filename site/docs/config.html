@@ -73,6 +73,8 @@ insecure = false                    <span class="c"># true is -k: any certificat
 compression = true                  <span class="c"># false is --disable-compression</span>
 keep-alive = true                   <span class="c"># false is --disable-keepalive</span>
 redirects = true                    <span class="c"># false is --disable-redirects</span>
+http2 = false                       <span class="c"># true is --http2</span>
+http2-max-streams = 100             <span class="c"># --http2-max-streams: streams per H2 connection</span>
 trace-header = &quot;X-Request-Id&quot;       <span class="c"># the header with a request&#x27;s id</span>
 
 <span class="c"># What to keep, and who to tell</span>
