@@ -1741,16 +1741,16 @@ async fn send_step(
             .body()
             .and_then(|b| b.as_bytes())
             .map(bytes::Bytes::copy_from_slice);
-        match pool
-            .send(
-                request.method(),
-                request.url(),
-                request.headers(),
-                body.clone(),
-                start,
-                None,
-            )
-            .await
+        // Boxed: a flow's worker is as large as everything it might wait on
+        match Box::pin(pool.send(
+            request.method(),
+            request.url(),
+            request.headers(),
+            body.clone(),
+            start,
+            None,
+        ))
+        .await
         {
             Ok(crate::h2_load::Sent::Redirected { status, location }) => {
                 let hop = Hop {
@@ -1910,50 +1910,17 @@ async fn send_one(
     let trace = crate::trace::propagating().map(|run| (run, crate::trace::trace_of(turn as u64)));
 
     if let Some(pool) = shard.sender.h2.as_deref() {
-        let start = Instant::now();
-        let sent = pool
-            .send(
-                &target.request.method,
-                &target.request.url,
-                &target.headers,
-                target.request.body.clone(),
-                start,
-                trace,
-            )
-            .await;
-        let ttfb = start.elapsed();
-        let response = match sent {
-            Ok(crate::h2_load::Sent::Answered(response)) => Ok(response),
-            Err(failure) => Err(failure),
-            Ok(crate::h2_load::Sent::Redirected { status, location }) => {
-                let hop = Hop {
-                    status,
-                    location,
-                    start,
-                };
-                return Box::pin(redirected(shard, target, hop, dns_times, trace)).await;
-            }
-        };
-        let capture = shared.previews
-            && matches!(&response, Ok(r) if shared.details.claim(!r.status.is_success()));
-        let preview = match &response {
-            Ok(r)
-                if !shared.previews
-                    && !r.status.is_success()
-                    && !failure_bodies.wants(r.status) =>
-            {
-                Preview::Never
-            }
-            _ => shared.preview(),
-        };
-        let response = response.map(|r| Answer::H2(Box::new(r), &target.request.url));
-        let mut stats =
-            ResponseStats::from_response(response, start, ttfb, dns_times, preview, capture)
-                .await
-                .0;
-        stats.endpoint = target.endpoint;
-        stats.trace = trace.map(|(_, trace)| trace);
-        return stats;
+        // Boxed, as the other rare paths are: a worker's future is as large
+        // as everything it might wait on, and there is one per connection
+        return Box::pin(send_h2(
+            shard,
+            pool,
+            target,
+            dns_times,
+            trace,
+            failure_bodies,
+        ))
+        .await;
     }
 
     if let (Some(setup), Some(route)) = (&shard.sender.direct, shared.routes.get(index)) {
@@ -1999,6 +1966,58 @@ async fn send_one(
         return stats;
     }
     Box::pin(pooled(shard, target, dns_times, trace)).await
+}
+
+/// `send_one` over HTTP/2
+async fn send_h2(
+    shard: &Shard,
+    pool: &crate::h2_load::Pool,
+    target: &Target,
+    dns_times: Option<(Duration, Duration)>,
+    trace: Option<(u64, u64)>,
+    failure_bodies: &mut FailureBodies,
+) -> ResponseStats {
+    let shared = &shard.shared;
+    let start = Instant::now();
+    let sent = pool
+        .send(
+            &target.request.method,
+            &target.request.url,
+            &target.headers,
+            target.request.body.clone(),
+            start,
+            trace,
+        )
+        .await;
+    let ttfb = start.elapsed();
+    let response = match sent {
+        Ok(crate::h2_load::Sent::Answered(response)) => Ok(response),
+        Err(failure) => Err(failure),
+        Ok(crate::h2_load::Sent::Redirected { status, location }) => {
+            let hop = Hop {
+                status,
+                location,
+                start,
+            };
+            return Box::pin(redirected(shard, target, hop, dns_times, trace)).await;
+        }
+    };
+    let capture = shared.previews
+        && matches!(&response, Ok(r) if shared.details.claim(!r.status.is_success()));
+    let preview = match &response {
+        Ok(r) if !shared.previews && !r.status.is_success() && !failure_bodies.wants(r.status) => {
+            Preview::Never
+        }
+        _ => shared.preview(),
+    };
+    let response = response.map(|r| Answer::H2(Box::new(r), &target.request.url));
+    let mut stats =
+        ResponseStats::from_response(response, start, ttfb, dns_times, preview, capture)
+            .await
+            .0;
+    stats.endpoint = target.endpoint;
+    stats.trace = trace.map(|(_, trace)| trace);
+    stats
 }
 
 /// A redirect the direct path was answered with
