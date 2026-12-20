@@ -132,6 +132,11 @@ fn proxy_in_environment() -> bool {
 
 /// The same TLS as reqwest's: rustls with ring, the webpki roots, HTTP/1.1
 pub(crate) fn tls_config(insecure: bool) -> ClientConfig {
+    tls_config_alpn(insecure, vec![b"http/1.1".to_vec()])
+}
+
+/// TLS config with custom ALPN protocol list (e.g. `h2` for HTTP/2 load runs)
+pub(crate) fn tls_config_alpn(insecure: bool, alpn: Vec<Vec<u8>>) -> ClientConfig {
     let provider = Arc::new(rustls::crypto::ring::default_provider());
     let builder = ClientConfig::builder_with_provider(provider.clone())
         .with_safe_default_protocol_versions()
@@ -147,7 +152,7 @@ pub(crate) fn tls_config(insecure: bool) -> ClientConfig {
         };
         builder.with_root_certificates(roots).with_no_client_auth()
     };
-    config.alpn_protocols = vec![b"http/1.1".to_vec()];
+    config.alpn_protocols = alpn;
     config
 }
 
@@ -877,12 +882,16 @@ async fn connect(setup: &Setup, origin: &Origin) -> Result<Connection, Failure> 
 
 /// Resolve the origin and connect to the first address that answers
 async fn open(origin: &Origin) -> std::io::Result<TcpStream> {
-    if let Ok(ip) = origin.host.parse::<IpAddr>() {
-        return TcpStream::connect(SocketAddr::new(ip, origin.port)).await;
+    open_tcp(&origin.host, origin.port).await
+}
+
+/// Resolve `host:port` and connect to the first address that answers
+/// (RFC 8305 Happy Eyeballs across address families)
+pub(crate) async fn open_tcp(host: &str, port: u16) -> std::io::Result<TcpStream> {
+    if let Ok(ip) = host.parse::<IpAddr>() {
+        return TcpStream::connect(SocketAddr::new(ip, port)).await;
     }
-    let addresses: Vec<SocketAddr> = tokio::net::lookup_host((origin.host.as_str(), origin.port))
-        .await?
-        .collect();
+    let addresses: Vec<SocketAddr> = tokio::net::lookup_host((host, port)).await?.collect();
     let Some(first) = addresses.first() else {
         return Err(std::io::Error::new(
             std::io::ErrorKind::NotFound,
@@ -1028,6 +1037,8 @@ mod tests {
             user_agent: "pepe/test".into(),
             idle_connections: crate::request::IDLE_CONNECTIONS,
             allowed_hosts: Vec::new(),
+            http2: false,
+            http2_max_streams: crate::h2_load::DEFAULT_MAX_STREAMS,
         }
     }
 
