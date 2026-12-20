@@ -1806,10 +1806,11 @@ async fn send_one(
             _ => shared.preview(),
         };
         let response = response.map(|r| Answer::H2(Box::new(r), &target.request.url));
-        let mut stats =
-            ResponseStats::from_response(response, start, ttfb, dns_times, preview, capture)
-                .await
-                .0;
+        let mut stats = ResponseStats::from_response_sse(
+            response, start, ttfb, dns_times, preview, capture, shared.sse,
+        )
+        .await
+        .0;
         stats.endpoint = target.endpoint;
         stats.trace = trace.map(|(_, trace)| trace);
         return stats;
