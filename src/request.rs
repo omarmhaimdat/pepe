@@ -119,6 +119,10 @@ pub struct RequestSettings {
     pub allowed_hosts: Vec<Vec<String>>,
     /// `--sse`: measure SSE / streaming event timing (TTFE, inter-event latency, events/s)
     pub sse: bool,
+    /// `--http2`: send requests over HTTP/2 (ALPN over TLS, h2c over HTTP)
+    pub http2: bool,
+    /// `--http2-max-streams`: max concurrent streams multiplexed on one H2 connection
+    pub http2_max_streams: u32,
 }
 
 /// Redirects a run follows before it calls the answer a failure, as
@@ -126,9 +130,11 @@ pub struct RequestSettings {
 const MAX_REDIRECTS: usize = 10;
 
 /// What a load shard sends with: the direct path's setup when the run can
-/// use it (see `direct`), and a reqwest client for what that leaves out
+/// use it (see `direct`), the HTTP/2 pool when `--http2` is set (see
+/// `h2_load`), and a reqwest client for what those leave out
 pub struct Sender {
     pub direct: Option<Arc<direct::Setup>>,
+    pub h2: Option<Arc<crate::h2_load::Pool>>,
     /// Built when it is first needed. A run that goes direct and meets no
     /// redirect never needs it, and is spared its connection pool, its
     /// TLS setup and its resolver.
@@ -143,17 +149,23 @@ pub struct Sender {
 
 impl Sender {
     fn new(request: &Arc<Request>, times: Option<&Arc<ConnectTimes>>) -> Result<Self, PepeError> {
-        let direct = direct::Setup::new(request, times).map(Arc::new);
+        let h2 = crate::h2_load::Pool::new(request, times).map(Arc::new);
+        let direct = if request.settings.http2 {
+            None
+        } else {
+            direct::Setup::new(request, times).map(Arc::new)
+        };
         let sender = Self {
             client: Default::default(),
             bare: Default::default(),
             request: request.clone(),
             times: times.cloned(),
             direct,
+            h2,
         };
-        // With no direct path every request is reqwest's, so what is wrong
-        // with the client is better said before the run than during it
-        if sender.direct.is_none() {
+        // With neither direct nor H2 pool every request is reqwest's, so
+        // what is wrong with the client is better said before the run
+        if sender.direct.is_none() && sender.h2.is_none() {
             sender.build()?;
         }
         Ok(sender)
@@ -376,6 +388,8 @@ mod tests {
             idle_connections: IDLE_CONNECTIONS,
             allowed_hosts: Vec::new(),
             sse: false,
+            http2: false,
+            http2_max_streams: crate::h2_load::DEFAULT_MAX_STREAMS,
         }
     }
 

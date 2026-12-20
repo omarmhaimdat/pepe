@@ -85,6 +85,12 @@ pub struct Config {
     /// `--sse`: measure SSE / streaming event timing
     #[serde(skip_serializing_if = "Option::is_none")]
     pub sse: Option<bool>,
+    /// `--http2`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub http2: Option<bool>,
+    /// `--http2-max-streams`
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub http2_max_streams: Option<u32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub snapshot: Option<PathBuf>,
     /// `--requests-csv`: every request, a line each
@@ -275,6 +281,8 @@ impl Config {
             keep_alive,
             redirects,
             sse,
+            http2,
+            http2_max_streams,
             snapshot,
             requests_csv,
             allow_host,
@@ -415,6 +423,10 @@ impl Config {
         cli.disable_keepalive |= self.keep_alive == Some(false);
         cli.disable_redirects |= self.redirects == Some(false);
         cli.sse |= self.sse.unwrap_or(false);
+        cli.http2 |= self.http2.unwrap_or(false);
+        if cli.http2_max_streams.is_none() {
+            cli.http2_max_streams = self.http2_max_streams;
+        }
 
         if let (Some(Command::Ping(ping)), Some(file)) = (&mut cli.command, &self.ping) {
             if let (Some(targets), true) = (&file.targets, ping.targets.is_empty()) {
@@ -548,6 +560,8 @@ impl Config {
             keep_alive: cli.disable_keepalive.then_some(false),
             redirects: cli.disable_redirects.then_some(false),
             sse: cli.sse.then_some(true),
+            http2: (cli.http2 || cli.http2_max_streams.is_some()).then_some(true),
+            http2_max_streams: cli.http2_max_streams,
             snapshot: cli.snapshot.clone(),
             requests_csv: cli.requests_csv.clone(),
             allow_host: (!cli.allow_host.is_empty()).then(|| cli.allow_host.clone()),

@@ -45,6 +45,8 @@ compression = true                  # false is --disable-compression
 keep-alive = true                   # false is --disable-keepalive
 redirects = true                    # false is --disable-redirects
 sse = false                         # true is --sse: streaming / SSE event timing
+http2 = false                       # true is --http2
+http2-max-streams = 100             # --http2-max-streams: streams per H2 connection
 trace-header = "X-Request-Id"       # the header with a request's id
 
 # What to keep, and who to tell
