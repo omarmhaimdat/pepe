@@ -88,6 +88,9 @@ pub struct Config {
     /// false: `--disable-redirects`
     #[serde(skip_serializing_if = "Option::is_none")]
     pub redirects: Option<bool>,
+    /// `--sse`: measure SSE / streaming event timing
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub sse: Option<bool>,
     /// `--http2`
     #[serde(skip_serializing_if = "Option::is_none")]
     pub http2: Option<bool>,
@@ -288,6 +291,7 @@ impl Config {
             compression,
             keep_alive,
             redirects,
+            sse,
             http2,
             http2_max_streams,
             snapshot,
@@ -445,6 +449,7 @@ impl Config {
         cli.disable_compression |= self.compression == Some(false);
         cli.disable_keepalive |= self.keep_alive == Some(false);
         cli.disable_redirects |= self.redirects == Some(false);
+        cli.sse |= self.sse.unwrap_or(false);
         cli.http2 |= self.http2.unwrap_or(false);
         if cli.http2_max_streams.is_none() {
             cli.http2_max_streams = self.http2_max_streams;
@@ -588,6 +593,7 @@ impl Config {
             compression: cli.disable_compression.then_some(false),
             keep_alive: cli.disable_keepalive.then_some(false),
             redirects: cli.disable_redirects.then_some(false),
+            sse: cli.sse.then_some(true),
             http2: (cli.http2 || cli.http2_max_streams.is_some()).then_some(true),
             http2_max_streams: cli.http2_max_streams,
             snapshot: cli.snapshot.clone(),

@@ -114,6 +114,9 @@ Options:
       --disable-redirects
           Prevent http redirects
 
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
+
       --http2
           Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection
 
@@ -368,6 +371,9 @@ Options:
       --disable-redirects
           Prevent http redirects
 
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
+
       --http2
           Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection
 
@@ -549,6 +555,9 @@ Options:
       --disable-redirects
           Prevent http redirects
 
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
+
       --http2
           Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection
 
@@ -715,6 +724,9 @@ Options:
 
       --disable-redirects
           Prevent http redirects
+
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
 
       --http2
           Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection
@@ -898,6 +910,9 @@ Options:
       --disable-redirects
           Prevent http redirects
 
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
+
       --http2
           Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection
 
@@ -1074,6 +1089,9 @@ Options:
       --disable-redirects
           Prevent http redirects
 
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
+
       --http2
           Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection
 
@@ -1231,6 +1249,9 @@ Options:
 
       --disable-redirects
           Prevent http redirects
+
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
 
       --http2
           Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection
@@ -1400,6 +1421,9 @@ Options:
 
       --disable-redirects
           Prevent http redirects
+
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
 
       --http2
           Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection
@@ -1596,6 +1620,9 @@ Options:
       --disable-redirects
           Prevent http redirects
 
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
+
       --http2
           Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection
 
@@ -1757,6 +1784,9 @@ Options:
       --disable-redirects
           Prevent http redirects
 
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
+
       --http2
           Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection
 
@@ -1914,6 +1944,9 @@ Options:
 
       --disable-redirects
           Prevent http redirects
+
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
 
       --http2
           Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection
@@ -2075,6 +2108,9 @@ Options:
       --disable-redirects
           Prevent http redirects
 
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
+
       --http2
           Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection
 
@@ -2228,6 +2264,9 @@ Options:
 
       --disable-redirects
           Prevent http redirects
+
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
 
       --http2
           Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection
@@ -2394,6 +2433,9 @@ Options:
       --disable-redirects
           Prevent http redirects
 
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
+
       --http2
           Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection
 
@@ -2557,6 +2599,9 @@ Options:
       --disable-redirects
           Prevent http redirects
 
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
+
       --http2
           Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection
 
@@ -2716,6 +2761,9 @@ Options:
 
       --disable-redirects
           Prevent http redirects
+
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
 
       --http2
           Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection
@@ -2883,6 +2931,9 @@ Options:
       --disable-redirects
           Prevent http redirects
 
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
+
       --http2
           Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection
 
@@ -3043,6 +3094,9 @@ Options:
 
       --disable-redirects
           Prevent http redirects
+
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
 
       --http2
           Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection
@@ -3210,6 +3264,9 @@ Options:
 
       --disable-redirects
           Prevent http redirects
+
+      --sse
+          Measure Server-Sent Events and streaming responses: reports time to first event (TTFE), inter-event latency, and events per second
 
       --http2
           Send requests over HTTP/2 (ALPN over TLS, prior-knowledge h2c over plain HTTP), multiplexing up to `--http2-max-streams` requests per connection

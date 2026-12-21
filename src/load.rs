@@ -649,7 +649,8 @@ impl From<ResponseStats> for Report {
             && stats.error_message.is_none()
             && stats.detail.is_none()
             && stats.request_id.is_none()
-            && stats.server_timing.is_none();
+            && stats.server_timing.is_none()
+            && stats.sse.is_none();
         match (plain, stats.status_code, stats.ttfb) {
             (true, Some(status), Some(ttfb)) => Self::Plain {
                 duration: stats.duration.as_nanos() as u64,
@@ -1293,6 +1294,8 @@ struct Shared {
     flow: Option<Flow>,
     /// The targets the direct path sends, made ready for it
     routes: direct::Routes,
+    /// `--sse`: measure SSE / streaming event timing
+    sse: bool,
     /// `--assert`: response body assertions checked on every completed response
     assertions: Arc<Vec<crate::assert::Assertion>>,
 }
@@ -1366,6 +1369,7 @@ fn start_shared(
         Some(setup) => direct::Routes::new(setup, targets.iter().map(|t| (&t.request, &t.headers))),
         None => direct::Routes::none(targets.len()),
     };
+    let sse = clients[0].sse();
     let assertions = clients[0].assertions();
     let shared = Arc::new(Shared {
         routes,
@@ -1376,6 +1380,7 @@ fn start_shared(
         previews,
         details: DetailBudget::new(),
         flow,
+        sse,
         assertions,
     });
     let mut dormant = Vec::new();
@@ -1969,19 +1974,16 @@ async fn send_one(
             _ => shared.preview(),
         };
         let response = response.map(|r| Answer::Direct(r, &target.request.url));
-        let (mut stats, kept) = if shared.assertions.is_empty() {
-            ResponseStats::from_response(response, start, ttfb, dns_times, preview, capture).await
+        // `--assert` needs the body; `--sse` times its events as it arrives
+        let body_cap = if shared.assertions.is_empty() {
+            0
         } else {
-            ResponseStats::with_body(
-                response,
-                start,
-                ttfb,
-                preview,
-                capture,
-                crate::flow::BODY_CAP,
-            )
-            .await
+            crate::flow::BODY_CAP
         };
+        let (mut stats, kept) = ResponseStats::read_run(
+            response, start, ttfb, dns_times, preview, capture, body_cap, shared.sse,
+        )
+        .await;
         if stats.error.is_none() {
             if let Some((_, body)) = kept {
                 if let Err(why) = crate::assert::check_all(&shared.assertions, &body) {
@@ -2040,19 +2042,16 @@ async fn send_h2(
         _ => shared.preview(),
     };
     let response = response.map(|r| Answer::H2(Box::new(r), &target.request.url));
-    let (mut stats, kept) = if shared.assertions.is_empty() {
-        ResponseStats::from_response(response, start, ttfb, dns_times, preview, capture).await
+    // `--assert` needs the body; `--sse` times its events as it arrives
+    let body_cap = if shared.assertions.is_empty() {
+        0
     } else {
-        ResponseStats::with_body(
-            response,
-            start,
-            ttfb,
-            preview,
-            capture,
-            crate::flow::BODY_CAP,
-        )
-        .await
+        crate::flow::BODY_CAP
     };
+    let (mut stats, kept) = ResponseStats::read_run(
+        response, start, ttfb, dns_times, preview, capture, body_cap, shared.sse,
+    )
+    .await;
     if stats.error.is_none() {
         if let Some((_, body)) = kept {
             if let Err(why) = crate::assert::check_all(&shared.assertions, &body) {
@@ -2263,20 +2262,23 @@ async fn pooled(
     let capture = shared.previews
         && matches!(&response, Ok(r) if shared.details.claim(!r.status().is_success()));
     let response = response.map(Answer::from);
-    let (mut stats, kept) = if shared.assertions.is_empty() {
-        ResponseStats::from_response(response, start, ttfb, dns_times, shared.preview(), capture)
-            .await
+    // `--assert` needs the body; `--sse` times its events as it arrives
+    let body_cap = if shared.assertions.is_empty() {
+        0
     } else {
-        ResponseStats::with_body(
-            response,
-            start,
-            ttfb,
-            shared.preview(),
-            capture,
-            crate::flow::BODY_CAP,
-        )
-        .await
+        crate::flow::BODY_CAP
     };
+    let (mut stats, kept) = ResponseStats::read_run(
+        response,
+        start,
+        ttfb,
+        dns_times,
+        shared.preview(),
+        capture,
+        body_cap,
+        shared.sse,
+    )
+    .await;
     if stats.error.is_none() {
         if let Some((_, body)) = kept {
             if let Err(why) = crate::assert::check_all(&shared.assertions, &body) {
@@ -2380,6 +2382,7 @@ mod tests {
             user_agent: "pepe/test".into(),
             idle_connections: crate::request::IDLE_CONNECTIONS,
             allowed_hosts: Vec::new(),
+            sse: false,
             assertions: Default::default(),
             http2: false,
             http2_max_streams: crate::h2_load::DEFAULT_MAX_STREAMS,

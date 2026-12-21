@@ -32,6 +32,8 @@ pub struct Metrics {
     /// Time to the response headers, and from there to the end of the body
     first_byte: Histogram,
     download: Histogram,
+    /// `--sse`: streaming event counts, TTFE, and inter-event latency
+    pub sse: crate::sse::SseMetrics,
     sum_us: f64,
     sum_sq_us: f64,
     dns_lookup_sum: Duration,
@@ -68,6 +70,9 @@ impl Metrics {
             (None, _) => self.errors += 1,
         }
         self.bytes += stat.body_bytes;
+        if let Some(sse) = &stat.sse {
+            self.sse.record(sse);
+        }
         if let Some(cause) = stat.failure_cause() {
             self.failures.count(cause, stat.preview_text());
         }

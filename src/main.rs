@@ -46,6 +46,7 @@ mod schema;
 mod serve;
 mod settings;
 mod slack;
+mod sse;
 mod stages;
 mod store;
 mod terminal;
