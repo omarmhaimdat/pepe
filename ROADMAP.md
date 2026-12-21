@@ -147,9 +147,9 @@ Load that looks like production.
 - [x] **Data-driven requests** (M): `--vars users.csv` and `{{email}}` in
       the URL, headers and body, so every request is different; in a
       flow, each chain starts with the next row — v0.44.0
-- [ ] **Response body assertions** (M). `--assert` (and `assert` on flow
+- [x] **Response body assertions** (M): `--assert` (and `assert` on flow
       steps) over JSONPath, regex or substring, so a 200 OK carrying an
-      error payload fails the request and shows up in the verdict.
+      error payload fails the request and shows up in the verdict — next release
 - [ ] **Richer flows** (M). Think time (`think = "500ms..2s"`) between
       steps, an automatic per-chain cookie jar, and one-time `[setup]` /
       `[teardown]` hooks (e.g. authenticate once instead of on every

@@ -43,6 +43,9 @@ struct StepFile {
     /// `all = "body"`
     #[serde(default)]
     capture: BTreeMap<String, String>,
+    /// Assertions on the response body: `json:$.ok == true`, `contains:welcome`, `regex:...`
+    #[serde(default)]
+    assert: Vec<String>,
 }
 
 /// A flow, checked and ready to run
@@ -64,6 +67,7 @@ pub struct Step {
     pub body: Option<Template>,
     pub expect: Option<u16>,
     pub captures: Vec<(String, Capture)>,
+    pub assertions: Vec<crate::assert::Assertion>,
 }
 
 /// Text with `{{name}}` holes
@@ -209,7 +213,7 @@ impl Capture {
 }
 
 /// `$.a.b[0].c`, `a.b[0]` or `$["a"]`: the keys to walk
-fn json_path(path: &str) -> Result<Vec<Key>, String> {
+pub(crate) fn json_path(path: &str) -> Result<Vec<Key>, String> {
     let mut keys = Vec::new();
     let path = path.strip_prefix('$').unwrap_or(path);
     let mut rest = path;
@@ -319,6 +323,12 @@ fn parse_with(text: &str, rows: Option<&crate::vars::Vars>) -> Result<Flow, Stri
             captures.push((var.clone(), capture));
             known.push(var);
         }
+        let mut assertions = Vec::new();
+        for spec in step.assert {
+            let assertion = crate::assert::Assertion::parse(&spec)
+                .map_err(|e| format!("step {name:?}, assert: {e}"))?;
+            assertions.push(assertion);
+        }
         steps.push(Step {
             name,
             method: step.method.unwrap_or_else(|| "GET".into()).to_uppercase(),
@@ -327,6 +337,7 @@ fn parse_with(text: &str, rows: Option<&crate::vars::Vars>) -> Result<Flow, Stri
             body,
             expect: step.expect,
             captures,
+            assertions,
         });
     }
     Ok(Flow {

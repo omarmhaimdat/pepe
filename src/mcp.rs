@@ -380,6 +380,7 @@ fn request_flags(argv: &mut Vec<String>, args: &Value) {
     switch(argv, args, "no_keepalive", "--disable-keepalive");
     switch(argv, args, "no_redirects", "--disable-redirects");
     switch(argv, args, "no_compression", "--disable-compression");
+    flags(argv, args, "assert", "--assert");
     switch(argv, args, "http2", "--http2");
     flag(argv, args, "http2_max_streams", "--http2-max-streams");
     flag(argv, args, "user_agent", "--user-agent");
@@ -550,6 +551,10 @@ pub fn tools() -> Vec<Value> {
         props.insert(
             "no_keepalive".into(),
             boolean("A new connection for every request"),
+        );
+        props.insert(
+            "assert".into(),
+            strings("Response body assertions ('contains:ok', 'regex:...', 'json:$.status == ok')"),
         );
         props.insert(
             "http2".into(),
