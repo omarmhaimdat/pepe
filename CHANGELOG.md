@@ -6,6 +6,134 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.66.0](https://github.com/omarmhaimdat/pepe/compare/v0.65.0...v0.66.0) - 2026-12-21
+
+### Added
+
+- *(load)* add streaming and Server-Sent Events timing (--sse) ([#276](https://github.com/omarmhaimdat/pepe/pull/276))
+
+  ## What
+
+  Adds streaming and Server-Sent Events timing (`--sse`, `sse = true` in
+  `pepe.toml`):
+
+  ```bash
+  pepe --sse --json -n 100 -c 10 https://api.example.com/events
+  ```
+
+  - **Incremental SSE & stream parser (`src/sse.rs`):** parses SSE events
+  (`data:` blocks delimited by blank lines) incrementally as body chunks
+  arrive—falling back to chunk-level timing for non-SSE streaming
+  responses—and records time to first event (TTFE), inter-event latency,
+  and event counts.
+  - **Zero overhead when unused:** parsing only runs when `--sse` is set;
+  results flow through `Metrics::sse` into an additive `summary.streaming`
+  section in the JSON report (`total_events`, `events_per_second`,
+  `events_per_request`, `ttfe_ms`, and `inter_event_ms` percentiles).
+  - **Config, MCP, and docs:** adds `sse` to `pepe.toml`, `pepe mcp`
+  tools, completions, man pages, and docs.
+
+  ## Why
+
+  Standard HTTP latency only measures headers (`ttfb`) and stream
+  completion (`duration`), hiding how quickly streaming endpoints emit
+  their first event and how steadily subsequent events arrive.
+
+  ## Checked
+
+  - `cargo test` (489 tests passed, including new `sse` incremental event
+  parsing, chunk fallback, and aggregation tests)
+  - `cargo clippy --all-targets -- -D warnings` (passed)
+  - `cargo fmt --check` (passed)
+  - `UPDATE_CONTRIB=1 cargo test contrib` and `python3 site/build-docs.py`
+  (passed)
+
+
+- *(load)* add response body assertions (--assert, flow step assert) ([#272](https://github.com/omarmhaimdat/pepe/pull/272))
+
+  ## What
+
+  Adds response body assertions (`--assert`, `assert = [...]` in
+  `pepe.toml`, and `assert = [...]` on `pepe flow` steps):
+
+  ```bash
+  pepe -z 30s -c 20 --assert 'json:$.status == ok' --assert 'contains:healthy' https://api.example.com/health
+  pepe -n 500 --assert 'regex:"id"\s*:\s*\d+' https://api.example.com/items
+  ```
+
+  - **Assertion syntax (`src/assert.rs`):** supports `contains:TEXT` (or
+  bare `TEXT`), `regex:PATTERN`, and `json:$.path` (non-null existence),
+  `json:$.path == VALUE`, and `json:$.path != VALUE` using the existing
+  JSONPath walker.
+  - **Zero overhead when unused:** response bodies are only buffered (up
+  to 1 MiB) when at least one assertion is active; failed assertions mark
+  the request as failed so they count in error clustering, `--fail-if`,
+  the dashboard, and the JSON report.
+  - **Flows, config, and MCP:** adds `assert = [...]` to `[[step]]` in
+  flow files (checked before captures, ending the chain on failure),
+  `assert` in `pepe.toml`, and `assert` in `pepe mcp`.
+
+  ## Why
+
+  HTTP 200 responses that carry application-level error payloads (common
+  in GraphQL, RPC, and API gateways) previously counted as successes. Body
+  assertions surface them directly as failures in every mode.
+
+  ## Checked
+
+  - `cargo test` (490 tests passed, including new `assert` unit tests for
+  substring, regex, JSONPath existence/equality/inequality, and invalid
+  spec validation)
+  - `cargo clippy --all-targets -- -D warnings` (passed)
+  - `cargo fmt --check` (passed)
+  - `UPDATE_CONTRIB=1 cargo test contrib` and `python3 site/build-docs.py`
+  (passed)
+
+
+- *(load)* add multi-stage load profiles (--stages) and Poisson arrivals (--distribution) ([#274](https://github.com/omarmhaimdat/pepe/pull/274))
+
+  ## What
+
+  Adds multi-stage load profiles (`--stages` / `[[stages]]`) and Poisson
+  arrival spacing (`--distribution poisson`):
+
+  ```bash
+  # Ramp concurrency from 10 -> 50 -> hold -> spike to 200 -> cool down
+  pepe --stages '30s:50,2m:50,30s:200,30s:0' https://api.example.com/health
+
+  # Rate stages with Poisson (exponential) inter-arrival times
+  pepe --stages '30s:100/s,2m:500/s,30s:100/s' --distribution poisson -c 100 https://api.example.com/health
+  ```
+
+  - **Multi-stage profiles (`src/stages.rs`):** parses comma-separated or
+  repeated `DURATION:TARGET` stages for either concurrency (`30s:100`) or
+  arrival rate (`30s:500/s`), interpolates smoothly across each stage,
+  drives the run's duration automatically, and enforces
+  `--max-concurrency` and `--max-rate` guardrails against the profile
+  peak.
+  - **Poisson arrivals (`--distribution uniform|poisson`):** uses a
+  lock-free xorshift64* exponential sampler in `Control::pace` when
+  `poisson` is selected, keeping `uniform` pacing unchanged by default.
+  - **Config, MCP, and docs:** adds `distribution` and `[[stages]]` to
+  `pepe.toml`, `pepe mcp` tools, completions, man pages, and docs.
+
+  ## Why
+
+  Flat concurrency and uniform pacing don't capture real traffic shapes
+  (ramps, spikes, recovery) and can introduce artificial synchronization
+  waves. Stages and Poisson arrivals enable realistic traffic modeling
+  without leaving `pepe`.
+
+  ## Checked
+
+  - `cargo test` (489 tests passed, including new `stages` parsing,
+  validation, and linear interpolation tests)
+  - `cargo clippy --all-targets -- -D warnings` (passed)
+  - `cargo fmt --check` (passed)
+  - `UPDATE_CONTRIB=1 cargo test contrib` and `python3 site/build-docs.py`
+  (passed)
+
+
 ## [0.65.0](https://github.com/omarmhaimdat/pepe/compare/v0.64.0...v0.65.0) - 2026-12-21
 
 ### Added
