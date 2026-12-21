@@ -1038,6 +1038,7 @@ mod tests {
             idle_connections: crate::request::IDLE_CONNECTIONS,
             allowed_hosts: Vec::new(),
             sse: false,
+            assertions: Default::default(),
             http2: false,
             http2_max_streams: crate::h2_load::DEFAULT_MAX_STREAMS,
         }

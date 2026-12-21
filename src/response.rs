@@ -295,17 +295,30 @@ impl ResponseStats {
         )
     }
 
-    /// Like `from_response`, with incremental SSE/streaming event timing
-    pub fn from_response_sse(
+    /// What a load run reads of a response: its numbers, up to `body_cap`
+    /// bytes of its body for `--assert` (0 keeps none), and with `sse` its
+    /// events timed as they arrive
+    #[allow(clippy::too_many_arguments)]
+    pub fn read_run(
         resp: Result<Answer<'_>, Failure>,
         start: Instant,
         ttfb: Duration,
         dns_times: Option<(Duration, Duration)>,
         keep_preview: Preview,
         capture: bool,
+        body_cap: usize,
         sse: bool,
     ) -> impl std::future::Future<Output = (Self, Option<(HeaderMap, Bytes)>)> + '_ {
-        Self::read(resp, start, ttfb, dns_times, keep_preview, capture, 0, sse)
+        Self::read(
+            resp,
+            start,
+            ttfb,
+            dns_times,
+            keep_preview,
+            capture,
+            body_cap,
+            sse,
+        )
     }
 
     /// Like `from_response`, and also the response's headers and up to

@@ -119,6 +119,8 @@ pub struct RequestSettings {
     pub allowed_hosts: Vec<Vec<String>>,
     /// `--sse`: measure SSE / streaming event timing (TTFE, inter-event latency, events/s)
     pub sse: bool,
+    /// `--assert`: response body assertions checked on every completed response
+    pub assertions: Arc<Vec<crate::assert::Assertion>>,
     /// `--http2`: send requests over HTTP/2 (ALPN over TLS, h2c over HTTP)
     pub http2: bool,
     /// `--http2-max-streams`: max concurrent streams multiplexed on one H2 connection
@@ -219,6 +221,11 @@ impl Sender {
     /// `--sse`: streaming / Server-Sent Events timing enabled
     pub fn sse(&self) -> bool {
         self.request.settings.sse
+    }
+
+    /// `--assert` assertions configured for this run
+    pub fn assertions(&self) -> Arc<Vec<crate::assert::Assertion>> {
+        self.request.settings.assertions.clone()
     }
 }
 
@@ -388,6 +395,7 @@ mod tests {
             idle_connections: IDLE_CONNECTIONS,
             allowed_hosts: Vec::new(),
             sse: false,
+            assertions: Default::default(),
             http2: false,
             http2_max_streams: crate::h2_load::DEFAULT_MAX_STREAMS,
         }

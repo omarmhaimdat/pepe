@@ -53,12 +53,15 @@ In the dashboard, `space` pauses, `+` and `-` change concurrency, `tab` switches
 | `--warmup <TIME>` | | Send for this long before counting anything ([Warm-up](#warm-up)) |
 | `--threads <N\|auto>` | 1 | Threads sending requests; `auto` adds them as they're needed ([Threads](#threads)) |
 | `--rate <PER_SECOND>` | | Start this many requests a second, spread evenly ([Arrival rate](#arrival-rate)) |
+| `--distribution <MODE>` | `uniform` | Arrival spacing under `--rate`: `uniform` or `poisson` (exponential inter-arrival times) |
+| `--stages <STAGES>` | | Multi-stage profile: `DURATION:TARGET` list ramping concurrency (`30s:50,2m:50,30s:0`) or rate (`30s:100/s,2m:500/s`) |
 | `--curl` | | Read the request from a curl command ([A curl command](#a-curl-command)) |
 | `-i`, `--setup` | | Open the setup screen filled in from the flags |
 | `--json` | | No dashboard: run to completion and print a JSON report ([Output](output.md)) |
 | `--snapshot <FILE>` | | Write the JSON report so far to this file every minute ([Soak runs](#soak-runs)) |
 | `--metrics <ADDR>` | | Serve the live numbers for Prometheus at `http://ADDR/metrics` ([Output](output.md#prometheus-metrics)) |
 | `--fail-if <CONDITION>` | | Exit 4 when the run crosses it: `'p99 > 300ms'`, `'errors > 1%'` ([Output](output.md#thresholds-that-fail-ci)) |
+| `--assert <ASSERTION>` | | Assert every response body matches: `'contains:ok'`, `'regex:...'`, `'json:$.status == ok'`, `'json:$.data.id'`; repeat for more |
 | `--config <FILE>` | `./pepe.toml` if present | Read settings from a file ([Config file](#config-file)) |
 | `--write-config <FILE>` | | Write the settings as given to a file and exit |
 | `--trace-header <NAME>` | | Response header holding the request id, if not one of the usual ones |

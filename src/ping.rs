@@ -1778,6 +1778,7 @@ async fn via_proxy(
             idle_connections: 1,
             allowed_hosts: settings.allowed_hosts.clone(),
             sse: false,
+            assertions: Default::default(),
             http2: false,
             http2_max_streams: crate::h2_load::DEFAULT_MAX_STREAMS,
         },

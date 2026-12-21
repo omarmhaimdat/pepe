@@ -50,12 +50,12 @@ Runs that are longer, bigger, or part of a pipeline.
       browser — v0.56.0 to v0.58.0
 - [x] **nginx's logs in a browser** (M): `pepe logs --serve`, the logs
       screen as a live web page — v0.59.0 to v0.61.0
-- [ ] **Multi-stage load profiles** (M). `--stages` and `[stages]` in
+- [x] **Multi-stage load profiles** (M): `--stages` and `[[stages]]` in
       `pepe.toml` (ramp up, hold, spike, ramp down) for shaped traffic
-      rather than a single flat level.
-- [ ] **Poisson arrivals** (S). `--distribution poisson` (exponential
+      rather than a single flat level — next release
+- [x] **Poisson arrivals** (S): `--distribution poisson` (exponential
       inter-arrival times) next to uniform `--rate` pacing, so requests
-      don't synchronize into artificial waves.
+      don't synchronize into artificial waves — next release
 
 ## 3. Analysis and insights
 
@@ -147,9 +147,9 @@ Load that looks like production.
 - [x] **Data-driven requests** (M): `--vars users.csv` and `{{email}}` in
       the URL, headers and body, so every request is different; in a
       flow, each chain starts with the next row — v0.44.0
-- [ ] **Response body assertions** (M). `--assert` (and `assert` on flow
+- [x] **Response body assertions** (M): `--assert` (and `assert` on flow
       steps) over JSONPath, regex or substring, so a 200 OK carrying an
-      error payload fails the request and shows up in the verdict.
+      error payload fails the request and shows up in the verdict — next release
 - [ ] **Richer flows** (M). Think time (`think = "500ms..2s"`) between
       steps, an automatic per-chain cookie jar, and one-time `[setup]` /
       `[teardown]` hooks (e.g. authenticate once instead of on every

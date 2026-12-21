@@ -33,6 +33,7 @@ requests = 1000                     # -n
 duration = "1m"                     # -z; wins over requests
 concurrency = 50                    # -c; one per core when left out
 rate = 500                          # --rate: started a second
+distribution = "uniform"            # --distribution: "uniform" or "poisson"
 warmup = "5s"                       # --warmup: sent, not counted
 threads = "auto"                    # --threads: a number, or "auto"
 timeout = 5                         # -t, in seconds; 20 when left out
@@ -53,6 +54,7 @@ trace-header = "X-Request-Id"       # the header with a request's id
 export = ["report.html", "summary.md"]   # --export: the report as these
 snapshot = "soak.json"              # --snapshot: on disk, every minute
 requests-csv = "requests.csv"       # --requests-csv: every request, a line each
+assert = ["json:$.status == ok"]    # --assert: body assertions on every response
 webhook = "${SLACK_WEBHOOK_URL}"    # --webhook, or [[webhook]] tables
 
 # Guardrails: checked before anything is sent, in every mode

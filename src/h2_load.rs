@@ -542,6 +542,7 @@ mod tests {
             idle_connections: 4,
             allowed_hosts: Vec::new(),
             sse: false,
+            assertions: Default::default(),
             http2: true,
             http2_max_streams: max_streams,
         }

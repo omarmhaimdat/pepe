@@ -6,6 +6,7 @@ use crate::cli::Cli;
 use crate::ramp::RampPlan;
 
 mod api;
+mod assert;
 mod cache;
 mod cert;
 mod cli;
@@ -46,6 +47,7 @@ mod serve;
 mod settings;
 mod slack;
 mod sse;
+mod stages;
 mod store;
 mod terminal;
 mod timeline;

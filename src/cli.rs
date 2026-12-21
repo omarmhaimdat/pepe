@@ -67,6 +67,17 @@ pub struct Cli {
     #[arg(long, global = true, value_name = "PER_SECOND")]
     pub rate: Option<f64>,
 
+    /// Arrival spacing under `--rate`: `uniform` (evenly spaced, default)
+    /// or `poisson` (exponential inter-arrival times)
+    #[arg(long, global = true, default_value_t = crate::load::Distribution::Uniform, value_name = "MODE")]
+    pub distribution: crate::load::Distribution,
+
+    /// Multi-stage load profile: comma-separated `DURATION:TARGET` stages
+    /// ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival
+    /// rate (e.g. `30s:100/s,2m:500/s`); repeat for more
+    #[arg(long, global = true, value_name = "STAGES")]
+    pub stages: Vec<String>,
+
     /// HTTP request body
     #[arg(short = 'd', long, global = true)]
     pub body: Option<String>,
@@ -225,6 +236,12 @@ pub struct Cli {
     /// too. (pepe ping has --slo for the same.)
     #[arg(long, global = true, value_name = "CONDITION")]
     pub fail_if: Vec<String>,
+
+    /// Assert every response body matches this check, or count the request
+    /// as a failure: 'contains:ok', 'regex:"status":"ok"',
+    /// 'json:$.status == ok', or 'json:$.data.id'; repeat for more
+    #[arg(long, global = true, value_name = "ASSERTION")]
+    pub assert: Vec<String>,
 
     /// Serve the live numbers for Prometheus at http://ADDR/metrics while
     /// the run goes, e.g. :9100 or 127.0.0.1:9100, so a soak run or a long
@@ -847,6 +864,22 @@ pub struct InitArgs {
 
 impl Cli {
     pub fn validate(&mut self) -> Result<(), Error> {
+        for spec in &self.assert {
+            crate::assert::Assertion::parse(spec).map_err(|e| {
+                Error::raw(
+                    clap::error::ErrorKind::ValueValidation,
+                    format!("--assert {spec:?}: {e}"),
+                )
+            })?;
+        }
+        if !self.stages.is_empty() {
+            crate::stages::parse_stages(&self.stages).map_err(|e| {
+                Error::raw(
+                    clap::error::ErrorKind::ValueValidation,
+                    format!("--stages: {e}"),
+                )
+            })?;
+        }
         if let Some(streams) = self.http2_max_streams {
             if streams == 0 {
                 return Err(Error::raw(
@@ -1384,6 +1417,12 @@ impl Cli {
             },
             allowed_hosts: crate::guard::Guard::of(self).hosts,
             sse: self.sse,
+            assertions: std::sync::Arc::new(
+                self.assert
+                    .iter()
+                    .filter_map(|s| crate::assert::Assertion::parse(s).ok())
+                    .collect(),
+            ),
             http2: self.http2 || self.http2_max_streams.is_some(),
             http2_max_streams: self
                 .http2_max_streams
@@ -1400,6 +1439,14 @@ impl Cli {
             .and_then(|d| Self::parse_duration(d).ok())
             .map(std::time::Duration::from_millis)
             .filter(|d| !d.is_zero())
+    }
+
+    /// `--stages`, parsed (already validated by `validate`)
+    pub fn parsed_stages(&self) -> Option<Vec<crate::stages::Stage>> {
+        if self.stages.is_empty() {
+            return None;
+        }
+        crate::stages::parse_stages(&self.stages).ok()
     }
 
     pub fn run_duration(&self) -> Option<std::time::Duration> {
