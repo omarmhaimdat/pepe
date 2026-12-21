@@ -80,7 +80,7 @@ socket2 = "0.6"
 
 [target.'cfg(windows)'.dependencies]
 # `pepe ping HOST`: IcmpSendEcho2, which needs no administrator
-windows-sys = { version = "0.59", features = ["Win32_Foundation", "Win32_NetworkManagement_IpHelper", "Win32_Networking_WinSock", "Win32_System_IO"] }
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_NetworkManagement_IpHelper", "Win32_Networking_WinSock", "Win32_System_IO"] }
 
 [profile.release]
 opt-level = 3
