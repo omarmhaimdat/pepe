@@ -85,6 +85,14 @@ Options:
       --rate <PER_SECOND>
           Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back
 
+      --distribution <MODE>
+          Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)
+          
+          [default: uniform]
+
+      --stages <STAGES>
+          Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more
+
   -d, --body <BODY>
           HTTP request body
 
@@ -328,6 +336,14 @@ Options:
       --rate <PER_SECOND>
           Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back
 
+      --distribution <MODE>
+          Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)
+          
+          [default: uniform]
+
+      --stages <STAGES>
+          Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more
+
   -d, --body <BODY>
           HTTP request body
 
@@ -498,6 +514,14 @@ Options:
       --rate <PER_SECOND>
           Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back
 
+      --distribution <MODE>
+          Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)
+          
+          [default: uniform]
+
+      --stages <STAGES>
+          Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more
+
   -d, --body <BODY>
           HTTP request body
 
@@ -653,6 +677,14 @@ Options:
 
       --rate <PER_SECOND>
           Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back
+
+      --distribution <MODE>
+          Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)
+          
+          [default: uniform]
+
+      --stages <STAGES>
+          Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more
 
   -d, --body <BODY>
           HTTP request body
@@ -825,6 +857,14 @@ Options:
       --rate <PER_SECOND>
           Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back
 
+      --distribution <MODE>
+          Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)
+          
+          [default: uniform]
+
+      --stages <STAGES>
+          Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more
+
   -d, --body <BODY>
           HTTP request body
 
@@ -990,6 +1030,14 @@ Options:
       --rate <PER_SECOND>
           Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back
 
+      --distribution <MODE>
+          Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)
+          
+          [default: uniform]
+
+      --stages <STAGES>
+          Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more
+
   -d, --body <BODY>
           HTTP request body
 
@@ -1136,6 +1184,14 @@ Options:
 
       --rate <PER_SECOND>
           Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back
+
+      --distribution <MODE>
+          Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)
+          
+          [default: uniform]
+
+      --stages <STAGES>
+          Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more
 
   -d, --body <BODY>
           HTTP request body
@@ -1294,6 +1350,14 @@ Options:
 
       --rate <PER_SECOND>
           Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back
+
+      --distribution <MODE>
+          Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)
+          
+          [default: uniform]
+
+      --stages <STAGES>
+          Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more
 
   -d, --body <BODY>
           HTTP request body
@@ -1479,6 +1543,14 @@ Options:
       --rate <PER_SECOND>
           Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back
 
+      --distribution <MODE>
+          Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)
+          
+          [default: uniform]
+
+      --stages <STAGES>
+          Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more
+
   -d, --body <BODY>
           HTTP request body
 
@@ -1629,6 +1701,14 @@ Options:
       --rate <PER_SECOND>
           Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back
 
+      --distribution <MODE>
+          Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)
+          
+          [default: uniform]
+
+      --stages <STAGES>
+          Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more
+
   -d, --body <BODY>
           HTTP request body
 
@@ -1775,6 +1855,14 @@ Options:
 
       --rate <PER_SECOND>
           Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back
+
+      --distribution <MODE>
+          Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)
+          
+          [default: uniform]
+
+      --stages <STAGES>
+          Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more
 
   -d, --body <BODY>
           HTTP request body
@@ -1925,6 +2013,14 @@ Options:
       --rate <PER_SECOND>
           Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back
 
+      --distribution <MODE>
+          Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)
+          
+          [default: uniform]
+
+      --stages <STAGES>
+          Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more
+
   -d, --body <BODY>
           HTTP request body
 
@@ -2067,6 +2163,14 @@ Options:
 
       --rate <PER_SECOND>
           Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back
+
+      --distribution <MODE>
+          Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)
+          
+          [default: uniform]
+
+      --stages <STAGES>
+          Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more
 
   -d, --body <BODY>
           HTTP request body
@@ -2222,6 +2326,14 @@ Options:
       --rate <PER_SECOND>
           Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back
 
+      --distribution <MODE>
+          Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)
+          
+          [default: uniform]
+
+      --stages <STAGES>
+          Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more
+
   -d, --body <BODY>
           HTTP request body
 
@@ -2374,6 +2486,14 @@ Options:
       --rate <PER_SECOND>
           Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back
 
+      --distribution <MODE>
+          Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)
+          
+          [default: uniform]
+
+      --stages <STAGES>
+          Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more
+
   -d, --body <BODY>
           HTTP request body
 
@@ -2522,6 +2642,14 @@ Options:
 
       --rate <PER_SECOND>
           Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back
+
+      --distribution <MODE>
+          Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)
+          
+          [default: uniform]
+
+      --stages <STAGES>
+          Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more
 
   -d, --body <BODY>
           HTTP request body
@@ -2678,6 +2806,14 @@ Options:
       --rate <PER_SECOND>
           Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back
 
+      --distribution <MODE>
+          Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)
+          
+          [default: uniform]
+
+      --stages <STAGES>
+          Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more
+
   -d, --body <BODY>
           HTTP request body
 
@@ -2827,6 +2963,14 @@ Options:
 
       --rate <PER_SECOND>
           Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back
+
+      --distribution <MODE>
+          Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)
+          
+          [default: uniform]
+
+      --stages <STAGES>
+          Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more
 
   -d, --body <BODY>
           HTTP request body
@@ -2983,6 +3127,14 @@ Options:
 
       --rate <PER_SECOND>
           Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back
+
+      --distribution <MODE>
+          Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)
+          
+          [default: uniform]
+
+      --stages <STAGES>
+          Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more
 
   -d, --body <BODY>
           HTTP request body

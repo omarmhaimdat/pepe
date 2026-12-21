@@ -33,6 +33,7 @@ requests = 1000                     # -n
 duration = "1m"                     # -z; wins over requests
 concurrency = 50                    # -c; one per core when left out
 rate = 500                          # --rate: started a second
+distribution = "uniform"            # --distribution: "uniform" or "poisson"
 warmup = "5s"                       # --warmup: sent, not counted
 threads = "auto"                    # --threads: a number, or "auto"
 timeout = 5                         # -t, in seconds; 20 when left out

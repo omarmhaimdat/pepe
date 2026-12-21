@@ -45,6 +45,39 @@ const RATE_BACKLOG: Duration = Duration::from_secs(1);
 /// `Control::busy` entry of a shard that hasn't measured yet
 const BUSY_UNKNOWN: u8 = u8::MAX;
 
+/// How `--rate` spaces arrivals: evenly (`uniform`) or with exponential
+/// inter-arrival times (`poisson`)
+#[derive(Debug, Clone, Copy, Default, PartialEq, Eq, serde::Serialize, serde::Deserialize)]
+#[serde(rename_all = "kebab-case")]
+pub enum Distribution {
+    #[default]
+    Uniform,
+    Poisson,
+}
+
+impl std::str::FromStr for Distribution {
+    type Err = String;
+
+    fn from_str(text: &str) -> Result<Self, String> {
+        match text.trim().to_ascii_lowercase().as_str() {
+            "uniform" => Ok(Self::Uniform),
+            "poisson" => Ok(Self::Poisson),
+            other => Err(format!(
+                "{other:?} is not a distribution: expected \"uniform\" or \"poisson\""
+            )),
+        }
+    }
+}
+
+impl std::fmt::Display for Distribution {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        match self {
+            Self::Uniform => f.write_str("uniform"),
+            Self::Poisson => f.write_str("poisson"),
+        }
+    }
+}
+
 /// How long a run lasts
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Plan {
@@ -447,6 +480,79 @@ impl LoadHandle {
         c.interval_ns.store(interval, Ordering::Relaxed);
     }
 
+    /// `--distribution`: uniform (evenly spaced) or poisson (exponential
+    /// inter-arrival times) for `--rate` pacing
+    pub fn set_distribution(&self, dist: Distribution) {
+        self.control
+            .poisson
+            .store(matches!(dist, Distribution::Poisson), Ordering::Relaxed);
+    }
+
+    /// `--stages`: drive concurrency or arrival rate along a multi-stage
+    /// profile until the run ends
+    pub fn set_stages(
+        &self,
+        stages: Vec<crate::stages::Stage>,
+        initial_concurrency: u32,
+        initial_rate: Option<f64>,
+    ) {
+        if stages.is_empty() {
+            return;
+        }
+        let is_rate = crate::stages::is_rate_profile(&stages);
+        let initial = if is_rate {
+            initial_rate.unwrap_or(0.0)
+        } else {
+            initial_concurrency as f64
+        };
+        let control = self.control.clone();
+        std::thread::Builder::new()
+            .name("pepe-stages".into())
+            .spawn(move || {
+                let mut elapsed = Duration::ZERO;
+                let mut last = Instant::now();
+                let tick = Duration::from_millis(200);
+                while !control.over() {
+                    let now = Instant::now();
+                    let dt = now.saturating_duration_since(last);
+                    last = now;
+                    if !control.paused.load(Ordering::Relaxed) && !control.warming() {
+                        elapsed += dt;
+                        let val = crate::stages::target_at(&stages, initial, elapsed);
+                        if is_rate {
+                            let rate = if val <= 0.0 {
+                                Some(crate::guard::MIN_RATE)
+                            } else {
+                                Some(val)
+                            };
+                            let most = crate::guard::held().and_then(|g| g.max_rate);
+                            let capped = match (rate, most) {
+                                (Some(r), Some(max)) => Some(r.min(max)),
+                                (r, _) => r,
+                            };
+                            let interval = capped.filter(|r| r.is_finite()).map_or(0, |r| {
+                                (1e9 / r.max(crate::guard::MIN_RATE)).max(1.0) as u64
+                            });
+                            control.interval_ns.store(interval, Ordering::Relaxed);
+                        } else {
+                            let target = (val.round() as usize).max(1);
+                            let most = crate::guard::held()
+                                .and_then(|g| g.max_concurrency)
+                                .map_or(MAX_CONCURRENCY, |max| {
+                                    (max as usize).clamp(1, MAX_CONCURRENCY)
+                                });
+                            control
+                                .concurrency
+                                .store(target.clamp(1, most), Ordering::Relaxed);
+                            control.changed.notify_waiters();
+                        }
+                    }
+                    std::thread::sleep(tick);
+                }
+            })
+            .ok();
+    }
+
     /// The rate asked for, in requests per second
     pub fn rate(&self) -> Option<f64> {
         match self.control.interval_ns.load(Ordering::Relaxed) {
@@ -637,6 +743,10 @@ struct Control {
     next_slot_ns: AtomicU64,
     /// Scheduled starts skipped because the run fell too far behind
     missed: AtomicU64,
+    /// `--distribution poisson`: exponential inter-arrival times under `--rate`
+    poisson: AtomicBool,
+    /// Lock-free xorshift64* state for Poisson inter-arrival sampling
+    rng: AtomicU64,
     /// `--requests-csv`: each result says when its request went out
     stamp: AtomicBool,
 }
@@ -676,6 +786,14 @@ impl Control {
             interval_ns: AtomicU64::new(0),
             next_slot_ns: AtomicU64::new(0),
             missed: AtomicU64::new(0),
+            poisson: AtomicBool::new(false),
+            rng: AtomicU64::new(
+                std::time::SystemTime::now()
+                    .duration_since(std::time::UNIX_EPOCH)
+                    .map(|d| d.as_nanos() as u64)
+                    .unwrap_or(0x9e37_79b9_7f4a_7c15)
+                    | 1,
+            ),
             stamp: AtomicBool::new(false),
         }
     }
@@ -788,13 +906,41 @@ impl Control {
     /// carry the rate, and a burst of the backlog would say nothing true.
     /// The slot taken comes back as how long to wait for it and how late
     /// it already is, one of them zero.
+    fn next_step(&self, mean_ns: u64) -> u64 {
+        if !self.poisson.load(Ordering::Relaxed) {
+            return mean_ns;
+        }
+        // Lock-free xorshift64* mapped to U in (0, 1] -> -ln(U) * mean_ns
+        let mut x = self.rng.load(Ordering::Relaxed);
+        loop {
+            let mut next = x;
+            next ^= next >> 12;
+            next ^= next << 25;
+            next ^= next >> 27;
+            match self
+                .rng
+                .compare_exchange_weak(x, next, Ordering::Relaxed, Ordering::Relaxed)
+            {
+                Ok(_) => {
+                    let bits = next.wrapping_mul(0x2545_f491_4f6c_dd1d);
+                    // Map top 53 bits to (0.0, 1.0] so ln() is always finite
+                    let u = ((bits >> 11) as f64 + 1.0) / ((1u64 << 53) as f64 + 1.0);
+                    let exp = (-u.ln() * mean_ns as f64).round() as u64;
+                    return exp.clamp(1, mean_ns.saturating_mul(20).max(1));
+                }
+                Err(cur) => x = cur,
+            }
+        }
+    }
+
     fn pace(&self) -> Option<Slot> {
         let interval = self.interval_ns.load(Ordering::Relaxed);
         if interval == 0 {
             return None;
         }
         let now = self.now_ns();
-        let slot = self.next_slot_ns.fetch_add(interval, Ordering::Relaxed);
+        let step = self.next_step(interval);
+        let slot = self.next_slot_ns.fetch_add(step, Ordering::Relaxed);
         if slot > now {
             return Some(Slot {
                 wait: Duration::from_nanos(slot - now),
