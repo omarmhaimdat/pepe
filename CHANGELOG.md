@@ -6,6 +6,149 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.65.0](https://github.com/omarmhaimdat/pepe/compare/v0.64.0...v0.65.0) - 2026-12-21
+
+### Added
+
+- *(load)* add HTTP/2 support on the load path (--http2, --http2-max-streams) ([#271](https://github.com/omarmhaimdat/pepe/pull/271))
+
+  ## What
+
+  Adds HTTP/2 multiplexing to the load engine (`--http2` and
+  `--http2-max-streams`):
+
+  ```bash
+  pepe --http2 --http2-max-streams 100 -z 30s -c 200 https://api.example.com/health
+  pepe --http2 -n 5000 -c 64 http://localhost:8080/
+  ```
+
+  - **Per-shard HTTP/2 pool (`src/h2_load.rs`):** multiplexes up to
+  `--http2-max-streams` (default 100) concurrent streams per connection
+  over `tokio-rustls` (ALPN `h2`) for HTTPS and prior-knowledge `h2c` for
+  plain HTTP, opening additional connections automatically when
+  concurrency exceeds the per-connection stream cap.
+  - **Full engine integration:** plugs into `ResponseStats` via
+  `Answer::H2` for phase timings (`connect`, `ttfb`, `download`),
+  `Server-Timing`, cache headers, `traceparent`, failure body previews,
+  redirects (respecting `--allow-host` and `--disable-redirects`), and
+  flows (`pepe flow`).
+  - **Config, MCP, and docs:** adds `http2` and `http2-max-streams` to
+  `pepe.toml`, `pepe mcp` tools, completions, man pages, and docs.
+
+  ## Why
+
+  Production APIs behind CDNs, load balancers, and reverse proxies heavily
+  serve HTTP/2. Supporting `--http2` on the load path enables testing
+  HTTP/2 multiplexing and stream concurrency limits directly from `pepe`
+  using the existing `h2` dependency.
+
+  ## Checked
+
+  - `cargo test` (489 tests passed, including new `h2_load` multiplexing,
+  POST body, redirect, and connection-scaling tests)
+  - `cargo clippy --all-targets -- -D warnings` (passed)
+  - `cargo fmt --check` (passed)
+  - `UPDATE_CONTRIB=1 cargo test contrib` and `python3 site/build-docs.py`
+  (passed)
+
+
+
+### Fixed
+
+- *(deps)* bump windows-sys from 0.59.0 to 0.61.2 ([#278](https://github.com/omarmhaimdat/pepe/pull/278))
+
+- *(deps)* bump the cargo-minor-patch group across 1 directory with 6 updates ([#282](https://github.com/omarmhaimdat/pepe/pull/282))
+
+- *(load)* box the HTTP/2 send so a worker stays small (bench regression) ([#281](https://github.com/omarmhaimdat/pepe/pull/281))
+
+  The regression gate on the v0.65.0 release PR ([#275](https://github.com/omarmhaimdat/pepe/pull/275)) fails:
+  `slow20ms-c1000` peak memory is 13.9 -> 18.2 MB (+31%, limit 25%)
+  against v0.64.0. The only code change in that release is #271 (HTTP/2),
+  and its own gate was skipped.
+
+
+- *(deps)* serde_json 1.0.157 for RUSTSEC-2026-0649/0650/0659, off yanked serde 1.0.229 ([#280](https://github.com/omarmhaimdat/pepe/pull/280))
+
+  The Audit job fails on every open PR because master's lockfile has
+  serde_json 1.0.154 (RUSTSEC-2026-0649, -0650, -0659) and
+  serde/serde_core/serde_derive 1.0.229, which were yanked.
+
+  - `Cargo.lock`: serde_json 1.0.154 -> 1.0.157, serde* 1.0.229 -> 1.0.230
+  - `bench/server/Cargo.lock`: serde_core, serde_derive 1.0.229 -> 1.0.230
+
+  `cargo audit --deny warnings` passes on both lockfiles; `cargo test
+  --locked` passes. Once this is merged, rerunning Audit on the other PRs
+  is enough: none of them touch the lockfiles.
+
+
+
+### Other
+
+- *(nix)* update flake.lock ([#283](https://github.com/omarmhaimdat/pepe/pull/283))
+
+  Automated changes by the
+  [update-flake-lock](https://github.com/DeterminateSystems/update-flake-lock)
+  GitHub Action.
+
+  ```
+  Flake lock file updates:
+
+  • Updated input 'nixpkgs':
+      'github:NixOS/nixpkgs/e713fda5ec9fad59317d86214b1ee646a11896ea?narHash=sha256-OKvZpNQnLc24N/vuklyiHDYmFT4ZQRb5b3Rovh1/Hkg%3D' (2026-11-29)
+    → 'github:NixOS/nixpkgs/23bf3288d87fd6d46b0f2ef6e7050b770839f5d6?narHash=sha256-NxW4dvb9hbBje56jymYsBWiG0ychvcbDJknuLDnO7zE%3D' (2026-12-16)
+  ```
+
+  ### Running GitHub Actions on this PR
+
+  GitHub Actions will not run workflows on pull requests which are opened
+  by a GitHub Action.
+
+  **To run GitHub Actions workflows on this PR, close and re-open this
+  pull request.**
+
+
+- *(nix)* update flake.lock ([#273](https://github.com/omarmhaimdat/pepe/pull/273))
+
+  Automated changes by the
+  [update-flake-lock](https://github.com/DeterminateSystems/update-flake-lock)
+  GitHub Action.
+
+  ```
+  Flake lock file updates:
+
+  • Updated input 'nixpkgs':
+      'github:NixOS/nixpkgs/e713fda5ec9fad59317d86214b1ee646a11896ea?narHash=sha256-OKvZpNQnLc24N/vuklyiHDYmFT4ZQRb5b3Rovh1/Hkg%3D' (2026-11-29)
+    → 'github:NixOS/nixpkgs/a349d4b3ce421fa2a68b233bf13609665ebf0884?narHash=sha256-CiN1yJeCXmymj87irCF6TEvUCqZU7dRwN0C91bQ5t/Y%3D' (2026-12-09)
+  ```
+
+  ### Running GitHub Actions on this PR
+
+  GitHub Actions will not run workflows on pull requests which are opened
+  by a GitHub Action.
+
+  **To run GitHub Actions workflows on this PR, close and re-open this
+  pull request.**
+
+
+- the roadmap brought up to date ([#266](https://github.com/omarmhaimdat/pepe/pull/266))
+
+  ## What
+
+  - Items marked "next release" that have since shipped now carry their
+  versions:
+    - `--vars`: v0.44.0
+    - webhooks: v0.45.0
+    - Slack live: v0.46.0
+    - Slack interactive: v0.47.0
+    - HTML report: v0.50.0
+    - flows on the direct path: v0.55.2
+  - Distributed runs are ticked (`pepe serve` and `pepe worker --join`,
+  v0.56.0 to v0.58.0). So is `logs --serve` (v0.59.0 to v0.61.0).
+  - ICMP for a host is listed under "Every day", for the next release.
+
+  The 1.0 section is unchanged.
+
+
 ## [0.64.0](https://github.com/omarmhaimdat/pepe/compare/v0.63.0...v0.64.0) - 2026-12-06
 
 ### Added
