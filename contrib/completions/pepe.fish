@@ -1,6 +1,6 @@
 # Print an optspec for argparse to handle cmd's options that are independent of any subcommand.
 function __fish_pepe_global_optspecs
-    string join \n h/help n/number= z/duration= curl m/method= H/headers= t/timeout= warmup= threads= rate= d/body= p/proxy= k/insecure disable-compression disable-keepalive disable-redirects http2 http2-max-streams= json trace-header= vars= webhook= webhook-on= slack= export= snapshot= events= requests-csv= histogram allow-host= max-requests= max-rate= max-concurrency= dry-run fail-if= assert= metrics= otlp= i/setup config= write-config= load= keep= record c/concurrency= u/user-agent= V/version
+    string join \n h/help n/number= z/duration= curl m/method= H/headers= t/timeout= warmup= threads= rate= distribution= stages= d/body= p/proxy= k/insecure disable-compression disable-keepalive disable-redirects http2 http2-max-streams= json trace-header= vars= webhook= webhook-on= slack= export= snapshot= events= requests-csv= histogram allow-host= max-requests= max-rate= max-concurrency= dry-run fail-if= assert= metrics= otlp= i/setup config= write-config= load= keep= record c/concurrency= u/user-agent= V/version
 end
 
 function __fish_pepe_needs_command
@@ -32,6 +32,8 @@ complete -c pepe -n "__fish_pepe_needs_command" -s t -l timeout -d 'Time in seco
 complete -c pepe -n "__fish_pepe_needs_command" -l warmup -d 'Send for this long before measuring, e.g. 5s: connections open, caches fill and JITs settle without counting against the run' -r
 complete -c pepe -n "__fish_pepe_needs_command" -l threads -d 'Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit' -r
 complete -c pepe -n "__fish_pepe_needs_command" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
+complete -c pepe -n "__fish_pepe_needs_command" -l distribution -d 'Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)' -r
+complete -c pepe -n "__fish_pepe_needs_command" -l stages -d 'Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more' -r
 complete -c pepe -n "__fish_pepe_needs_command" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_needs_command" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
 complete -c pepe -n "__fish_pepe_needs_command" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
@@ -111,6 +113,8 @@ complete -c pepe -n "__fish_pepe_using_subcommand ping" -s t -l timeout -d 'Time
 complete -c pepe -n "__fish_pepe_using_subcommand ping" -l warmup -d 'Send for this long before measuring, e.g. 5s: connections open, caches fill and JITs settle without counting against the run' -r
 complete -c pepe -n "__fish_pepe_using_subcommand ping" -l threads -d 'Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit' -r
 complete -c pepe -n "__fish_pepe_using_subcommand ping" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
+complete -c pepe -n "__fish_pepe_using_subcommand ping" -l distribution -d 'Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)' -r
+complete -c pepe -n "__fish_pepe_using_subcommand ping" -l stages -d 'Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more' -r
 complete -c pepe -n "__fish_pepe_using_subcommand ping" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand ping" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
 complete -c pepe -n "__fish_pepe_using_subcommand ping" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
@@ -174,6 +178,8 @@ complete -c pepe -n "__fish_pepe_using_subcommand ramp" -s t -l timeout -d 'Time
 complete -c pepe -n "__fish_pepe_using_subcommand ramp" -l warmup -d 'Send for this long before measuring, e.g. 5s: connections open, caches fill and JITs settle without counting against the run' -r
 complete -c pepe -n "__fish_pepe_using_subcommand ramp" -l threads -d 'Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit' -r
 complete -c pepe -n "__fish_pepe_using_subcommand ramp" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
+complete -c pepe -n "__fish_pepe_using_subcommand ramp" -l distribution -d 'Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)' -r
+complete -c pepe -n "__fish_pepe_using_subcommand ramp" -l stages -d 'Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more' -r
 complete -c pepe -n "__fish_pepe_using_subcommand ramp" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand ramp" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
 complete -c pepe -n "__fish_pepe_using_subcommand ramp" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
@@ -219,6 +225,8 @@ complete -c pepe -n "__fish_pepe_using_subcommand compare" -s t -l timeout -d 'T
 complete -c pepe -n "__fish_pepe_using_subcommand compare" -l warmup -d 'Send for this long before measuring, e.g. 5s: connections open, caches fill and JITs settle without counting against the run' -r
 complete -c pepe -n "__fish_pepe_using_subcommand compare" -l threads -d 'Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit' -r
 complete -c pepe -n "__fish_pepe_using_subcommand compare" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
+complete -c pepe -n "__fish_pepe_using_subcommand compare" -l distribution -d 'Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)' -r
+complete -c pepe -n "__fish_pepe_using_subcommand compare" -l stages -d 'Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more' -r
 complete -c pepe -n "__fish_pepe_using_subcommand compare" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand compare" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
 complete -c pepe -n "__fish_pepe_using_subcommand compare" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
@@ -264,6 +272,8 @@ complete -c pepe -n "__fish_pepe_using_subcommand rerun" -s t -l timeout -d 'Tim
 complete -c pepe -n "__fish_pepe_using_subcommand rerun" -l warmup -d 'Send for this long before measuring, e.g. 5s: connections open, caches fill and JITs settle without counting against the run' -r
 complete -c pepe -n "__fish_pepe_using_subcommand rerun" -l threads -d 'Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit' -r
 complete -c pepe -n "__fish_pepe_using_subcommand rerun" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
+complete -c pepe -n "__fish_pepe_using_subcommand rerun" -l distribution -d 'Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)' -r
+complete -c pepe -n "__fish_pepe_using_subcommand rerun" -l stages -d 'Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more' -r
 complete -c pepe -n "__fish_pepe_using_subcommand rerun" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand rerun" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
 complete -c pepe -n "__fish_pepe_using_subcommand rerun" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
@@ -309,6 +319,8 @@ complete -c pepe -n "__fish_pepe_using_subcommand history" -s t -l timeout -d 'T
 complete -c pepe -n "__fish_pepe_using_subcommand history" -l warmup -d 'Send for this long before measuring, e.g. 5s: connections open, caches fill and JITs settle without counting against the run' -r
 complete -c pepe -n "__fish_pepe_using_subcommand history" -l threads -d 'Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit' -r
 complete -c pepe -n "__fish_pepe_using_subcommand history" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
+complete -c pepe -n "__fish_pepe_using_subcommand history" -l distribution -d 'Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)' -r
+complete -c pepe -n "__fish_pepe_using_subcommand history" -l stages -d 'Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more' -r
 complete -c pepe -n "__fish_pepe_using_subcommand history" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand history" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
 complete -c pepe -n "__fish_pepe_using_subcommand history" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
@@ -359,6 +371,8 @@ complete -c pepe -n "__fish_pepe_using_subcommand api" -s t -l timeout -d 'Time 
 complete -c pepe -n "__fish_pepe_using_subcommand api" -l warmup -d 'Send for this long before measuring, e.g. 5s: connections open, caches fill and JITs settle without counting against the run' -r
 complete -c pepe -n "__fish_pepe_using_subcommand api" -l threads -d 'Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit' -r
 complete -c pepe -n "__fish_pepe_using_subcommand api" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
+complete -c pepe -n "__fish_pepe_using_subcommand api" -l distribution -d 'Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)' -r
+complete -c pepe -n "__fish_pepe_using_subcommand api" -l stages -d 'Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more' -r
 complete -c pepe -n "__fish_pepe_using_subcommand api" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand api" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
 complete -c pepe -n "__fish_pepe_using_subcommand api" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
@@ -410,6 +424,8 @@ complete -c pepe -n "__fish_pepe_using_subcommand init" -s t -l timeout -d 'Time
 complete -c pepe -n "__fish_pepe_using_subcommand init" -l warmup -d 'Send for this long before measuring, e.g. 5s: connections open, caches fill and JITs settle without counting against the run' -r
 complete -c pepe -n "__fish_pepe_using_subcommand init" -l threads -d 'Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit' -r
 complete -c pepe -n "__fish_pepe_using_subcommand init" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
+complete -c pepe -n "__fish_pepe_using_subcommand init" -l distribution -d 'Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)' -r
+complete -c pepe -n "__fish_pepe_using_subcommand init" -l stages -d 'Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more' -r
 complete -c pepe -n "__fish_pepe_using_subcommand init" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand init" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
 complete -c pepe -n "__fish_pepe_using_subcommand init" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
@@ -455,6 +471,8 @@ complete -c pepe -n "__fish_pepe_using_subcommand flow" -s t -l timeout -d 'Time
 complete -c pepe -n "__fish_pepe_using_subcommand flow" -l warmup -d 'Send for this long before measuring, e.g. 5s: connections open, caches fill and JITs settle without counting against the run' -r
 complete -c pepe -n "__fish_pepe_using_subcommand flow" -l threads -d 'Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit' -r
 complete -c pepe -n "__fish_pepe_using_subcommand flow" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
+complete -c pepe -n "__fish_pepe_using_subcommand flow" -l distribution -d 'Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)' -r
+complete -c pepe -n "__fish_pepe_using_subcommand flow" -l stages -d 'Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more' -r
 complete -c pepe -n "__fish_pepe_using_subcommand flow" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand flow" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
 complete -c pepe -n "__fish_pepe_using_subcommand flow" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
@@ -501,6 +519,8 @@ complete -c pepe -n "__fish_pepe_using_subcommand replay" -s t -l timeout -d 'Ti
 complete -c pepe -n "__fish_pepe_using_subcommand replay" -l warmup -d 'Send for this long before measuring, e.g. 5s: connections open, caches fill and JITs settle without counting against the run' -r
 complete -c pepe -n "__fish_pepe_using_subcommand replay" -l threads -d 'Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit' -r
 complete -c pepe -n "__fish_pepe_using_subcommand replay" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
+complete -c pepe -n "__fish_pepe_using_subcommand replay" -l distribution -d 'Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)' -r
+complete -c pepe -n "__fish_pepe_using_subcommand replay" -l stages -d 'Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more' -r
 complete -c pepe -n "__fish_pepe_using_subcommand replay" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand replay" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
 complete -c pepe -n "__fish_pepe_using_subcommand replay" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
@@ -555,6 +575,8 @@ complete -c pepe -n "__fish_pepe_using_subcommand logs" -s t -l timeout -d 'Time
 complete -c pepe -n "__fish_pepe_using_subcommand logs" -l warmup -d 'Send for this long before measuring, e.g. 5s: connections open, caches fill and JITs settle without counting against the run' -r
 complete -c pepe -n "__fish_pepe_using_subcommand logs" -l threads -d 'Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit' -r
 complete -c pepe -n "__fish_pepe_using_subcommand logs" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
+complete -c pepe -n "__fish_pepe_using_subcommand logs" -l distribution -d 'Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)' -r
+complete -c pepe -n "__fish_pepe_using_subcommand logs" -l stages -d 'Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more' -r
 complete -c pepe -n "__fish_pepe_using_subcommand logs" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand logs" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
 complete -c pepe -n "__fish_pepe_using_subcommand logs" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
@@ -601,6 +623,8 @@ complete -c pepe -n "__fish_pepe_using_subcommand schema" -s t -l timeout -d 'Ti
 complete -c pepe -n "__fish_pepe_using_subcommand schema" -l warmup -d 'Send for this long before measuring, e.g. 5s: connections open, caches fill and JITs settle without counting against the run' -r
 complete -c pepe -n "__fish_pepe_using_subcommand schema" -l threads -d 'Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit' -r
 complete -c pepe -n "__fish_pepe_using_subcommand schema" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
+complete -c pepe -n "__fish_pepe_using_subcommand schema" -l distribution -d 'Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)' -r
+complete -c pepe -n "__fish_pepe_using_subcommand schema" -l stages -d 'Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more' -r
 complete -c pepe -n "__fish_pepe_using_subcommand schema" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand schema" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
 complete -c pepe -n "__fish_pepe_using_subcommand schema" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
@@ -645,6 +669,8 @@ complete -c pepe -n "__fish_pepe_using_subcommand mcp" -s t -l timeout -d 'Time 
 complete -c pepe -n "__fish_pepe_using_subcommand mcp" -l warmup -d 'Send for this long before measuring, e.g. 5s: connections open, caches fill and JITs settle without counting against the run' -r
 complete -c pepe -n "__fish_pepe_using_subcommand mcp" -l threads -d 'Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit' -r
 complete -c pepe -n "__fish_pepe_using_subcommand mcp" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
+complete -c pepe -n "__fish_pepe_using_subcommand mcp" -l distribution -d 'Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)' -r
+complete -c pepe -n "__fish_pepe_using_subcommand mcp" -l stages -d 'Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more' -r
 complete -c pepe -n "__fish_pepe_using_subcommand mcp" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand mcp" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
 complete -c pepe -n "__fish_pepe_using_subcommand mcp" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
@@ -692,6 +718,8 @@ complete -c pepe -n "__fish_pepe_using_subcommand serve" -s t -l timeout -d 'Tim
 complete -c pepe -n "__fish_pepe_using_subcommand serve" -l warmup -d 'Send for this long before measuring, e.g. 5s: connections open, caches fill and JITs settle without counting against the run' -r
 complete -c pepe -n "__fish_pepe_using_subcommand serve" -l threads -d 'Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit' -r
 complete -c pepe -n "__fish_pepe_using_subcommand serve" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
+complete -c pepe -n "__fish_pepe_using_subcommand serve" -l distribution -d 'Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)' -r
+complete -c pepe -n "__fish_pepe_using_subcommand serve" -l stages -d 'Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more' -r
 complete -c pepe -n "__fish_pepe_using_subcommand serve" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand serve" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
 complete -c pepe -n "__fish_pepe_using_subcommand serve" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
@@ -739,6 +767,8 @@ complete -c pepe -n "__fish_pepe_using_subcommand worker" -s t -l timeout -d 'Ti
 complete -c pepe -n "__fish_pepe_using_subcommand worker" -l warmup -d 'Send for this long before measuring, e.g. 5s: connections open, caches fill and JITs settle without counting against the run' -r
 complete -c pepe -n "__fish_pepe_using_subcommand worker" -l threads -d 'Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit' -r
 complete -c pepe -n "__fish_pepe_using_subcommand worker" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
+complete -c pepe -n "__fish_pepe_using_subcommand worker" -l distribution -d 'Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)' -r
+complete -c pepe -n "__fish_pepe_using_subcommand worker" -l stages -d 'Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more' -r
 complete -c pepe -n "__fish_pepe_using_subcommand worker" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand worker" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
 complete -c pepe -n "__fish_pepe_using_subcommand worker" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
@@ -783,6 +813,8 @@ complete -c pepe -n "__fish_pepe_using_subcommand self-update" -s t -l timeout -
 complete -c pepe -n "__fish_pepe_using_subcommand self-update" -l warmup -d 'Send for this long before measuring, e.g. 5s: connections open, caches fill and JITs settle without counting against the run' -r
 complete -c pepe -n "__fish_pepe_using_subcommand self-update" -l threads -d 'Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit' -r
 complete -c pepe -n "__fish_pepe_using_subcommand self-update" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
+complete -c pepe -n "__fish_pepe_using_subcommand self-update" -l distribution -d 'Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)' -r
+complete -c pepe -n "__fish_pepe_using_subcommand self-update" -l stages -d 'Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more' -r
 complete -c pepe -n "__fish_pepe_using_subcommand self-update" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand self-update" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
 complete -c pepe -n "__fish_pepe_using_subcommand self-update" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
@@ -829,6 +861,8 @@ complete -c pepe -n "__fish_pepe_using_subcommand completions" -s t -l timeout -
 complete -c pepe -n "__fish_pepe_using_subcommand completions" -l warmup -d 'Send for this long before measuring, e.g. 5s: connections open, caches fill and JITs settle without counting against the run' -r
 complete -c pepe -n "__fish_pepe_using_subcommand completions" -l threads -d 'Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit' -r
 complete -c pepe -n "__fish_pepe_using_subcommand completions" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
+complete -c pepe -n "__fish_pepe_using_subcommand completions" -l distribution -d 'Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)' -r
+complete -c pepe -n "__fish_pepe_using_subcommand completions" -l stages -d 'Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more' -r
 complete -c pepe -n "__fish_pepe_using_subcommand completions" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand completions" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
 complete -c pepe -n "__fish_pepe_using_subcommand completions" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
@@ -874,6 +908,8 @@ complete -c pepe -n "__fish_pepe_using_subcommand slack; and not __fish_seen_sub
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and not __fish_seen_subcommand_from connect status test serve allow forget manifest help" -l warmup -d 'Send for this long before measuring, e.g. 5s: connections open, caches fill and JITs settle without counting against the run' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and not __fish_seen_subcommand_from connect status test serve allow forget manifest help" -l threads -d 'Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and not __fish_seen_subcommand_from connect status test serve allow forget manifest help" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and not __fish_seen_subcommand_from connect status test serve allow forget manifest help" -l distribution -d 'Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)' -r
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and not __fish_seen_subcommand_from connect status test serve allow forget manifest help" -l stages -d 'Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and not __fish_seen_subcommand_from connect status test serve allow forget manifest help" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and not __fish_seen_subcommand_from connect status test serve allow forget manifest help" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and not __fish_seen_subcommand_from connect status test serve allow forget manifest help" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
@@ -928,6 +964,8 @@ complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcomm
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from connect" -l warmup -d 'Send for this long before measuring, e.g. 5s: connections open, caches fill and JITs settle without counting against the run' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from connect" -l threads -d 'Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from connect" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from connect" -l distribution -d 'Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)' -r
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from connect" -l stages -d 'Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from connect" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from connect" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from connect" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
@@ -972,6 +1010,8 @@ complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcomm
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from status" -l warmup -d 'Send for this long before measuring, e.g. 5s: connections open, caches fill and JITs settle without counting against the run' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from status" -l threads -d 'Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from status" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from status" -l distribution -d 'Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)' -r
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from status" -l stages -d 'Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from status" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from status" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from status" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
@@ -1016,6 +1056,8 @@ complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcomm
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from test" -l warmup -d 'Send for this long before measuring, e.g. 5s: connections open, caches fill and JITs settle without counting against the run' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from test" -l threads -d 'Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from test" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from test" -l distribution -d 'Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)' -r
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from test" -l stages -d 'Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from test" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from test" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from test" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
@@ -1060,6 +1102,8 @@ complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcomm
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from serve" -l warmup -d 'Send for this long before measuring, e.g. 5s: connections open, caches fill and JITs settle without counting against the run' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from serve" -l threads -d 'Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from serve" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from serve" -l distribution -d 'Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)' -r
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from serve" -l stages -d 'Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from serve" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from serve" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from serve" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
@@ -1104,6 +1148,8 @@ complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcomm
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from allow" -l warmup -d 'Send for this long before measuring, e.g. 5s: connections open, caches fill and JITs settle without counting against the run' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from allow" -l threads -d 'Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from allow" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from allow" -l distribution -d 'Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)' -r
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from allow" -l stages -d 'Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from allow" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from allow" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from allow" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
@@ -1148,6 +1194,8 @@ complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcomm
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from forget" -l warmup -d 'Send for this long before measuring, e.g. 5s: connections open, caches fill and JITs settle without counting against the run' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from forget" -l threads -d 'Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from forget" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from forget" -l distribution -d 'Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)' -r
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from forget" -l stages -d 'Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from forget" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from forget" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from forget" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
@@ -1192,6 +1240,8 @@ complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcomm
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from manifest" -l warmup -d 'Send for this long before measuring, e.g. 5s: connections open, caches fill and JITs settle without counting against the run' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from manifest" -l threads -d 'Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from manifest" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from manifest" -l distribution -d 'Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)' -r
+complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from manifest" -l stages -d 'Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from manifest" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from manifest" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
 complete -c pepe -n "__fish_pepe_using_subcommand slack; and __fish_seen_subcommand_from manifest" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r
@@ -1246,6 +1296,8 @@ complete -c pepe -n "__fish_pepe_using_subcommand export" -s t -l timeout -d 'Ti
 complete -c pepe -n "__fish_pepe_using_subcommand export" -l warmup -d 'Send for this long before measuring, e.g. 5s: connections open, caches fill and JITs settle without counting against the run' -r
 complete -c pepe -n "__fish_pepe_using_subcommand export" -l threads -d 'Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit' -r
 complete -c pepe -n "__fish_pepe_using_subcommand export" -l rate -d 'Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back' -r
+complete -c pepe -n "__fish_pepe_using_subcommand export" -l distribution -d 'Arrival spacing under `--rate`: `uniform` (evenly spaced, default) or `poisson` (exponential inter-arrival times)' -r
+complete -c pepe -n "__fish_pepe_using_subcommand export" -l stages -d 'Multi-stage load profile: comma-separated `DURATION:TARGET` stages ramping concurrency (e.g. `30s:50,2m:50,30s:200,30s:0`) or arrival rate (e.g. `30s:100/s,2m:500/s`); repeat for more' -r
 complete -c pepe -n "__fish_pepe_using_subcommand export" -s d -l body -d 'HTTP request body' -r
 complete -c pepe -n "__fish_pepe_using_subcommand export" -s p -l proxy -d 'Proxy server URL: http://user:pass@host:port or socks5://host:port' -r
 complete -c pepe -n "__fish_pepe_using_subcommand export" -l http2-max-streams -d 'Maximum concurrent HTTP/2 streams multiplexed on one connection (default 100; implies `--http2`)' -r

@@ -120,17 +120,36 @@ impl Guard {
                     cli.concurrency
                 ));
             }
+            if let Some(peak) = cli
+                .parsed_stages()
+                .and_then(|s| crate::stages::peak_concurrency(&s))
+            {
+                if peak > max {
+                    return Err(format!(
+                        "--stages peaks at {peak} concurrent, over --max-concurrency {max}"
+                    ));
+                }
+            }
         }
         if let Some(max) = self.max_rate {
-            match cli.rate {
-                Some(rate) if rate > max => {
-                    return Err(format!("--rate {rate} is over --max-rate {max}"))
+            if let Some(peak) = cli
+                .parsed_stages()
+                .and_then(|s| crate::stages::peak_rate(&s))
+            {
+                if peak > max {
+                    return Err(format!("--stages peaks at {peak}/s, over --max-rate {max}"));
                 }
-                Some(_) => {}
-                None => {
-                    return Err(format!(
-                        "without --rate the run sends as fast as the target answers; --max-rate {max} needs a --rate under it"
-                    ))
+            } else {
+                match cli.rate {
+                    Some(rate) if rate > max => {
+                        return Err(format!("--rate {rate} is over --max-rate {max}"))
+                    }
+                    Some(_) => {}
+                    None => {
+                        return Err(format!(
+                            "without --rate the run sends as fast as the target answers; --max-rate {max} needs a --rate under it"
+                        ))
+                    }
                 }
             }
         }

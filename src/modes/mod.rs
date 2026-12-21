@@ -30,9 +30,24 @@ use crate::{
 };
 
 pub(crate) fn plan(args: &Cli) -> Plan {
+    if let Some(stages) = args.parsed_stages() {
+        return Plan::Duration(crate::stages::total_duration(&stages));
+    }
     match args.run_duration() {
         Some(duration) => Plan::Duration(duration),
         None => Plan::Count(args.number as u64),
+    }
+}
+
+/// Apply warmup, arrival distribution, rate, and multi-stage profiles to a load
+pub(crate) fn apply_pacing(load: &LoadHandle, args: &Cli) {
+    if let Some(warmup) = args.warmup() {
+        load.set_warmup(warmup);
+    }
+    load.set_distribution(args.distribution);
+    load.set_rate(args.rate);
+    if let Some(stages) = args.parsed_stages() {
+        load.set_stages(stages, args.concurrency, args.rate);
     }
 }
 
@@ -55,17 +70,14 @@ pub(crate) fn start_load(
     args: &Cli,
     previews: bool,
 ) -> Result<(LoadHandle, Arc<request::ConnectTimes>), PepeError> {
-    let (load, connects) = start_requests(
-        args,
-        args.concurrency as usize,
-        args.concurrency as usize,
-        plan(args),
-        previews,
-    )?;
-    if let Some(warmup) = args.warmup() {
-        load.set_warmup(warmup);
-    }
-    load.set_rate(args.rate);
+    let peak = args
+        .parsed_stages()
+        .and_then(|s| crate::stages::peak_concurrency(&s))
+        .unwrap_or(args.concurrency)
+        .max(args.concurrency) as usize;
+    let (load, connects) =
+        start_requests(args, peak, args.concurrency as usize, plan(args), previews)?;
+    apply_pacing(&load, args);
     Ok((load, connects))
 }
 

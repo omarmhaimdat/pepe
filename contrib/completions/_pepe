@@ -28,6 +28,8 @@ _pepe() {
 '--warmup=[Send for this long before measuring, e.g. 5s\: connections open, caches fill and JITs settle without counting against the run]:TIME:_default' \
 '--threads=[Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit]:N|auto:_default' \
 '--rate=[Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back]:PER_SECOND:_default' \
+'--distribution=[Arrival spacing under \`--rate\`\: \`uniform\` (evenly spaced, default) or \`poisson\` (exponential inter-arrival times)]:MODE:_default' \
+'*--stages=[Multi-stage load profile\: comma-separated \`DURATION\:TARGET\` stages ramping concurrency (e.g. \`30s\:50,2m\:50,30s\:200,30s\:0\`) or arrival rate (e.g. \`30s\:100/s,2m\:500/s\`); repeat for more]:STAGES:_default' \
 '-d+[HTTP request body]:BODY:_default' \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
@@ -114,6 +116,8 @@ fail\:"A failure"))' \
 '--warmup=[Send for this long before measuring, e.g. 5s\: connections open, caches fill and JITs settle without counting against the run]:TIME:_default' \
 '--threads=[Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit]:N|auto:_default' \
 '--rate=[Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back]:PER_SECOND:_default' \
+'--distribution=[Arrival spacing under \`--rate\`\: \`uniform\` (evenly spaced, default) or \`poisson\` (exponential inter-arrival times)]:MODE:_default' \
+'*--stages=[Multi-stage load profile\: comma-separated \`DURATION\:TARGET\` stages ramping concurrency (e.g. \`30s\:50,2m\:50,30s\:200,30s\:0\`) or arrival rate (e.g. \`30s\:100/s,2m\:500/s\`); repeat for more]:STAGES:_default' \
 '-d+[HTTP request body]:BODY:_default' \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
@@ -195,6 +199,8 @@ _arguments "${_arguments_options[@]}" : \
 '--warmup=[Send for this long before measuring, e.g. 5s\: connections open, caches fill and JITs settle without counting against the run]:TIME:_default' \
 '--threads=[Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit]:N|auto:_default' \
 '--rate=[Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back]:PER_SECOND:_default' \
+'--distribution=[Arrival spacing under \`--rate\`\: \`uniform\` (evenly spaced, default) or \`poisson\` (exponential inter-arrival times)]:MODE:_default' \
+'*--stages=[Multi-stage load profile\: comma-separated \`DURATION\:TARGET\` stages ramping concurrency (e.g. \`30s\:50,2m\:50,30s\:200,30s\:0\`) or arrival rate (e.g. \`30s\:100/s,2m\:500/s\`); repeat for more]:STAGES:_default' \
 '-d+[HTTP request body]:BODY:_default' \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
@@ -257,6 +263,8 @@ _arguments "${_arguments_options[@]}" : \
 '--warmup=[Send for this long before measuring, e.g. 5s\: connections open, caches fill and JITs settle without counting against the run]:TIME:_default' \
 '--threads=[Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit]:N|auto:_default' \
 '--rate=[Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back]:PER_SECOND:_default' \
+'--distribution=[Arrival spacing under \`--rate\`\: \`uniform\` (evenly spaced, default) or \`poisson\` (exponential inter-arrival times)]:MODE:_default' \
+'*--stages=[Multi-stage load profile\: comma-separated \`DURATION\:TARGET\` stages ramping concurrency (e.g. \`30s\:50,2m\:50,30s\:200,30s\:0\`) or arrival rate (e.g. \`30s\:100/s,2m\:500/s\`); repeat for more]:STAGES:_default' \
 '-d+[HTTP request body]:BODY:_default' \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
@@ -320,6 +328,8 @@ _arguments "${_arguments_options[@]}" : \
 '--warmup=[Send for this long before measuring, e.g. 5s\: connections open, caches fill and JITs settle without counting against the run]:TIME:_default' \
 '--threads=[Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit]:N|auto:_default' \
 '--rate=[Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back]:PER_SECOND:_default' \
+'--distribution=[Arrival spacing under \`--rate\`\: \`uniform\` (evenly spaced, default) or \`poisson\` (exponential inter-arrival times)]:MODE:_default' \
+'*--stages=[Multi-stage load profile\: comma-separated \`DURATION\:TARGET\` stages ramping concurrency (e.g. \`30s\:50,2m\:50,30s\:200,30s\:0\`) or arrival rate (e.g. \`30s\:100/s,2m\:500/s\`); repeat for more]:STAGES:_default' \
 '-d+[HTTP request body]:BODY:_default' \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
@@ -382,6 +392,8 @@ _arguments "${_arguments_options[@]}" : \
 '--warmup=[Send for this long before measuring, e.g. 5s\: connections open, caches fill and JITs settle without counting against the run]:TIME:_default' \
 '--threads=[Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit]:N|auto:_default' \
 '--rate=[Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back]:PER_SECOND:_default' \
+'--distribution=[Arrival spacing under \`--rate\`\: \`uniform\` (evenly spaced, default) or \`poisson\` (exponential inter-arrival times)]:MODE:_default' \
+'*--stages=[Multi-stage load profile\: comma-separated \`DURATION\:TARGET\` stages ramping concurrency (e.g. \`30s\:50,2m\:50,30s\:200,30s\:0\`) or arrival rate (e.g. \`30s\:100/s,2m\:500/s\`); repeat for more]:STAGES:_default' \
 '-d+[HTTP request body]:BODY:_default' \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
@@ -449,6 +461,8 @@ _arguments "${_arguments_options[@]}" : \
 '--warmup=[Send for this long before measuring, e.g. 5s\: connections open, caches fill and JITs settle without counting against the run]:TIME:_default' \
 '--threads=[Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit]:N|auto:_default' \
 '--rate=[Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back]:PER_SECOND:_default' \
+'--distribution=[Arrival spacing under \`--rate\`\: \`uniform\` (evenly spaced, default) or \`poisson\` (exponential inter-arrival times)]:MODE:_default' \
+'*--stages=[Multi-stage load profile\: comma-separated \`DURATION\:TARGET\` stages ramping concurrency (e.g. \`30s\:50,2m\:50,30s\:200,30s\:0\`) or arrival rate (e.g. \`30s\:100/s,2m\:500/s\`); repeat for more]:STAGES:_default' \
 '-d+[HTTP request body]:BODY:_default' \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
@@ -517,6 +531,8 @@ _arguments "${_arguments_options[@]}" : \
 '--warmup=[Send for this long before measuring, e.g. 5s\: connections open, caches fill and JITs settle without counting against the run]:TIME:_default' \
 '--threads=[Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit]:N|auto:_default' \
 '--rate=[Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back]:PER_SECOND:_default' \
+'--distribution=[Arrival spacing under \`--rate\`\: \`uniform\` (evenly spaced, default) or \`poisson\` (exponential inter-arrival times)]:MODE:_default' \
+'*--stages=[Multi-stage load profile\: comma-separated \`DURATION\:TARGET\` stages ramping concurrency (e.g. \`30s\:50,2m\:50,30s\:200,30s\:0\`) or arrival rate (e.g. \`30s\:100/s,2m\:500/s\`); repeat for more]:STAGES:_default' \
 '-d+[HTTP request body]:BODY:_default' \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
@@ -579,6 +595,8 @@ _arguments "${_arguments_options[@]}" : \
 '--warmup=[Send for this long before measuring, e.g. 5s\: connections open, caches fill and JITs settle without counting against the run]:TIME:_default' \
 '--threads=[Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit]:N|auto:_default' \
 '--rate=[Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back]:PER_SECOND:_default' \
+'--distribution=[Arrival spacing under \`--rate\`\: \`uniform\` (evenly spaced, default) or \`poisson\` (exponential inter-arrival times)]:MODE:_default' \
+'*--stages=[Multi-stage load profile\: comma-separated \`DURATION\:TARGET\` stages ramping concurrency (e.g. \`30s\:50,2m\:50,30s\:200,30s\:0\`) or arrival rate (e.g. \`30s\:100/s,2m\:500/s\`); repeat for more]:STAGES:_default' \
 '-d+[HTTP request body]:BODY:_default' \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
@@ -642,6 +660,8 @@ _arguments "${_arguments_options[@]}" : \
 '--warmup=[Send for this long before measuring, e.g. 5s\: connections open, caches fill and JITs settle without counting against the run]:TIME:_default' \
 '--threads=[Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit]:N|auto:_default' \
 '--rate=[Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back]:PER_SECOND:_default' \
+'--distribution=[Arrival spacing under \`--rate\`\: \`uniform\` (evenly spaced, default) or \`poisson\` (exponential inter-arrival times)]:MODE:_default' \
+'*--stages=[Multi-stage load profile\: comma-separated \`DURATION\:TARGET\` stages ramping concurrency (e.g. \`30s\:50,2m\:50,30s\:200,30s\:0\`) or arrival rate (e.g. \`30s\:100/s,2m\:500/s\`); repeat for more]:STAGES:_default' \
 '-d+[HTTP request body]:BODY:_default' \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
@@ -713,6 +733,8 @@ _arguments "${_arguments_options[@]}" : \
 '--warmup=[Send for this long before measuring, e.g. 5s\: connections open, caches fill and JITs settle without counting against the run]:TIME:_default' \
 '--threads=[Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit]:N|auto:_default' \
 '--rate=[Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back]:PER_SECOND:_default' \
+'--distribution=[Arrival spacing under \`--rate\`\: \`uniform\` (evenly spaced, default) or \`poisson\` (exponential inter-arrival times)]:MODE:_default' \
+'*--stages=[Multi-stage load profile\: comma-separated \`DURATION\:TARGET\` stages ramping concurrency (e.g. \`30s\:50,2m\:50,30s\:200,30s\:0\`) or arrival rate (e.g. \`30s\:100/s,2m\:500/s\`); repeat for more]:STAGES:_default' \
 '-d+[HTTP request body]:BODY:_default' \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
@@ -776,6 +798,8 @@ _arguments "${_arguments_options[@]}" : \
 '--warmup=[Send for this long before measuring, e.g. 5s\: connections open, caches fill and JITs settle without counting against the run]:TIME:_default' \
 '--threads=[Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit]:N|auto:_default' \
 '--rate=[Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back]:PER_SECOND:_default' \
+'--distribution=[Arrival spacing under \`--rate\`\: \`uniform\` (evenly spaced, default) or \`poisson\` (exponential inter-arrival times)]:MODE:_default' \
+'*--stages=[Multi-stage load profile\: comma-separated \`DURATION\:TARGET\` stages ramping concurrency (e.g. \`30s\:50,2m\:50,30s\:200,30s\:0\`) or arrival rate (e.g. \`30s\:100/s,2m\:500/s\`); repeat for more]:STAGES:_default' \
 '-d+[HTTP request body]:BODY:_default' \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
@@ -837,6 +861,8 @@ _arguments "${_arguments_options[@]}" : \
 '--warmup=[Send for this long before measuring, e.g. 5s\: connections open, caches fill and JITs settle without counting against the run]:TIME:_default' \
 '--threads=[Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit]:N|auto:_default' \
 '--rate=[Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back]:PER_SECOND:_default' \
+'--distribution=[Arrival spacing under \`--rate\`\: \`uniform\` (evenly spaced, default) or \`poisson\` (exponential inter-arrival times)]:MODE:_default' \
+'*--stages=[Multi-stage load profile\: comma-separated \`DURATION\:TARGET\` stages ramping concurrency (e.g. \`30s\:50,2m\:50,30s\:200,30s\:0\`) or arrival rate (e.g. \`30s\:100/s,2m\:500/s\`); repeat for more]:STAGES:_default' \
 '-d+[HTTP request body]:BODY:_default' \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
@@ -900,6 +926,8 @@ _arguments "${_arguments_options[@]}" : \
 '--warmup=[Send for this long before measuring, e.g. 5s\: connections open, caches fill and JITs settle without counting against the run]:TIME:_default' \
 '--threads=[Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit]:N|auto:_default' \
 '--rate=[Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back]:PER_SECOND:_default' \
+'--distribution=[Arrival spacing under \`--rate\`\: \`uniform\` (evenly spaced, default) or \`poisson\` (exponential inter-arrival times)]:MODE:_default' \
+'*--stages=[Multi-stage load profile\: comma-separated \`DURATION\:TARGET\` stages ramping concurrency (e.g. \`30s\:50,2m\:50,30s\:200,30s\:0\`) or arrival rate (e.g. \`30s\:100/s,2m\:500/s\`); repeat for more]:STAGES:_default' \
 '-d+[HTTP request body]:BODY:_default' \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
@@ -963,6 +991,8 @@ _arguments "${_arguments_options[@]}" : \
 '--warmup=[Send for this long before measuring, e.g. 5s\: connections open, caches fill and JITs settle without counting against the run]:TIME:_default' \
 '--threads=[Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit]:N|auto:_default' \
 '--rate=[Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back]:PER_SECOND:_default' \
+'--distribution=[Arrival spacing under \`--rate\`\: \`uniform\` (evenly spaced, default) or \`poisson\` (exponential inter-arrival times)]:MODE:_default' \
+'*--stages=[Multi-stage load profile\: comma-separated \`DURATION\:TARGET\` stages ramping concurrency (e.g. \`30s\:50,2m\:50,30s\:200,30s\:0\`) or arrival rate (e.g. \`30s\:100/s,2m\:500/s\`); repeat for more]:STAGES:_default' \
 '-d+[HTTP request body]:BODY:_default' \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
@@ -1023,6 +1053,8 @@ _arguments "${_arguments_options[@]}" : \
 '--warmup=[Send for this long before measuring, e.g. 5s\: connections open, caches fill and JITs settle without counting against the run]:TIME:_default' \
 '--threads=[Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit]:N|auto:_default' \
 '--rate=[Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back]:PER_SECOND:_default' \
+'--distribution=[Arrival spacing under \`--rate\`\: \`uniform\` (evenly spaced, default) or \`poisson\` (exponential inter-arrival times)]:MODE:_default' \
+'*--stages=[Multi-stage load profile\: comma-separated \`DURATION\:TARGET\` stages ramping concurrency (e.g. \`30s\:50,2m\:50,30s\:200,30s\:0\`) or arrival rate (e.g. \`30s\:100/s,2m\:500/s\`); repeat for more]:STAGES:_default' \
 '-d+[HTTP request body]:BODY:_default' \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
@@ -1085,6 +1117,8 @@ _arguments "${_arguments_options[@]}" : \
 '--warmup=[Send for this long before measuring, e.g. 5s\: connections open, caches fill and JITs settle without counting against the run]:TIME:_default' \
 '--threads=[Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit]:N|auto:_default' \
 '--rate=[Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back]:PER_SECOND:_default' \
+'--distribution=[Arrival spacing under \`--rate\`\: \`uniform\` (evenly spaced, default) or \`poisson\` (exponential inter-arrival times)]:MODE:_default' \
+'*--stages=[Multi-stage load profile\: comma-separated \`DURATION\:TARGET\` stages ramping concurrency (e.g. \`30s\:50,2m\:50,30s\:200,30s\:0\`) or arrival rate (e.g. \`30s\:100/s,2m\:500/s\`); repeat for more]:STAGES:_default' \
 '-d+[HTTP request body]:BODY:_default' \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
@@ -1147,6 +1181,8 @@ _arguments "${_arguments_options[@]}" : \
 '--warmup=[Send for this long before measuring, e.g. 5s\: connections open, caches fill and JITs settle without counting against the run]:TIME:_default' \
 '--threads=[Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit]:N|auto:_default' \
 '--rate=[Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back]:PER_SECOND:_default' \
+'--distribution=[Arrival spacing under \`--rate\`\: \`uniform\` (evenly spaced, default) or \`poisson\` (exponential inter-arrival times)]:MODE:_default' \
+'*--stages=[Multi-stage load profile\: comma-separated \`DURATION\:TARGET\` stages ramping concurrency (e.g. \`30s\:50,2m\:50,30s\:200,30s\:0\`) or arrival rate (e.g. \`30s\:100/s,2m\:500/s\`); repeat for more]:STAGES:_default' \
 '-d+[HTTP request body]:BODY:_default' \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
@@ -1217,6 +1253,8 @@ _arguments "${_arguments_options[@]}" : \
 '--warmup=[Send for this long before measuring, e.g. 5s\: connections open, caches fill and JITs settle without counting against the run]:TIME:_default' \
 '--threads=[Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit]:N|auto:_default' \
 '--rate=[Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back]:PER_SECOND:_default' \
+'--distribution=[Arrival spacing under \`--rate\`\: \`uniform\` (evenly spaced, default) or \`poisson\` (exponential inter-arrival times)]:MODE:_default' \
+'*--stages=[Multi-stage load profile\: comma-separated \`DURATION\:TARGET\` stages ramping concurrency (e.g. \`30s\:50,2m\:50,30s\:200,30s\:0\`) or arrival rate (e.g. \`30s\:100/s,2m\:500/s\`); repeat for more]:STAGES:_default' \
 '-d+[HTTP request body]:BODY:_default' \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
@@ -1277,6 +1315,8 @@ _arguments "${_arguments_options[@]}" : \
 '--warmup=[Send for this long before measuring, e.g. 5s\: connections open, caches fill and JITs settle without counting against the run]:TIME:_default' \
 '--threads=[Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit]:N|auto:_default' \
 '--rate=[Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back]:PER_SECOND:_default' \
+'--distribution=[Arrival spacing under \`--rate\`\: \`uniform\` (evenly spaced, default) or \`poisson\` (exponential inter-arrival times)]:MODE:_default' \
+'*--stages=[Multi-stage load profile\: comma-separated \`DURATION\:TARGET\` stages ramping concurrency (e.g. \`30s\:50,2m\:50,30s\:200,30s\:0\`) or arrival rate (e.g. \`30s\:100/s,2m\:500/s\`); repeat for more]:STAGES:_default' \
 '-d+[HTTP request body]:BODY:_default' \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
@@ -1337,6 +1377,8 @@ _arguments "${_arguments_options[@]}" : \
 '--warmup=[Send for this long before measuring, e.g. 5s\: connections open, caches fill and JITs settle without counting against the run]:TIME:_default' \
 '--threads=[Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit]:N|auto:_default' \
 '--rate=[Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back]:PER_SECOND:_default' \
+'--distribution=[Arrival spacing under \`--rate\`\: \`uniform\` (evenly spaced, default) or \`poisson\` (exponential inter-arrival times)]:MODE:_default' \
+'*--stages=[Multi-stage load profile\: comma-separated \`DURATION\:TARGET\` stages ramping concurrency (e.g. \`30s\:50,2m\:50,30s\:200,30s\:0\`) or arrival rate (e.g. \`30s\:100/s,2m\:500/s\`); repeat for more]:STAGES:_default' \
 '-d+[HTTP request body]:BODY:_default' \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
@@ -1398,6 +1440,8 @@ _arguments "${_arguments_options[@]}" : \
 '--warmup=[Send for this long before measuring, e.g. 5s\: connections open, caches fill and JITs settle without counting against the run]:TIME:_default' \
 '--threads=[Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit]:N|auto:_default' \
 '--rate=[Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back]:PER_SECOND:_default' \
+'--distribution=[Arrival spacing under \`--rate\`\: \`uniform\` (evenly spaced, default) or \`poisson\` (exponential inter-arrival times)]:MODE:_default' \
+'*--stages=[Multi-stage load profile\: comma-separated \`DURATION\:TARGET\` stages ramping concurrency (e.g. \`30s\:50,2m\:50,30s\:200,30s\:0\`) or arrival rate (e.g. \`30s\:100/s,2m\:500/s\`); repeat for more]:STAGES:_default' \
 '-d+[HTTP request body]:BODY:_default' \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
@@ -1458,6 +1502,8 @@ _arguments "${_arguments_options[@]}" : \
 '--warmup=[Send for this long before measuring, e.g. 5s\: connections open, caches fill and JITs settle without counting against the run]:TIME:_default' \
 '--threads=[Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit]:N|auto:_default' \
 '--rate=[Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back]:PER_SECOND:_default' \
+'--distribution=[Arrival spacing under \`--rate\`\: \`uniform\` (evenly spaced, default) or \`poisson\` (exponential inter-arrival times)]:MODE:_default' \
+'*--stages=[Multi-stage load profile\: comma-separated \`DURATION\:TARGET\` stages ramping concurrency (e.g. \`30s\:50,2m\:50,30s\:200,30s\:0\`) or arrival rate (e.g. \`30s\:100/s,2m\:500/s\`); repeat for more]:STAGES:_default' \
 '-d+[HTTP request body]:BODY:_default' \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
@@ -1519,6 +1565,8 @@ _arguments "${_arguments_options[@]}" : \
 '--warmup=[Send for this long before measuring, e.g. 5s\: connections open, caches fill and JITs settle without counting against the run]:TIME:_default' \
 '--threads=[Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit]:N|auto:_default' \
 '--rate=[Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back]:PER_SECOND:_default' \
+'--distribution=[Arrival spacing under \`--rate\`\: \`uniform\` (evenly spaced, default) or \`poisson\` (exponential inter-arrival times)]:MODE:_default' \
+'*--stages=[Multi-stage load profile\: comma-separated \`DURATION\:TARGET\` stages ramping concurrency (e.g. \`30s\:50,2m\:50,30s\:200,30s\:0\`) or arrival rate (e.g. \`30s\:100/s,2m\:500/s\`); repeat for more]:STAGES:_default' \
 '-d+[HTTP request body]:BODY:_default' \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
@@ -1579,6 +1627,8 @@ _arguments "${_arguments_options[@]}" : \
 '--warmup=[Send for this long before measuring, e.g. 5s\: connections open, caches fill and JITs settle without counting against the run]:TIME:_default' \
 '--threads=[Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit]:N|auto:_default' \
 '--rate=[Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back]:PER_SECOND:_default' \
+'--distribution=[Arrival spacing under \`--rate\`\: \`uniform\` (evenly spaced, default) or \`poisson\` (exponential inter-arrival times)]:MODE:_default' \
+'*--stages=[Multi-stage load profile\: comma-separated \`DURATION\:TARGET\` stages ramping concurrency (e.g. \`30s\:50,2m\:50,30s\:200,30s\:0\`) or arrival rate (e.g. \`30s\:100/s,2m\:500/s\`); repeat for more]:STAGES:_default' \
 '-d+[HTTP request body]:BODY:_default' \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
@@ -1694,6 +1744,8 @@ _arguments "${_arguments_options[@]}" : \
 '--warmup=[Send for this long before measuring, e.g. 5s\: connections open, caches fill and JITs settle without counting against the run]:TIME:_default' \
 '--threads=[Threads sending requests (default 1), or "auto" to add one whenever those sending are all busy. One sends 100k requests a second or more; the dashboard says when it is the limit]:N|auto:_default' \
 '--rate=[Start this many requests a second, spread evenly, instead of as many as the concurrency allows; -c is then the most in flight at once, and pepe says when it holds the rate back]:PER_SECOND:_default' \
+'--distribution=[Arrival spacing under \`--rate\`\: \`uniform\` (evenly spaced, default) or \`poisson\` (exponential inter-arrival times)]:MODE:_default' \
+'*--stages=[Multi-stage load profile\: comma-separated \`DURATION\:TARGET\` stages ramping concurrency (e.g. \`30s\:50,2m\:50,30s\:200,30s\:0\`) or arrival rate (e.g. \`30s\:100/s,2m\:500/s\`); repeat for more]:STAGES:_default' \
 '-d+[HTTP request body]:BODY:_default' \
 '--body=[HTTP request body]:BODY:_default' \
 '-p+[Proxy server URL\: http\://user\:pass@host\:port or socks5\://host\:port]:PROXY:_default' \
