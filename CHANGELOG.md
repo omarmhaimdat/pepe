@@ -6,6 +6,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
+## [0.66.1](https://github.com/omarmhaimdat/pepe/compare/v0.66.0...v0.66.1) - 2026-12-25
+
+### Fixed
+
+- *(deps)* bump windows-sys from 0.61.2 to 0.101.0 ([#285](https://github.com/omarmhaimdat/pepe/pull/285))
+
 ## [0.66.0](https://github.com/omarmhaimdat/pepe/compare/v0.65.0...v0.66.0) - 2026-12-21
 
 ### Added
